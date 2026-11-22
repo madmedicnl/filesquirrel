@@ -532,7 +532,11 @@ impl App {
             // cells — the prints would sit on top of the list until then.
             return Ok(terminal_images::clear_all_images(protocol).unwrap_or_default());
         }
-        if self.file_browser.view_mode == crate::file_browser::ViewMode::Grid {
+        // The sheet wins over the wall: it is one picture the operator asked to
+        // see, and it belongs in the pane even when the tiles are on screen.
+        if self.contact_sheet.is_none()
+            && self.file_browser.view_mode == crate::file_browser::ViewMode::Grid
+        {
             let prints = self.gallery_print_requests();
             if !prints.is_empty() {
                 let window = self.cached_terminal_window();
