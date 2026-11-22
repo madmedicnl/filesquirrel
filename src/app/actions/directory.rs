@@ -264,6 +264,8 @@ impl App {
     }
 
     pub(crate) fn set_dir(&mut self, path: PathBuf) -> Result<()> {
+        // Whatever prints are on screen belong to the folder being left.
+        self.wall_drawn = false;
         self.set_dir_transition(
             path,
             DirectoryHistoryMode::PushCurrent,

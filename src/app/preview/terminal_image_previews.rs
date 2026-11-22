@@ -541,6 +541,12 @@ impl App {
             if !prints.is_empty() {
                 let window = self.cached_terminal_window();
                 let mut out = Vec::new();
+                if !self.wall_drawn {
+                    // A wall from another folder (or another visit) is still in
+                    // the terminal's store: forget it, or its cells keep drawing
+                    // pictures of files that are not here any more.
+                    out.extend(terminal_images::clear_all_images(protocol).unwrap_or_default());
+                }
                 for print in &prints {
                     let _ = window;
                     if let Ok(bytes) =
