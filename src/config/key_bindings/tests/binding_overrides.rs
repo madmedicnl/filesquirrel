@@ -8,8 +8,15 @@ fn keys_default_bindings_are_sane() {
     assert_eq!(config.keys.yank, 'y');
     assert_eq!(config.keys.cut, 'x');
     assert_eq!(config.keys.paste, 'p');
-    assert_eq!(config.keys.toggle_preview, 'V');
-    assert_eq!(config.keys.action_for('V'), Some(Action::TogglePreview));
+    // The preview pane moved off `V` when the contact sheet took it.
+    assert_eq!(config.keys.action_for('V'), Some(Action::ContactSheet));
+    assert_eq!(
+        config.keys.action_for_key(crossterm::event::KeyEvent::new(
+            crossterm::event::KeyCode::Char('p'),
+            crossterm::event::KeyModifiers::CONTROL,
+        )),
+        Some(Action::TogglePreview)
+    );
     assert_eq!(config.keys.fullscreen_preview, 'P');
     assert_eq!(config.keys.action_for('P'), Some(Action::FullscreenPreview));
     assert_eq!(config.keys.extract_archive, 'e');

@@ -158,6 +158,49 @@ impl App {
         }
     }
 
+    /// Every picture in this folder on one sheet, as one picture — peepin's
+    /// contact sheet: a near-square grid of polaroids with their names on the
+    /// chins. A second press closes it.
+    ///
+    /// It is presented like any other still image, because that is what it is:
+    /// one composed file in the cache, handed to the pane. The sheet is keyed on
+    /// the folder's listing, so adding a picture makes a new one.
+    pub(crate) fn toggle_contact_sheet(&mut self) {
+        if self.contact_sheet.take().is_some() {
+            self.status = "Contact sheet closed".to_string();
+            return;
+        }
+        let Some(cache) = dirs::cache_dir().map(|dir| dir.join("filesquirrel").join("sheets"))
+        else {
+            return;
+        };
+        let mut sources = Vec::new();
+        let mut names = Vec::new();
+        for entry in &self.file_browser.entries {
+            if entry.is_dir()
+                || crate::app::preview::static_images::static_image_detail_label(entry).is_none()
+            {
+                continue;
+            }
+            sources.push(entry.path.clone());
+            names.push(entry.name.clone());
+            if sources.len() >= 96 {
+                break;
+            }
+        }
+        if sources.is_empty() {
+            self.status = "No pictures in this folder".to_string();
+            return;
+        }
+        match crate::thumbnails::cached_sheet(&cache, &sources, 220, &names) {
+            Some(path) => {
+                self.status = format!("Contact sheet of {} pictures", sources.len());
+                self.contact_sheet = Some(path);
+            }
+            None => self.status = "Contact sheet could not be built".to_string(),
+        }
+    }
+
     pub(crate) fn close_search_overlay(&mut self) {
         self.fuzzy_finder.search = None;
         self.fuzzy_finder.loading = false;

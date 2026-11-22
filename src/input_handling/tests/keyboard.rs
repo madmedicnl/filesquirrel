@@ -740,13 +740,19 @@ fn capital_v_toggles_preview_pane() {
     let mut app = App::new_at(root.clone()).expect("failed to create app");
     assert!(app.preview_visible());
 
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Char('V'))))
-        .expect("V should hide preview");
+    app.handle_event(Event::Key(KeyEvent::new(
+        KeyCode::Char('p'),
+        KeyModifiers::CONTROL,
+    )))
+    .expect("V should hide preview");
     assert!(!app.preview_visible());
     assert_eq!(app.status_message(), "Preview hidden");
 
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Char('V'))))
-        .expect("V should show preview");
+    app.handle_event(Event::Key(KeyEvent::new(
+        KeyCode::Char('p'),
+        KeyModifiers::CONTROL,
+    )))
+    .expect("V should show preview");
     assert!(app.preview_visible());
     assert_eq!(app.status_message(), "Preview shown");
 

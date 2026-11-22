@@ -39,6 +39,7 @@ impl Default for KeyBindings {
             search_files: KeyList::one('f'),
             search_folders: KeyList::one('F'),
             search_folders_anywhere: KeyList(vec![KeySpec::ctrl_char('f')]),
+            contact_sheet: KeyList::one('V'),
             filter_directory: KeyList::one('/'),
             find_duplicates: KeyList(vec![KeySpec::alt_char('d')]),
             zoxide: KeyList::one('z'),
@@ -60,7 +61,7 @@ impl Default for KeyBindings {
             history_forward: KeyList(vec![KeySpec::alt_named(NamedKey::Right)]),
             sort: KeyList::one('s'),
             toggle_view: KeyList::one('v'),
-            toggle_preview: KeyList::one('V'),
+            toggle_preview: KeyList(vec![KeySpec::ctrl_char('p')]),
             fullscreen_preview: KeyList::one('P'),
             item_details: KeyList(vec![
                 KeySpec::alt_named(NamedKey::Enter),

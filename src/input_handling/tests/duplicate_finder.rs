@@ -1137,7 +1137,7 @@ fn duplicate_finder_shift_v_toggles_preview_without_moving_focus() {
     overlay.selected = 0;
     overlay.preview_visible = true;
 
-    app.handle_duplicate_key(KeyEvent::new(KeyCode::Char('V'), KeyModifiers::SHIFT))
+    app.handle_duplicate_key(KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL))
         .expect("Shift+V should toggle Duplicate Finder preview");
 
     let overlay = app

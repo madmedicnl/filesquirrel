@@ -109,6 +109,28 @@ impl App {
     }
 
     pub(crate) fn active_static_image_overlay_request(&self) -> Option<StaticImageOverlayRequest> {
+        // The contact sheet is one picture of many: it goes to the pane like any
+        // other still image, at the pane's own size.
+        if let Some(sheet) = &self.contact_sheet
+            && let Some(area) = self.input.screen_regions.preview_content_area
+            && area.width > 0
+            && area.height > 0
+            && let Ok(meta) = std::fs::metadata(sheet)
+        {
+            let window = self.cached_terminal_window();
+            return Some(StaticImageOverlayRequest {
+                path: sheet.clone(),
+                size: meta.len(),
+                modified: meta.modified().ok(),
+                area,
+                target_width_px: image_target_width_px(area, window),
+                target_height_px: image_target_height_px(area, window),
+                mode: StaticImageOverlayMode::FullPane,
+                force_render_to_cache: false,
+                prepare_inline_payload: self.preview.terminal_images.protocol
+                    == ImageProtocol::ItermInline,
+            });
+        }
         // In the gallery the picture belongs *in its tile*, not in the pane to
         // the right: the tile is the frame, and the print carries its own chin.
         if let Some(print) = self.gallery_print_requests().into_iter().next() {
