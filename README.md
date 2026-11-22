@@ -147,6 +147,20 @@ light file manager and a colourscheme you picked for the terminal is the one the
 file manager wears. `--theme terminal` names it explicitly; `--theme default`
 brings back elio's original dark palette if you prefer it.
 
+**File-type colours follow your shell.** A directory, a symlink to one and a
+broken symlink are drawn in the colours `LS_COLORS` gives them (`di=`, `ln=`,
+`or=`), so they look exactly as they do in `ls` — set them with `dircolors` in
+your shell profile and fsq follows. Without `LS_COLORS` they take the palette's
+accent, which is the one colour you set for this program:
+
+```toml
+[palette]
+accent = "ansi-magenta"   # directories, selection borders, the active place
+```
+
+Truecolor entries (`38;2;r;g;b`) are skipped on purpose: this theme promises no
+fixed RGB, and the next entry along is what it takes.
+
 Themes override filesquirrel’s defaults, so you only need to set what you want to change.
 
 | Platform | Theme file |

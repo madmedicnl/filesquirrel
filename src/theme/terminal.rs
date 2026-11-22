@@ -80,11 +80,21 @@ pub(super) fn code() -> CodePreviewPalette {
 /// What one class of file is coloured in the terminal's palette: the colour
 /// carries the meaning (a directory is a directory), and the theme decides what
 /// that colour looks like.
-pub(super) fn class_color(class: FileClass) -> Color {
+///
+/// The three a terminal user has already chosen a colour for — a directory, a
+/// symlink to one, a broken one — take `LS_COLORS` when the shell sets it, so
+/// they look exactly as they do in `ls`; without it they take the palette's own
+/// accent, the one colour the operator set for this program. Nothing here is a
+/// fixed blue.
+pub(super) fn class_color(
+    class: FileClass,
+    palette: &crate::theme::theme_loading::Palette,
+) -> Color {
+    let ls = super::ls_colors::Colours::from_env();
     match class {
-        FileClass::Directory => Color::Indexed(4),
-        FileClass::SymlinkDirectory => Color::Indexed(6),
-        FileClass::BrokenSymlink => Color::Indexed(1),
+        FileClass::Directory => ls.directories.unwrap_or(palette.accent),
+        FileClass::SymlinkDirectory => ls.symlinks.unwrap_or(palette.accent),
+        FileClass::BrokenSymlink => ls.broken_symlinks.unwrap_or(palette.cut_bar),
         FileClass::Code => Color::Indexed(2),
         FileClass::Config => Color::Indexed(3),
         FileClass::Document => Color::Reset,
@@ -104,8 +114,9 @@ pub(super) fn class_color(class: FileClass) -> Color {
 /// colour, so nothing on screen is an RGB value picked for somebody else's
 /// background.
 pub(super) fn classes(classes: &mut std::collections::HashMap<FileClass, ClassStyle>) {
+    let p = palette();
     for (class, style) in classes.iter_mut() {
-        style.color = class_color(*class);
+        style.color = class_color(*class, &p);
         style.name_color = None;
     }
 }

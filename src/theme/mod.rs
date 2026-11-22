@@ -1,4 +1,5 @@
 mod item_styling;
+mod ls_colors;
 mod terminal;
 mod theme_loading;
 
