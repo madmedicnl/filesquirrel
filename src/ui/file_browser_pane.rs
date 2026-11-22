@@ -646,47 +646,23 @@ struct GridZoomSpec {
 }
 
 fn grid_zoom_spec(zoom: u8) -> GridZoomSpec {
-    match zoom {
-        0 => GridZoomSpec {
-            tile_width_hint: 16,
-            min_tile_width: 14,
-            tile_height: 2,
-            gap_x: 1,
-            gap_y: 1,
-            padding_x: 1,
-            emphasize_icon: false,
-            show_kind_hint: false,
-        },
-        1 => GridZoomSpec {
-            tile_width_hint: 20,
-            min_tile_width: 18,
-            tile_height: 3,
-            gap_x: 1,
-            gap_y: 1,
-            padding_x: 1,
-            emphasize_icon: false,
-            show_kind_hint: false,
-        },
-        2 => GridZoomSpec {
-            tile_width_hint: 24,
-            min_tile_width: 21,
-            tile_height: 5,
-            gap_x: 2,
-            gap_y: 1,
-            padding_x: 2,
-            emphasize_icon: true,
-            show_kind_hint: false,
-        },
-        _ => GridZoomSpec {
-            tile_width_hint: 24,
-            min_tile_width: 21,
-            tile_height: 5,
-            gap_x: 2,
-            gap_y: 1,
-            padding_x: 2,
-            emphasize_icon: true,
-            show_kind_hint: false,
-        },
+    // A polaroid, not a card: the tile is tall enough for a picture area and the
+    // two rows of chin under it that carry the name (peepin's 44-point chin at
+    // terminal scale). The print itself is drawn into the picture area.
+    let (hint, min, height) = match zoom {
+        0 => (18, 16, 7),
+        1 => (22, 20, 9),
+        _ => (26, 24, 11),
+    };
+    GridZoomSpec {
+        tile_width_hint: hint,
+        min_tile_width: min,
+        tile_height: height,
+        gap_x: 2,
+        gap_y: 1,
+        padding_x: 1,
+        emphasize_icon: true,
+        show_kind_hint: false,
     }
 }
 
@@ -831,143 +807,68 @@ fn render_tile(
         clip_op,
     } = tile_state;
     let appearance = theme::resolve_browser_entry(entry);
-    let icon_color = appearance.color;
-    let background = palette.surface;
-    // The full-height indicator distinguishes focus or a marked/clipboard state,
-    // while a marked/clipboard color takes priority when states overlap.
+    // The print is paper, not the terminal's surface: peepin's contact sheet is
+    // off-white for the same reason, and the name on the chin is pencil rather
+    // than ink. Two ANSI colours, so the terminal still decides what they are.
+    let paper = Color::Indexed(7);
+    let pencil = Color::Indexed(0);
     let indicator_color = active_indicator_color(clip_op, multi_selected, selected, palette);
-    let band_fg = palette.text;
-    let band_icon = icon_color;
-    let band_name_fg = theme::entry_name_color(&appearance, palette);
-    let band_bg = theme::focused_entry_reverse_background(
-        selected,
-        band_name_fg,
-        if selected {
-            palette.selected_bg
-        } else {
-            palette.elevated
-        },
-    );
-    let content_bg = if selected {
-        focused_tile_content_bg(band_bg)
-    } else {
-        palette.surface
-    };
 
     frame.render_widget(
-        Block::default().style(Style::default().bg(background).fg(palette.text)),
+        Block::default().style(Style::default().bg(paper).fg(pencil)),
         rect,
     );
 
-    // ── Band (top row: icon + filename) ──────────────────────────────────────
-    let band = Rect {
-        x: rect.x,
-        y: rect.y,
-        width: rect.width,
-        height: 1,
-    };
-    frame.render_widget(
-        Block::default().style(Style::default().bg(band_bg).fg(band_fg)),
-        band,
-    );
-    frame.render_widget(
-        Paragraph::new(Line::from(vec![
-            Span::styled(
-                appearance.icon,
-                theme::focused_entry_reverse_style(
-                    selected,
-                    band_bg,
-                    Style::default().fg(band_icon).add_modifier(
-                        Modifier::BOLD
-                            | if spec.emphasize_icon {
-                                Modifier::ITALIC
-                            } else {
-                                Modifier::empty()
-                            },
-                    ),
-                ),
-            ),
-            Span::raw(" "),
-            Span::styled(
-                helpers::clamp_label(&entry.name, band.width.saturating_sub(5) as usize),
-                theme::focused_entry_reverse_style(
-                    selected,
-                    band_bg,
-                    Style::default().fg(band_name_fg).add_modifier(if selected {
-                        theme::focused_entry_style().modifiers()
-                    } else {
-                        Modifier::empty()
-                    }),
-                ),
-            ),
-        ]))
-        .style(theme::focused_entry_reverse_style(
-            selected,
-            band_bg,
-            Style::default().bg(band_bg).fg(band_fg),
-        )),
-        band.inner(Margin {
-            horizontal: 1,
-            vertical: 0,
-        }),
-    );
-
-    // ── Content body (below band) ─────────────────────────────────────────────
-    let content = Rect {
-        x: rect.x,
+    // The picture area keeps one column of paper either side and the top row,
+    // and the chin takes the bottom two rows — a print with a name, not a card
+    // with metadata.
+    let chin = rect.height.min(2);
+    let picture = Rect {
+        x: rect.x.saturating_add(spec.padding_x),
         y: rect.y.saturating_add(1),
-        width: rect.width,
-        height: rect.height.saturating_sub(1),
+        width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
+        height: rect.height.saturating_sub(chin).saturating_sub(1),
     };
-    let content_inner = content.inner(Margin {
-        horizontal: spec.padding_x,
-        vertical: 0,
-    });
-    let detail = entry_detail(app, entry);
-    let modified = entry_modified(entry);
-    let mut lines = Vec::new();
-    if spec.show_kind_hint {
-        lines.push(Line::from(Span::styled(
-            entry_kind_hint(entry),
-            theme::focused_entry_reverse_style(
-                selected,
-                content_bg,
-                Style::default().fg(icon_color),
-            ),
-        )));
-    }
-    if let Some(detail) = detail {
-        lines.push(Line::from(Span::styled(
-            detail,
-            theme::focused_entry_reverse_style(
-                selected,
-                content_bg,
-                Style::default().fg(palette.muted),
-            ),
-        )));
-    }
-    lines.push(Line::from(Span::styled(
-        modified,
-        theme::focused_entry_reverse_style(
-            selected,
-            content_bg,
-            Style::default().fg(palette.muted),
-        ),
-    )));
-    if content.height > 0 {
-        frame.render_widget(
-            Block::default().style(Style::default().bg(content_bg).fg(palette.text)),
-            content,
+    if picture.height > 0 && picture.width > 0 {
+        let icon = Span::styled(
+            appearance.icon,
+            Style::default()
+                .fg(appearance.color)
+                .add_modifier(Modifier::BOLD),
         );
         frame.render_widget(
-            Paragraph::new(lines).style(theme::focused_entry_reverse_style(
-                selected,
-                content_bg,
-                Style::default().bg(content_bg).fg(palette.text),
-            )),
-            content_inner,
+            Paragraph::new(icon).alignment(Alignment::Center),
+            Rect {
+                x: picture.x,
+                y: picture.y + picture.height / 2,
+                width: picture.width,
+                height: 1,
+            },
         );
     }
+
+    let chin_rect = Rect {
+        x: rect.x.saturating_add(spec.padding_x),
+        y: rect.bottom().saturating_sub(chin),
+        width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
+        height: chin,
+    };
+    if chin_rect.height > 0 && chin_rect.width > 0 {
+        let name = helpers::clamp_label(&entry.name, usize::from(chin_rect.width));
+        let style = Style::default().bg(paper).fg(pencil);
+        let style = if selected {
+            theme::focused_entry_reverse_style(true, paper, style)
+        } else {
+            style
+        };
+        frame.render_widget(
+            Paragraph::new(Line::from(Span::styled(name, style)))
+                .style(style)
+                .wrap(egui_wrap()),
+            chin_rect,
+        );
+    }
+
     if let Some(indicator_color) = indicator_color {
         frame.render_widget(
             Paragraph::new("▌\n".repeat(rect.height as usize))
@@ -980,6 +881,10 @@ fn render_tile(
             },
         );
     }
+}
+
+fn egui_wrap() -> ratatui::widgets::Wrap {
+    ratatui::widgets::Wrap { trim: true }
 }
 
 fn entry_kind_hint(entry: &Entry) -> &'static str {

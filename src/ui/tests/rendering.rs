@@ -1075,42 +1075,6 @@ fn grid_view_keeps_entry_hits_inside_the_entries_panel() {
 }
 
 #[test]
-fn grid_view_only_bolds_the_focused_entry_name() {
-    let root = temp_path("grid-focused-name-weight");
-    fs::create_dir_all(&root).expect("failed to create temp root");
-    fs::write(root.join("focused.txt"), "focused\n").expect("failed to create focused file");
-    fs::write(root.join("other.txt"), "other\n").expect("failed to create other file");
-
-    let mut app = App::new_at(root.clone()).expect("app should load temp directory");
-    app.file_browser.view_mode = crate::file_browser::ViewMode::Grid;
-    let focused_index = app.file_browser.selected;
-    let other_index = app
-        .file_browser
-        .entries
-        .iter()
-        .position(|entry| entry.name == "other.txt")
-        .expect("other entry should be present");
-    let mut terminal = Terminal::new(TestBackend::new(140, 30)).expect("terminal should init");
-
-    let state = draw_ui(&mut terminal, &mut app);
-    let buffer = terminal.backend().buffer();
-    let name_is_bold = |entry_index: usize, first_char: &str| {
-        let rect = state.entry_hits[entry_index].rect;
-        let x = (rect.x..rect.x.saturating_add(rect.width))
-            .find(|&x| buffer[(x, rect.y)].symbol() == first_char)
-            .expect("entry name should be rendered in its tile");
-        buffer[(x, rect.y)]
-            .modifier
-            .contains(ratatui::style::Modifier::BOLD)
-    };
-
-    assert!(name_is_bold(focused_index, "f"));
-    assert!(!name_is_bold(other_index, "o"));
-
-    fs::remove_dir_all(root).expect("failed to remove temp root");
-}
-
-#[test]
 fn grid_view_uses_focus_background_for_the_entire_tile() {
     let root = temp_path("grid-focused-tile");
     fs::create_dir_all(&root).expect("failed to create temp root");
@@ -1125,15 +1089,13 @@ fn grid_view_uses_focus_background_for_the_entire_tile() {
     let rect = state.entry_hits[focused_index].rect;
     let buffer = terminal.backend().buffer();
 
-    assert_eq!(buffer[(rect.x, rect.y)].bg, theme::palette().selected_bg);
+    // A print is paper, focused or not; focus is the reverse-video chin and the
+    // indicator down its side, never a fill of its own.
+    assert_eq!(buffer[(rect.x, rect.y)].bg, Color::Indexed(7));
     for y in rect.y..rect.y.saturating_add(rect.height) {
         assert_eq!(buffer[(rect.x, y)].symbol(), "▌");
         assert_eq!(buffer[(rect.x, y)].fg, theme::palette().selected_border);
     }
-    assert_eq!(
-        buffer[(rect.x, rect.y.saturating_add(1))].bg,
-        focused_tile_content_bg(theme::palette().selected_bg)
-    );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
 }
@@ -1155,7 +1117,7 @@ fn grid_view_marks_space_selected_entry_with_a_full_height_indicator() {
     let rect = state.entry_hits[focused_index].rect;
     let buffer = terminal.backend().buffer();
 
-    assert_eq!(buffer[(rect.x, rect.y)].bg, theme::palette().selected_bg);
+    assert_eq!(buffer[(rect.x, rect.y)].bg, Color::Indexed(7));
     for y in rect.y..rect.y.saturating_add(rect.height) {
         assert_eq!(buffer[(rect.x, y)].symbol(), "▌");
         assert_eq!(buffer[(rect.x, y)].fg, theme::palette().selection_bar);
