@@ -11,7 +11,7 @@ search_files = "ctrl+s"
 select_all = "A"
 history_back = "alt+h"
 history_forward = "alt+l"
-open = ["o", "ctrl+f", "ctrl+a", "alt+left", "alt+right"]
+open = ["o", "ctrl+o", "ctrl+a", "alt+left", "alt+right"]
 "#,
     )
     .expect("config should parse");
@@ -35,10 +35,18 @@ open = ["o", "ctrl+f", "ctrl+a", "alt+left", "alt+right"]
             .action_for_key(KeyEvent::new(KeyCode::Char('l'), KeyModifiers::ALT)),
         Some(Action::HistoryForward)
     );
+    // Ctrl+F is the anywhere-search's default here, so asking `open` for it is
+    // refused rather than taken; Ctrl+O is free and is granted.
     assert_eq!(
         config
             .keys
             .action_for_key(KeyEvent::new(KeyCode::Char('f'), KeyModifiers::CONTROL)),
+        Some(Action::SearchFoldersAnywhere)
+    );
+    assert_eq!(
+        config
+            .keys
+            .action_for_key(KeyEvent::new(KeyCode::Char('o'), KeyModifiers::CONTROL)),
         Some(Action::Open)
     );
     assert_eq!(

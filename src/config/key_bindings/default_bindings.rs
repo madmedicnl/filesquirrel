@@ -34,8 +34,11 @@ impl Default for KeyBindings {
             copy_to_clipboard: KeyList::one('c'),
             copy_item: KeyList(vec![KeySpec::ctrl_char('c')]),
             search_folders: KeyList::one('f'),
-            search_folders_anywhere: KeyList::one('F'),
-            search_files: KeyList(vec![KeySpec::ctrl_char('f')]),
+            // The operator's own arrangement: `F` finds files, and the
+            // anywhere-search — the one this fork exists for — sits on `Ctrl+F`,
+            // where his hand already goes for a search.
+            search_files: KeyList::one('F'),
+            search_folders_anywhere: KeyList(vec![KeySpec::ctrl_char('f')]),
             filter_directory: KeyList::one('/'),
             find_duplicates: KeyList(vec![KeySpec::alt_char('d')]),
             zoxide: KeyList::one('z'),

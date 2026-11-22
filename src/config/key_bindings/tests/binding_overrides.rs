@@ -141,8 +141,8 @@ fullscreen_preview = "N"
     )
     .expect("config should parse");
 
-    // N rather than F: F is the anywhere-search's default in filesquirrel, and
-    // a key already bound is refused rather than silently stolen.
+    // N rather than F: F finds files in filesquirrel, and a key already
+    // bound is refused rather than silently stolen.
     assert_eq!(config.keys.action_for('N'), Some(Action::FullscreenPreview));
     assert_eq!(config.keys.action_for('P'), None);
 }

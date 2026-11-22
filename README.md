@@ -201,14 +201,14 @@ https://elio-fm.github.io/docs/configuration/
 | Key | Action |
 |---|---|
 | `f` `*` | Fuzzy-find folders in the current tree |
-| `F` `*` | **Fuzzy-find folders anywhere under your home** — the reason this fork exists |
-| `Ctrl+F` `*` | Fuzzy-find files in the current tree |
+| `F` `*` | Fuzzy-find files in the current tree |
+| `Ctrl+F` `*` | **Fuzzy-find folders anywhere under your home** — the reason this fork exists |
 | `Tab` (in Fuzzy Find) | Switch files/folders without clearing your query |
 | `Enter` (on a result) | Jump there — a folder nine levels down is one press away |
 | `Alt+D` `*` | Find duplicate files by content |
 | `z` `*` | Jump with zoxide directory history |
 
-**Find folder anywhere** (`F`) walks the home folder in the background and
+**Find folder anywhere** (`Ctrl+F`) walks the home folder in the background and
 fuzzy-matches the names of the folders under it: `.git`, `node_modules` and
 `target` are skipped on the way, so it stays quick on a real home. It is the one
 thing this fork adds to elio's own search, which looks inside the pane you are
