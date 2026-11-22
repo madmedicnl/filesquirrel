@@ -169,7 +169,7 @@ fn reload_command(shell: Shell, path: &Path) -> String {
 pub(super) fn uninstall_reload_command(shell: Shell) -> String {
     match shell {
         Shell::Bash => "unset -f filesquirrel".to_string(),
-        Shell::Zsh => "unfunction filesquirrel 2>/dev/null || true".to_string(),
+        Shell::Zsh => "unfunction fsq 2>/dev/null || true".to_string(),
         Shell::Fish => "functions --erase filesquirrel".to_string(),
         Shell::Nu => "hide filesquirrel".to_string(),
         Shell::Pwsh => r"Remove-Item Function:\filesquirrel -ErrorAction SilentlyContinue".to_string(),

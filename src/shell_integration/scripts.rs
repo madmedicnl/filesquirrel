@@ -30,7 +30,7 @@ fn nu_binary_command(invocation: Option<&str>, executable: &Path) -> String {
     if invocation.contains('/') || invocation.contains('\\') || invocation.starts_with('.') {
         nu_string_literal(executable)
     } else {
-        r#""filesquirrel""#.to_string()
+        r#""fsq""#.to_string()
     }
 }
 
@@ -49,7 +49,7 @@ fn pwsh_binary_command(invocation: Option<&str>, executable: &Path) -> String {
         let name = executable
             .file_name()
             .map(|name| pwsh_string_literal(Path::new(name)))
-            .unwrap_or_else(|| "'filesquirrel'".to_string());
+            .unwrap_or_else(|| "'fsq'".to_string());
         format!(
             "(Get-Command -Name {name} -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)"
         )
@@ -66,7 +66,7 @@ pub(crate) fn init_script(shell: Shell, binary: &str) -> String {
 }
 fn posix_init_script(executable: &str) -> String {
     format!(
-        r#"filesquirrel() {{
+        r#"fsq() {{
     case "${{1-}}" in
         shell|portal|-*)
             {executable} "$@"
@@ -106,7 +106,7 @@ fn posix_init_script(executable: &str) -> String {
 
 fn fish_init_script(executable: &str) -> String {
     format!(
-        r#"function filesquirrel
+        r#"function fsq
     switch "$argv[1]"
         case shell portal '-*'
             {executable} $argv
@@ -145,7 +145,7 @@ end
 
 fn nu_init_script(executable: &str) -> String {
     format!(
-        r#"def --env --wrapped filesquirrel [...args] {{
+        r#"def --env --wrapped fsq [...args] {{
   let has_chooser_file = ($args | any {{|arg|
     let value = ($arg | into string)
     ($value == '--chooser-file') or ($value | str starts-with '--chooser-file=')
@@ -215,18 +215,18 @@ fn nu_init_script(executable: &str) -> String {
 
 fn pwsh_init_script(executable: &str) -> String {
     format!(
-        r#"function filesquirrel {{
-    $filesquirrelExe = {executable}
-    if (-not $filesquirrelExe) {{
+        r#"function fsq {{
+    $fsqExe = {executable}
+    if (-not $fsqExe) {{
         $global:LASTEXITCODE = 127
-        Write-Error 'filesquirrel: could not find the filesquirrel executable'
+        Write-Error 'fsq: could not find the fsq executable'
         return
     }}
 
     if ($args.Count -gt 0) {{
         $first = [string]$args[0]
         if ($first -ceq 'shell' -or $first -ceq 'portal' -or $first.StartsWith('-')) {{
-            & $filesquirrelExe @args
+            & $fsqExe @args
             return
         }}
     }}
@@ -234,14 +234,14 @@ fn pwsh_init_script(executable: &str) -> String {
     foreach ($arg in $args) {{
         $value = [string]$arg
         if ($value -ceq '--chooser-file' -or $value.StartsWith('--chooser-file=')) {{
-            & $filesquirrelExe @args
+            & $fsqExe @args
             return
         }}
     }}
 
     $tmp = [System.IO.Path]::GetTempFileName()
     try {{
-        & $filesquirrelExe --cwd-file $tmp @args
+        & $fsqExe --cwd-file $tmp @args
         $statusCode = $LASTEXITCODE
         $cwd = (Get-Content -LiteralPath $tmp -Raw -ErrorAction SilentlyContinue)
         if ($cwd) {{

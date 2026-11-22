@@ -71,7 +71,7 @@ fn shell_init_fish_prints_sourceable_function() {
     assert_success("fsq shell init fish", &output);
     assert_no_stderr("fsq shell init fish", &output);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("function filesquirrel"));
+    assert!(stdout.contains("function fsq"));
     assert!(stdout.contains("switch \"$argv[1]\""));
     assert!(stdout.contains("case shell portal '-*'"));
     assert!(stdout.contains("case --chooser-file '--chooser-file=*'"));
@@ -93,7 +93,7 @@ fn shell_init_bash_prints_function() {
     assert_success("fsq shell init bash", &output);
     assert_no_stderr("fsq shell init bash", &output);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("filesquirrel() {"));
+    assert!(stdout.contains("fsq() {"));
     assert!(stdout.contains("case \"${1-}\" in"));
     assert!(stdout.contains("shell|portal|-*)"));
     assert!(stdout.contains("--chooser-file|--chooser-file=*)"));
@@ -118,7 +118,7 @@ fn shell_init_zsh_prints_function() {
     assert_success("fsq shell init zsh", &output);
     assert_no_stderr("fsq shell init zsh", &output);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("filesquirrel() {"));
+    assert!(stdout.contains("fsq() {"));
     assert!(stdout.contains(env!("CARGO_BIN_EXE_fsq")));
     assert!(stdout.contains("--chooser-file|--chooser-file=*)"));
     assert!(stdout.contains("local arg tmp cwd status_code"));
@@ -139,7 +139,7 @@ fn shell_init_nu_prints_sourceable_command() {
     assert_success("fsq shell init nu", &output);
     assert_no_stderr("fsq shell init nu", &output);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("def --env --wrapped filesquirrel [...args]"));
+    assert!(stdout.contains("def --env --wrapped fsq [...args]"));
     assert!(stdout.contains(&nu_literal(env!("CARGO_BIN_EXE_fsq"))));
     assert!(stdout.contains("run-external"));
     assert!(stdout.contains("let has_chooser_file = ($args | any"));
@@ -171,9 +171,9 @@ fn shell_init_pwsh_prints_function() {
     assert_success("fsq shell init pwsh", &output);
     assert_no_stderr("fsq shell init pwsh", &output);
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("function filesquirrel {"));
+    assert!(stdout.contains("function fsq {"));
     assert!(stdout.contains(env!("CARGO_BIN_EXE_fsq")));
-    assert!(stdout.contains("& $filesquirrelExe --cwd-file $tmp @args"));
+    assert!(stdout.contains("& $fsqExe --cwd-file $tmp @args"));
     assert!(stdout.contains("[System.IO.Path]::GetTempFileName()"));
     assert!(stdout.contains("Set-Location -LiteralPath $cwd"));
     assert!(stdout.contains("$global:LASTEXITCODE = $statusCode"));
@@ -240,7 +240,7 @@ fn shell_install_pwsh_adds_managed_block_idempotently() {
         contents.matches("# <<< fsq shell integration <<<").count(),
         1
     );
-    assert!(contents.contains("function filesquirrel {"));
+    assert!(contents.contains("function fsq {"));
     assert!(contents.contains(env!("CARGO_BIN_EXE_fsq")));
 
     fs::remove_dir_all(root).expect("temp directory should be removed");
@@ -396,7 +396,7 @@ fn shell_install_nu_writes_autoload_file() {
 
     let integration = config_home.join("nushell/autoload/filesquirrel.nu");
     let script = fs::read_to_string(&integration).expect("nu integration should be written");
-    assert!(script.contains("def --env --wrapped filesquirrel"));
+    assert!(script.contains("def --env --wrapped fsq"));
     assert!(script.contains(&nu_literal(env!("CARGO_BIN_EXE_fsq"))));
     assert!(script.contains("run-external"));
     assert!(script.contains("--cwd-file"));
@@ -546,7 +546,7 @@ def filesquirrel [] {}
         "install should preserve symlinked filesquirrel.nu"
     );
     let target_contents = fs::read_to_string(&target).expect("target should be readable");
-    assert!(target_contents.contains("def --env --wrapped filesquirrel"));
+    assert!(target_contents.contains("def --env --wrapped fsq"));
     assert_eq!(
         fs::read_to_string(&link).expect("link should resolve"),
         target_contents
@@ -574,7 +574,7 @@ fn shell_install_fish_writes_conf_d_file() {
 
     let integration = config_home.join("fish/conf.d/filesquirrel.fish");
     let script = fs::read_to_string(&integration).expect("fish integration should be written");
-    assert!(script.contains("function filesquirrel"));
+    assert!(script.contains("function fsq"));
     assert!(script.contains(env!("CARGO_BIN_EXE_fsq")));
     assert!(script.contains("--cwd-file \"$tmp\" $argv"));
 
@@ -592,7 +592,7 @@ fn shell_install_fish_refuses_unmanaged_conf_d_file() {
             .expect("integration should have a parent"),
     )
     .expect("fish conf.d directory should be created");
-    fs::write(&integration, "function filesquirrel\nend\n").expect("unmanaged file should be written");
+    fs::write(&integration, "function fsq\nend\n").expect("unmanaged file should be written");
 
     let output = filesquirrel()
         .args(["shell", "install", "fish"])
@@ -605,7 +605,7 @@ fn shell_install_fish_refuses_unmanaged_conf_d_file() {
     assert_stderr_contains("fsq shell install fish", &output, "not managed by filesquirrel");
     assert_eq!(
         fs::read_to_string(&integration).expect("unmanaged file should be readable"),
-        "function filesquirrel\nend\n"
+        "function fsq\nend\n"
     );
 
     fs::remove_dir_all(root).expect("temp directory should be removed");
@@ -648,7 +648,7 @@ fn shell_install_fish_preserves_symlinked_managed_conf_d_file() {
     );
     let target_contents =
         fs::read_to_string(&target).expect("target integration should be readable");
-    assert!(target_contents.contains("function filesquirrel"));
+    assert!(target_contents.contains("function fsq"));
     assert!(target_contents.contains(env!("CARGO_BIN_EXE_fsq")));
     assert_eq!(
         target_contents
@@ -687,7 +687,7 @@ fn shell_install_bash_adds_managed_block_idempotently() {
         contents.matches("# <<< fsq shell integration <<<").count(),
         1
     );
-    assert!(contents.contains("filesquirrel() {"));
+    assert!(contents.contains("fsq() {"));
     assert!(contents.contains(env!("CARGO_BIN_EXE_fsq")));
 
     fs::remove_dir_all(root).expect("temp directory should be removed");
@@ -1143,7 +1143,7 @@ fn shell_uninstall_rejects_unsupported_current_shell_before_login_shell_environm
     fs::create_dir_all(&conf_d).expect("fish conf.d should be created");
     fs::write(
         &integration,
-        "# >>> fsq shell integration >>>\nfunction filesquirrel\nend\n# <<< fsq shell integration <<<\n",
+        "# >>> fsq shell integration >>>\nfunction fsq\nend\n# <<< fsq shell integration <<<\n",
     )
     .expect("fish integration should be written");
 
@@ -1353,7 +1353,7 @@ fn shell_uninstall_fish_refuses_unmanaged_conf_d_file() {
             .expect("integration should have a parent"),
     )
     .expect("fish conf.d directory should be created");
-    fs::write(&integration, "function filesquirrel\nend\n").expect("unmanaged file should be written");
+    fs::write(&integration, "function fsq\nend\n").expect("unmanaged file should be written");
 
     let output = filesquirrel()
         .args(["shell", "uninstall", "fish"])
@@ -1384,7 +1384,7 @@ fn shell_uninstall_fish_removes_symlink_but_preserves_target() {
     let integration = conf_d.join("filesquirrel.fish");
     fs::write(
         &target,
-        "# >>> fsq shell integration >>>\nfunction filesquirrel\nend\n# <<< fsq shell integration <<<\n",
+        "# >>> fsq shell integration >>>\nfunction fsq\nend\n# <<< fsq shell integration <<<\n",
     )
     .expect("target fish integration should be written");
     symlink(&target, &integration).expect("fish integration symlink should be created");
@@ -1408,7 +1408,7 @@ fn shell_uninstall_fish_removes_symlink_but_preserves_target() {
     assert!(
         fs::read_to_string(&target)
             .expect("target fish integration should remain readable")
-            .contains("function filesquirrel")
+            .contains("function fsq")
     );
 
     fs::remove_dir_all(root).expect("temp directory should be removed");

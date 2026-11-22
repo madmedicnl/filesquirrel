@@ -250,26 +250,26 @@ fn posix_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir -p {}
 cd {}
 
-filesquirrel
+fsq
 printf 'cwd=%s code=%s\n' "$PWD" "$?"
 
 cd {}
-filesquirrel empty
+fsq empty
 printf 'empty_cwd=%s empty_code=%s\n' "$PWD" "$?"
 
 cd {}
-filesquirrel --chooser-file /tmp/filesquirrel-choice child
+fsq --chooser-file /tmp/filesquirrel-choice child
 printf 'chooser_flag_first_cwd=%s chooser_flag_first_code=%s\n' "$PWD" "$?"
 
 cd {}
-filesquirrel child --chooser-file /tmp/filesquirrel-choice
+fsq child --chooser-file /tmp/filesquirrel-choice
 printf 'chooser_cwd=%s chooser_code=%s\n' "$PWD" "$?"
 
 cd {}
-filesquirrel child --chooser-file=/tmp/filesquirrel-choice
+fsq child --chooser-file=/tmp/filesquirrel-choice
 printf 'chooser_equals_cwd=%s chooser_equals_code=%s\n' "$PWD" "$?"
 
-filesquirrel --help
+fsq --help
 printf 'help_code=%s\n' "$?"
 
 fsq shell status
@@ -291,26 +291,26 @@ fn fish_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir -p {}
 cd {}
 
-filesquirrel
+fsq
 printf 'cwd=%s code=%s\n' "$PWD" "$status"
 
 cd {}
-filesquirrel empty
+fsq empty
 printf 'empty_cwd=%s empty_code=%s\n' "$PWD" "$status"
 
 cd {}
-filesquirrel --chooser-file /tmp/filesquirrel-choice child
+fsq --chooser-file /tmp/filesquirrel-choice child
 printf 'chooser_flag_first_cwd=%s chooser_flag_first_code=%s\n' "$PWD" "$status"
 
 cd {}
-filesquirrel child --chooser-file /tmp/filesquirrel-choice
+fsq child --chooser-file /tmp/filesquirrel-choice
 printf 'chooser_cwd=%s chooser_code=%s\n' "$PWD" "$status"
 
 cd {}
-filesquirrel child --chooser-file=/tmp/filesquirrel-choice
+fsq child --chooser-file=/tmp/filesquirrel-choice
 printf 'chooser_equals_cwd=%s chooser_equals_code=%s\n' "$PWD" "$status"
 
-filesquirrel --help
+fsq --help
 printf 'help_code=%s\n' "$status"
 
 fsq shell status
@@ -333,26 +333,26 @@ fn nu_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir {}
 cd {}
 
-filesquirrel
+fsq
 print $"cwd=($env.PWD) code=($env.LAST_EXIT_CODE)"
 
 cd {}
-filesquirrel empty
+fsq empty
 print $"empty_cwd=($env.PWD) empty_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-filesquirrel --chooser-file /tmp/filesquirrel-choice child
+fsq --chooser-file /tmp/filesquirrel-choice child
 print $"chooser_flag_first_cwd=($env.PWD) chooser_flag_first_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-filesquirrel child --chooser-file /tmp/filesquirrel-choice
+fsq child --chooser-file /tmp/filesquirrel-choice
 print $"chooser_cwd=($env.PWD) chooser_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-filesquirrel child --chooser-file=/tmp/filesquirrel-choice
+fsq child --chooser-file=/tmp/filesquirrel-choice
 print $"chooser_equals_cwd=($env.PWD) chooser_equals_code=($env.LAST_EXIT_CODE)"
 
-filesquirrel --help
+fsq --help
 print $"help_code=($env.LAST_EXIT_CODE)"
 
 fsq shell status

@@ -43,7 +43,7 @@ fn binary_command_uses_path_for_windows_invocations() {
 #[test]
 fn binary_command_uses_path_lookup_for_normal_invocations() {
     assert_eq!(
-        binary_command(Shell::Bash, Some("filesquirrel"), Path::new("/versioned/path/filesquirrel")),
+        binary_command(Shell::Bash, Some("fsq"), Path::new("/versioned/path/filesquirrel")),
         "command fsq"
     );
 }
@@ -51,8 +51,8 @@ fn binary_command_uses_path_lookup_for_normal_invocations() {
 #[test]
 fn binary_command_formats_nu_invocations_for_run_external() {
     assert_eq!(
-        binary_command(Shell::Nu, Some("filesquirrel"), Path::new("/versioned/path/filesquirrel")),
-        r#""filesquirrel""#
+        binary_command(Shell::Nu, Some("fsq"), Path::new("/versioned/path/filesquirrel")),
+        r#""fsq""#
     );
     assert_eq!(
         binary_command(
@@ -69,7 +69,7 @@ fn binary_command_looks_up_pwsh_invocations_as_an_application() {
     assert_eq!(
         binary_command(
             Shell::Pwsh,
-            Some("filesquirrel"),
+            Some("fsq"),
             Path::new("/versioned/path/filesquirrel.exe")
         ),
         "(Get-Command -Name 'filesquirrel.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)"
@@ -129,18 +129,18 @@ fn fish_init_script_passes_cli_commands_through() {
 
 #[test]
 fn nu_init_script_passes_cli_commands_through_without_posix_syntax() {
-    let script = init_script(Shell::Nu, r#""filesquirrel""#);
+    let script = init_script(Shell::Nu, r#""fsq""#);
 
-    assert!(script.contains("def --env --wrapped filesquirrel [...args]"));
+    assert!(script.contains("def --env --wrapped fsq [...args]"));
     assert!(script.contains("let has_chooser_file = ($args | any"));
     assert!(script.contains("$has_chooser_file"));
     assert!(script.contains("if $has_chooser_file {"));
     assert!(script.contains("(($args.0 | into string) == 'portal')"));
-    assert!(script.contains("run-external \"filesquirrel\" ...$args\n        $env.LAST_EXIT_CODE"));
-    assert!(script.contains("run-external \"filesquirrel\" ...$args"));
+    assert!(script.contains("run-external \"fsq\" ...$args\n        $env.LAST_EXIT_CODE"));
+    assert!(script.contains("run-external \"fsq\" ...$args"));
     assert!(script.contains("mktemp -t \"filesquirrel-cwd.XXXXXX\""));
     assert!(script.contains("let command_args = ([\"--cwd-file\", $tmp] ++ $args)"));
-    assert!(script.contains("run-external \"filesquirrel\" ...$command_args"));
+    assert!(script.contains("run-external \"fsq\" ...$command_args"));
     assert!(script.contains("$env.LAST_EXIT_CODE = $status_code"));
     assert!(script.contains("$e.exit_code? | default 127"));
     assert!(script.contains("cd $cwd"));
@@ -163,14 +163,14 @@ fn nu_init_script_passes_cli_commands_through_without_posix_syntax() {
 fn pwsh_init_script_passes_cli_commands_through_and_avoids_self_recursion() {
     let script = init_script(Shell::Pwsh, "'C:\\filesquirrel\\filesquirrel.exe'");
 
-    assert!(script.contains("function filesquirrel {"));
-    assert!(script.contains("$filesquirrelExe = 'C:\\filesquirrel\\filesquirrel.exe'"));
+    assert!(script.contains("function fsq {"));
+    assert!(script.contains("$fsqExe = 'C:\\filesquirrel\\filesquirrel.exe'"));
     assert!(
         script.contains("$first -ceq 'shell' -or $first -ceq 'portal' -or $first.StartsWith('-')")
     );
     assert!(script.contains("$value -ceq '--chooser-file'"));
-    assert!(script.contains("& $filesquirrelExe @args"));
-    assert!(script.contains("& $filesquirrelExe --cwd-file $tmp @args"));
+    assert!(script.contains("& $fsqExe @args"));
+    assert!(script.contains("& $fsqExe --cwd-file $tmp @args"));
     assert!(script.contains("[System.IO.Path]::GetTempFileName()"));
     assert!(script.contains("Set-Location -LiteralPath $cwd"));
     assert!(

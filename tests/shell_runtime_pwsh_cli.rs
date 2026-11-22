@@ -230,14 +230,14 @@ fn wrapper_calling_fake_filesquirrel(root: &Path) -> Result<String, Box<dyn Erro
         .output()?;
     let script = init_script_from(output)?;
     let real = format!(
-        "$filesquirrelExe = {}",
+        "$fsqExe = {}",
         pwsh_quote(Path::new(env!("CARGO_BIN_EXE_fsq")))
     );
     assert!(
         script.contains(&real),
         "path-invoked pwsh init script should call filesquirrel by its path:\n{script}"
     );
-    Ok(script.replace(&real, &format!("$filesquirrelExe = {}", pwsh_quote(&fake))))
+    Ok(script.replace(&real, &format!("$fsqExe = {}", pwsh_quote(&fake))))
 }
 
 fn init_script_from(output: std::process::Output) -> Result<String, Box<dyn Error>> {
@@ -275,25 +275,25 @@ function Assert-Forwarded($name, $pattern) {{
 }}
 
 Set-Location -LiteralPath $start
-filesquirrel
+fsq
 Assert-Call 'normal call' 7 $destination
 Assert-Forwarded 'normal call' '--cwd-file *'
 
 Set-Location -LiteralPath $start
-filesquirrel empty
+fsq empty
 Assert-Call 'empty cwd file' 9 $start
 
-filesquirrel --chooser-file /tmp/filesquirrel-choice child
+fsq --chooser-file /tmp/filesquirrel-choice child
 Assert-Call 'flag-first chooser' 5 $start
 Assert-Forwarded 'flag-first chooser' '--chooser-file /tmp/filesquirrel-choice child'
-filesquirrel child --chooser-file /tmp/filesquirrel-choice
+fsq child --chooser-file /tmp/filesquirrel-choice
 Assert-Call 'path-first chooser' 5 $start
 Assert-Forwarded 'path-first chooser' 'child --chooser-file /tmp/filesquirrel-choice'
-filesquirrel child --chooser-file=/tmp/filesquirrel-choice
+fsq child --chooser-file=/tmp/filesquirrel-choice
 Assert-Call 'path-first chooser=' 5 $start
 Assert-Forwarded 'path-first chooser=' 'child --chooser-file=/tmp/filesquirrel-choice'
 
-$help = filesquirrel --help
+$help = fsq --help
 Assert-Call '--help' 3 $start
 if ($help -cne 'HELP-PASSTHROUGH') {{ throw '--help was not passed through' }}
 $shell = fsq shell status
@@ -308,20 +308,20 @@ $version = filesquirrel -V
 Assert-Call '-V' 0 $start
 if ($version -cne 'VERSION-PASSTHROUGH') {{ throw '-V was consumed as a PowerShell common parameter' }}
 
-filesquirrel -Verbose
+fsq -Verbose
 Assert-Call '-Verbose' 5 $start
 Assert-Forwarded '-Verbose' '-Verbose'
-filesquirrel -Debug
+fsq -Debug
 Assert-Call '-Debug' 5 $start
 Assert-Forwarded '-Debug' '-Debug'
-filesquirrel -ErrorAction Stop
+fsq -ErrorAction Stop
 Assert-Call '-ErrorAction' 5 $start
 Assert-Forwarded '-ErrorAction' '-ErrorAction Stop'
-filesquirrel -ea Stop
+fsq -ea Stop
 Assert-Call '-ea' 5 $start
 Assert-Forwarded '-ea' '-ea Stop'
 
-filesquirrel child -Verbose -Debug -ErrorAction Stop -ea Ignore
+fsq child -Verbose -Debug -ErrorAction Stop -ea Ignore
 Assert-Call 'common parameters after a path' 7 $destination
 Assert-Forwarded 'common parameters after a path' '--cwd-file * child -Verbose -Debug -ErrorAction Stop -ea Ignore'
 

@@ -27,7 +27,7 @@ fn uninstall_reload_command_removes_loaded_function() {
     assert_eq!(uninstall_reload_command(Shell::Bash), "unset -f filesquirrel");
     assert_eq!(
         uninstall_reload_command(Shell::Zsh),
-        "unfunction filesquirrel 2>/dev/null || true"
+        "unfunction fsq 2>/dev/null || true"
     );
     assert_eq!(
         uninstall_reload_command(Shell::Fish),
@@ -102,7 +102,7 @@ fn pwsh_install_reinstall_and_uninstall_preserve_existing_profile_contents() {
     assert!(installed.starts_with(existing));
     assert_eq!(installed.matches(MANAGED_START).count(), 1);
     assert_eq!(installed.matches(MANAGED_END).count(), 1);
-    assert!(installed.contains("$filesquirrelExe = 'C:\\new\\filesquirrel.exe'"));
+    assert!(installed.contains("$fsqExe = 'C:\\new\\filesquirrel.exe'"));
     assert!(!installed.contains("C:\\old\\filesquirrel.exe"));
 
     assert!(uninstall_at(Shell::Pwsh, &profile).expect("uninstall should succeed"));
@@ -128,7 +128,7 @@ fn pwsh_install_creates_a_missing_profile_and_uninstall_leaves_it_empty() {
 
     let installed = fs::read_to_string(&profile).expect("profile should be written");
     assert!(installed.starts_with(MANAGED_START));
-    assert!(installed.contains("function filesquirrel {"));
+    assert!(installed.contains("function fsq {"));
 
     assert!(uninstall_at(Shell::Pwsh, &profile).expect("uninstall should succeed"));
     assert_eq!(
@@ -321,7 +321,7 @@ fn remove_managed_blocks_removes_duplicate_blocks() {
 
 #[test]
 fn remove_managed_blocks_rejects_unclosed_block() {
-    let existing = format!("before\n{MANAGED_START}\nfunction filesquirrel\n");
+    let existing = format!("before\n{MANAGED_START}\nfunction fsq\n");
 
     let error = remove_managed_blocks(&existing)
         .expect_err("unclosed managed block should return an error");
