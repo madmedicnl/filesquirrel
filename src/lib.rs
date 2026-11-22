@@ -26,9 +26,13 @@ mod places;
 pub mod portal;
 mod preview;
 mod system_clipboard;
+// The gallery's prints. Wired into the view next; kept compiled and tested
+// on its own until then so the composition cannot rot while the UI lands.
 mod terminal_images;
 mod terminal_runtime;
 mod theme;
+#[allow(dead_code)]
+mod thumbnails;
 mod ui;
 
 use anyhow::{Context, Result};
