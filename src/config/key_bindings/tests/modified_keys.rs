@@ -359,7 +359,7 @@ search_folders = "ctrl+e"
     .expect("config should parse");
 
     assert_eq!(config.keys.open.to_string(), "Ctrl+E");
-    assert_eq!(config.keys.search_folders.to_string(), "f");
+    assert_eq!(config.keys.search_folders.to_string(), "F");
 }
 
 #[test]

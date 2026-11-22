@@ -33,11 +33,11 @@ impl Default for KeyBindings {
             restore_from_trash: KeyList::one('r'),
             copy_to_clipboard: KeyList::one('c'),
             copy_item: KeyList(vec![KeySpec::ctrl_char('c')]),
-            search_folders: KeyList::one('f'),
-            // The operator's own arrangement: `F` finds files, and the
-            // anywhere-search — the one this fork exists for — sits on `Ctrl+F`,
-            // where his hand already goes for a search.
-            search_files: KeyList::one('F'),
+            // The operator's own arrangement: `f` finds files, `Shift+F` finds
+            // folders in this tree, and `Ctrl+F` — where a hand already goes for
+            // a search — finds a folder anywhere under the home.
+            search_files: KeyList::one('f'),
+            search_folders: KeyList::one('F'),
             search_folders_anywhere: KeyList(vec![KeySpec::ctrl_char('f')]),
             filter_directory: KeyList::one('/'),
             find_duplicates: KeyList(vec![KeySpec::alt_char('d')]),

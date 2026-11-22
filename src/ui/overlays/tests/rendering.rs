@@ -513,7 +513,8 @@ fn search_overlay_scrolls_selected_results_and_tracks_hit_rects() {
     let mut terminal = Terminal::new(TestBackend::new(90, 24)).expect("terminal should init");
     let palette = theme::palette();
 
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Char('f'))))
+    // `F` is the folders-in-this-tree search; `f` finds files.
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Char('F'))))
         .expect("search overlay should open");
     wait_for_search_index(&mut app);
 

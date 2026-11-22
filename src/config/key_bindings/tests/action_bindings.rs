@@ -35,8 +35,9 @@ fn action_for_returns_correct_action_for_default_bindings() {
         )),
         Some(Action::SearchFoldersAnywhere)
     );
-    // `F` finds files, as rearranged here: the anywhere-search took `Ctrl+F`.
-    assert_eq!(key_bindings.action_for('F'), Some(Action::SearchFiles));
+    // The arrangement here: `f` finds files, `Shift+F` folders in this tree.
+    assert_eq!(key_bindings.action_for('f'), Some(Action::SearchFiles));
+    assert_eq!(key_bindings.action_for('F'), Some(Action::SearchFolders));
     assert_eq!(
         key_bindings.action_for_key(crossterm::event::KeyEvent::new(
             crossterm::event::KeyCode::Char('a'),
