@@ -21,6 +21,39 @@ pub(super) fn place_terminal_image_with_kitty_protocol(
     Ok(maybe_wrap_kitty_apcs_for_tmux(out))
 }
 
+/// A print on the gallery's wall: **its own image id per screen slot**. One id
+/// for the whole process is right for a preview pane, where there is one
+/// picture; on a wall it makes every placement name the same stored image, and
+/// ten thumbnails come out as ten copies of the first. Tying the id to the slot
+/// rather than to the call means the same tile overwrites its own image every
+/// frame instead of piling a new one up, and a tile that scrolls away leaves
+/// nothing behind once its cells are painted over.
+pub(super) fn place_wall_image_with_kitty_protocol(
+    path: &Path,
+    area: Rect,
+    excluded: &[Rect],
+) -> Result<Vec<u8>> {
+    let id = wall_image_id(area);
+    let mut out = build_kitty_upload_sequence(path, id, area)?;
+    out.extend(build_kitty_placeholder_sequence(id, area, excluded));
+    Ok(maybe_wrap_kitty_apcs_for_tmux(out))
+}
+
+fn wall_image_id(area: Rect) -> u32 {
+    let slot = (u32::from(area.x) << 12)
+        ^ (u32::from(area.y) << 4)
+        ^ u32::from(area.width)
+        ^ (u32::from(area.height) << 8);
+    let id = slot & 0x00ff_ffff;
+    // Never zero (the protocol's "no id"), and never the process-wide id the
+    // single-image paths use.
+    match id {
+        0 => 0x00ff_fffe,
+        id if id == kitty_image_id() => 0x00ff_fffd,
+        id => id,
+    }
+}
+
 pub(super) fn place_item_details_icon_with_kitty_protocol(
     path: &Path,
     area: Rect,

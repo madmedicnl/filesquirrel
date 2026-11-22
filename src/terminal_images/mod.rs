@@ -98,6 +98,23 @@ pub(crate) fn preview_log(msg: impl std::fmt::Display) {
         .and_then(|mut file| writeln!(file, "{msg}"));
 }
 
+/// Place one print of a wall of them. Kitty needs an id per placement (see
+/// [`kitty::place_wall_image_with_kitty_protocol`]); the other protocols already
+/// address a placement by its rectangle.
+pub(crate) fn place_wall_image(
+    protocol: ImageProtocol,
+    path: &Path,
+    area: Rect,
+    excluded: &[Rect],
+) -> Result<Vec<u8>> {
+    match protocol {
+        ImageProtocol::KittyGraphics => {
+            kitty::place_wall_image_with_kitty_protocol(path, area, excluded)
+        }
+        _ => place_terminal_image(protocol, path, area, excluded, None, None),
+    }
+}
+
 pub(crate) fn place_terminal_image(
     protocol: ImageProtocol,
     path: &Path,

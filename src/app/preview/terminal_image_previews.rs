@@ -530,14 +530,10 @@ impl App {
                 let window = self.cached_terminal_window();
                 let mut out = Vec::new();
                 for print in &prints {
-                    if let Ok(bytes) = terminal_images::place_terminal_image(
-                        protocol,
-                        &print.path,
-                        print.area,
-                        &[],
-                        None,
-                        window,
-                    ) {
+                    let _ = window;
+                    if let Ok(bytes) =
+                        terminal_images::place_wall_image(protocol, &print.path, print.area, &[])
+                    {
                         out.extend(bytes);
                     }
                 }
