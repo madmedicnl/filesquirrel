@@ -151,7 +151,8 @@ fn reads_nested_desktop_file_via_hyphenated_id() {
 
     // Build a temp applications dir with kde/konsole.desktop at the
     // nested path — simulating how packages like kde-konsole install.
-    let base = std::env::temp_dir().join(format!("filesquirrel-gio-nest-test-{}", std::process::id()));
+    let base =
+        std::env::temp_dir().join(format!("filesquirrel-gio-nest-test-{}", std::process::id()));
     let nested_dir = base.join("kde");
     fs::create_dir_all(&nested_dir).unwrap();
     fs::write(

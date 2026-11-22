@@ -356,8 +356,9 @@ fn video_thumbnail_cache_path(
     size.hash(&mut hasher);
     modified.and_then(system_time_key).hash(&mut hasher);
     timestamp_ms.hash(&mut hasher);
-    let cache_dir =
-        env::temp_dir().join(format!("filesquirrel-video-thumb-v{VIDEO_THUMBNAIL_CACHE_VERSION}"));
+    let cache_dir = env::temp_dir().join(format!(
+        "filesquirrel-video-thumb-v{VIDEO_THUMBNAIL_CACHE_VERSION}"
+    ));
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir.join(format!("thumb-{:016x}.png", hasher.finish())))
 }

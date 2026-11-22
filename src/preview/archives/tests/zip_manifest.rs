@@ -13,6 +13,9 @@ fn parse_zip_manifest_supports_bundle_fallback_and_continuations() {
     assert_eq!(manifest.title.as_deref(), Some("Filesquirrel Runtime"));
     assert_eq!(manifest.version.as_deref(), Some("2.0.0"));
     assert_eq!(manifest.main_class.as_deref(), Some("io.filesquirrel.Main"));
-    assert_eq!(manifest.automatic_module.as_deref(), Some("io.filesquirrel.core"));
+    assert_eq!(
+        manifest.automatic_module.as_deref(),
+        Some("io.filesquirrel.core")
+    );
     assert!(manifest.created_by.is_none());
 }

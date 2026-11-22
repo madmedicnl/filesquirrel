@@ -22,7 +22,9 @@ fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    let path = std::env::temp_dir().join(format!("filesquirrel-scrollbar-regression-{label}-{unique}"));
+    let path = std::env::temp_dir().join(format!(
+        "filesquirrel-scrollbar-regression-{label}-{unique}"
+    ));
     fs::create_dir_all(&path).expect("create temporary root");
     path
 }

@@ -110,7 +110,10 @@ fn common_root_uses_parent_paths() {
 
 #[test]
 fn editor_plan_accepts_relative_paths_in_multiple_directories() {
-    let root = std::env::temp_dir().join(format!("filesquirrel-editor-rename-plan-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!(
+        "filesquirrel-editor-rename-plan-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(root.join("left")).expect("failed to create left dir");
     std::fs::create_dir_all(root.join("right")).expect("failed to create right dir");
     let items = vec![

@@ -139,7 +139,11 @@ pub(crate) fn filesquirrel_referenced() -> Result<bool> {
     };
     let text = source(&path)?;
     let route = value(&text)?.or(default(&text)?);
-    Ok(route.is_some_and(|route| route.split(';').any(|backend| backend.trim() == "filesquirrel")))
+    Ok(route.is_some_and(|route| {
+        route
+            .split(';')
+            .any(|backend| backend.trim() == "filesquirrel")
+    }))
 }
 
 fn enable_at(paths: &Paths) -> Result<()> {
@@ -691,7 +695,10 @@ fn atomic_inner(
         .context("error: portal path has no file name")?
         .to_string_lossy();
     for attempt in 0..100 {
-        let temporary = parent.join(format!(".{name}.filesquirrel-{}-{attempt}", std::process::id()));
+        let temporary = parent.join(format!(
+            ".{name}.filesquirrel-{}-{attempt}",
+            std::process::id()
+        ));
         let mut file = match OpenOptions::new()
             .write(true)
             .create_new(true)

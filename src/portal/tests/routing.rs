@@ -67,7 +67,11 @@ fn system_source_becomes_complete_user_override() {
     let target = target(&paths).unwrap();
     assert!(target.created);
     assert_eq!(target.source, Some(source_path));
-    let (changed, _) = replace(&source(target.source.as_ref().unwrap()).unwrap(), "filesquirrel").unwrap();
+    let (changed, _) = replace(
+        &source(target.source.as_ref().unwrap()).unwrap(),
+        "filesquirrel",
+    )
+    .unwrap();
     assert!(changed.contains("default=gtk"));
     assert!(changed.contains("Settings=gtk"));
     fs::remove_dir_all(root).unwrap();
@@ -200,7 +204,11 @@ fn enabling_hyprland_does_not_change_gnome_routing() {
     enable_at(&hyprland).unwrap();
 
     assert_eq!(source(&gnome_file).unwrap(), gnome_before);
-    assert!(source(&hyprland_file).unwrap().contains("FileChooser=filesquirrel"));
+    assert!(
+        source(&hyprland_file)
+            .unwrap()
+            .contains("FileChooser=filesquirrel")
+    );
     assert_eq!(state(&gnome.state).unwrap().unwrap().records.len(), 1);
     fs::remove_dir_all(root).unwrap();
 }
@@ -222,7 +230,11 @@ fn enabling_gnome_does_not_change_hyprland_routing() {
 
     enable_at(&gnome).unwrap();
 
-    assert!(source(&gnome_file).unwrap().contains("FileChooser=filesquirrel"));
+    assert!(
+        source(&gnome_file)
+            .unwrap()
+            .contains("FileChooser=filesquirrel")
+    );
     assert_eq!(source(&hyprland_file).unwrap(), hyprland_before);
     assert_eq!(state(&hyprland.state).unwrap().unwrap().records.len(), 1);
     fs::remove_dir_all(root).unwrap();
@@ -253,7 +265,11 @@ fn enabling_multiple_desktops_keeps_each_owned_route() {
 
     let state = state(&gnome.state).unwrap().unwrap();
     assert_eq!(source(&gnome_file).unwrap(), enabled_gnome);
-    assert!(source(&hyprland_file).unwrap().contains("FileChooser=filesquirrel"));
+    assert!(
+        source(&hyprland_file)
+            .unwrap()
+            .contains("FileChooser=filesquirrel")
+    );
     assert_eq!(state.records.len(), 2);
     let saved_gnome = state
         .records

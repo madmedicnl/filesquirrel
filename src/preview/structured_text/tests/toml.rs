@@ -26,7 +26,11 @@ fn toml_preview_uses_structured_renderer() {
         })
         .collect::<Vec<_>>();
     assert!(lines.iter().any(|line| line.contains("[package]")));
-    assert!(lines.iter().any(|line| line.contains("name = \"filesquirrel\"")));
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("name = \"filesquirrel\""))
+    );
     assert!(lines.iter().any(|line| line.contains("[server]")));
     assert!(lines.iter().any(|line| line.contains("port = 3000")));
     assert!(!lines.iter().any(|line| line.contains("root: object")));

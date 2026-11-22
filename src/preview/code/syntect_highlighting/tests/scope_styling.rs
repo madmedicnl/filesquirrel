@@ -55,11 +55,14 @@ fn rendered_syntect_tokens_map_to_filesquirrel_semantic_roles() {
         rust[2]
     );
 
-    let html =
-        render_syntect_code_preview("html", "<div class=\"app\">filesquirrel</div>\n", true, 20, &|| {
-            false
-        })
-        .expect("html syntax should render through syntect");
+    let html = render_syntect_code_preview(
+        "html",
+        "<div class=\"app\">filesquirrel</div>\n",
+        true,
+        20,
+        &|| false,
+    )
+    .expect("html syntax should render through syntect");
     assert_eq!(span_color(&html[0], "div"), Some(palette.tag));
     assert_eq!(span_color(&html[0], "class"), Some(palette.parameter));
 }

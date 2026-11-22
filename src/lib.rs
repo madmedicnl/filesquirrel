@@ -122,7 +122,8 @@ pub fn run_portal_service() -> Result<()> {
 pub fn ensure_portal_terminal(
     detect_terminal: impl FnOnce() -> Option<portal::terminal::TerminalAdapter>,
 ) -> Result<(bool, &'static str)> {
-    let path = config::config_path().context("error: could not determine the filesquirrel config path")?;
+    let path =
+        config::config_path().context("error: could not determine the filesquirrel config path")?;
     match config::ensure_portal_terminal(&path, detect_terminal)? {
         config::ConfigurePortalTerminal::Existing(terminal) => Ok((false, terminal.name())),
         config::ConfigurePortalTerminal::Configured(terminal) => Ok((true, terminal.name())),

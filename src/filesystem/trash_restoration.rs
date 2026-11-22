@@ -508,7 +508,9 @@ fn write_restore_origins_atomically(path: &Path, contents: &[u8]) -> std::io::Re
     let process_id = std::process::id();
 
     for attempt in 0..100 {
-        let temp_path = parent.join(format!(".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"));
+        let temp_path = parent.join(format!(
+            ".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"
+        ));
         let mut options = fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]

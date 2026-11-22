@@ -10,7 +10,10 @@ fn pasteboard() -> objc2::rc::Retained<NSPasteboard> {
 #[test]
 fn file_urls_round_trip_multiple_files_directories_and_unicode() {
     let pasteboard = pasteboard();
-    let root = std::env::temp_dir().join(format!("filesquirrel-system-clipboard-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!(
+        "filesquirrel-system-clipboard-{}",
+        std::process::id()
+    ));
     fs::create_dir_all(&root).unwrap();
     let paths = [
         root.join("first file.txt"),

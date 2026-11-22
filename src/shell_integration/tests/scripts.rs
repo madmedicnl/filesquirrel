@@ -43,7 +43,11 @@ fn binary_command_uses_path_for_windows_invocations() {
 #[test]
 fn binary_command_uses_path_lookup_for_normal_invocations() {
     assert_eq!(
-        binary_command(Shell::Bash, Some("fsq"), Path::new("/versioned/path/filesquirrel")),
+        binary_command(
+            Shell::Bash,
+            Some("fsq"),
+            Path::new("/versioned/path/filesquirrel")
+        ),
         "command fsq"
     );
 }
@@ -51,7 +55,11 @@ fn binary_command_uses_path_lookup_for_normal_invocations() {
 #[test]
 fn binary_command_formats_nu_invocations_for_run_external() {
     assert_eq!(
-        binary_command(Shell::Nu, Some("fsq"), Path::new("/versioned/path/filesquirrel")),
+        binary_command(
+            Shell::Nu,
+            Some("fsq"),
+            Path::new("/versioned/path/filesquirrel")
+        ),
         r#""fsq""#
     );
     assert_eq!(

@@ -314,7 +314,10 @@ fn tgz_preview_keeps_tar_gz_label_and_contents_tree() {
     let path = root.join("bundle.tgz");
     write_tar_gz_entries(
         &path,
-        &[("assets/logo.txt", "logo"), ("bin/filesquirrel", "#!/bin/sh\n")],
+        &[
+            ("assets/logo.txt", "logo"),
+            ("bin/filesquirrel", "#!/bin/sh\n"),
+        ],
     );
 
     let preview = build_preview(&file_entry(path));

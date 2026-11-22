@@ -164,7 +164,9 @@ fn parse_place_icon(value: Option<&toml::Value>, field_name: &str) -> Option<Str
         toml::Value::String(icon) => {
             let icon = icon.trim();
             if icon.is_empty() {
-                eprintln!("filesquirrel: {field_name}: icon must be a non-empty string; using default");
+                eprintln!(
+                    "filesquirrel: {field_name}: icon must be a non-empty string; using default"
+                );
                 None
             } else {
                 Some(icon.to_string())

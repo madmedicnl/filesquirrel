@@ -91,7 +91,11 @@ fn epub_preview_uses_section_image_for_fixed_layout_pages() {
     assert_eq!(visual.layout, PreviewVisualLayout::FullHeight);
     assert_eq!(
         line_texts,
-        vec!["Page   1", "Title  Fixed Layout Story", "Author Filesquirrel"]
+        vec![
+            "Page   1",
+            "Title  Fixed Layout Story",
+            "Author Filesquirrel"
+        ]
     );
     assert!(visual.path.exists());
     assert!(

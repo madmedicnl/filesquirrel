@@ -272,8 +272,9 @@ enum RuleOverrideDef {
 
 impl Theme {
     pub(super) fn default_theme() -> Self {
-        Self::from_default_config_str(DEFAULT_THEME_TOML)
-            .unwrap_or_else(|error| panic!("filesquirrel: failed to load built-in default theme: {error}"))
+        Self::from_default_config_str(DEFAULT_THEME_TOML).unwrap_or_else(|error| {
+            panic!("filesquirrel: failed to load built-in default theme: {error}")
+        })
     }
 
     pub(super) fn from_default_config_str(config: &str) -> anyhow::Result<Self> {

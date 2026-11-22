@@ -22,9 +22,18 @@ fn iso_metadata_parser_reads_primary_volume_descriptor() {
 
     assert_eq!(metadata.system_id.as_deref(), Some("FSQ_SYS"));
     assert_eq!(metadata.volume_id.as_deref(), Some("FSQ_INSTALL"));
-    assert_eq!(metadata.publisher_id.as_deref(), Some("Filesquirrel Publisher"));
-    assert_eq!(metadata.preparer_id.as_deref(), Some("Filesquirrel Builder"));
-    assert_eq!(metadata.application_id.as_deref(), Some("Filesquirrel Image Tool"));
+    assert_eq!(
+        metadata.publisher_id.as_deref(),
+        Some("Filesquirrel Publisher")
+    );
+    assert_eq!(
+        metadata.preparer_id.as_deref(),
+        Some("Filesquirrel Builder")
+    );
+    assert_eq!(
+        metadata.application_id.as_deref(),
+        Some("Filesquirrel Image Tool")
+    );
     assert_eq!(metadata.created_at.as_deref(), Some("2026-03-11 09:00:00"));
     assert_eq!(metadata.modified_at.as_deref(), Some("2026-03-11 10:15:00"));
     assert_eq!(

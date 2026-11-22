@@ -138,7 +138,10 @@ fn generated_pwsh_function_runs_when_executed() -> Result<(), Box<dyn Error>> {
     }
 
     let init_script = root.path().join("init.ps1");
-    fs::write(&init_script, wrapper_calling_fake_filesquirrel(root.path())?)?;
+    fs::write(
+        &init_script,
+        wrapper_calling_fake_filesquirrel(root.path())?,
+    )?;
     let runtime_script = root.path().join("runtime.ps1");
     fs::write(
         &runtime_script,
@@ -198,7 +201,10 @@ fn wrapper_calling_fake_filesquirrel(root: &Path) -> Result<String, Box<dyn Erro
         .take()
         .expect("writer stdin should be piped")
         .write_all(FAKE_FSQ.as_bytes())?;
-    assert!(writer.wait()?.success(), "fake filesquirrel should be written");
+    assert!(
+        writer.wait()?.success(),
+        "fake filesquirrel should be written"
+    );
 
     let output = Command::new("fsq")
         .args(["shell", "init", "pwsh"])

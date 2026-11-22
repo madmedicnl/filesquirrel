@@ -50,10 +50,10 @@ pub(super) fn run(cwd: &Path) -> Result<(), String> {
 
     for invocation in invocations {
         let mut command = Command::new(&invocation.program);
-        command.args(&invocation.args).env("FSQ_SHELL", "1").env(
-            "FSQ_LEVEL",
-            next_shell_level(std::env::var_os("FSQ_LEVEL")),
-        );
+        command
+            .args(&invocation.args)
+            .env("FSQ_SHELL", "1")
+            .env("FSQ_LEVEL", next_shell_level(std::env::var_os("FSQ_LEVEL")));
 
         #[cfg(unix)]
         if let Some(user) = &invoking_user {

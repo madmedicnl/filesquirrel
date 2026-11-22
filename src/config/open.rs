@@ -151,7 +151,9 @@ fn parse_string_or_list<T>(
             let mut parsed = Vec::new();
             for item in items {
                 let Some(item) = item.as_str() else {
-                    eprintln!("filesquirrel: {field_name}: {key} entries must be strings; skipping rule");
+                    eprintln!(
+                        "filesquirrel: {field_name}: {key} entries must be strings; skipping rule"
+                    );
                     return None;
                 };
                 parsed.push(parse_one(item, field_name, key, &mut parse)?);

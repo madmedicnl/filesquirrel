@@ -99,8 +99,9 @@ impl App {
     /// levels down a name away instead of a path away.
     pub(crate) fn search_scan_root(&self, scope: SearchScope) -> PathBuf {
         match scope {
-            SearchScope::FoldersAnywhere => dirs::home_dir()
-                .unwrap_or_else(|| self.file_browser.cwd.clone()),
+            SearchScope::FoldersAnywhere => {
+                dirs::home_dir().unwrap_or_else(|| self.file_browser.cwd.clone())
+            }
             SearchScope::Files | SearchScope::Folders => self.file_browser.cwd.clone(),
         }
     }

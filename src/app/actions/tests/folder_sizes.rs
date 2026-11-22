@@ -14,8 +14,10 @@ impl Fixture {
     fn new() -> Self {
         let root = loop {
             let id = NEXT_FIXTURE_ID.fetch_add(1, Ordering::Relaxed);
-            let candidate = std::env::temp_dir()
-                .join(format!("filesquirrel-folder-sizes-{}-{id}", std::process::id(),));
+            let candidate = std::env::temp_dir().join(format!(
+                "filesquirrel-folder-sizes-{}-{id}",
+                std::process::id(),
+            ));
             match fs::create_dir(&candidate) {
                 Ok(()) => break candidate,
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,

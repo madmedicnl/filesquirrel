@@ -172,7 +172,9 @@ pub(super) fn uninstall_reload_command(shell: Shell) -> String {
         Shell::Zsh => "unfunction fsq 2>/dev/null || true".to_string(),
         Shell::Fish => "functions --erase filesquirrel".to_string(),
         Shell::Nu => "hide filesquirrel".to_string(),
-        Shell::Pwsh => r"Remove-Item Function:\filesquirrel -ErrorAction SilentlyContinue".to_string(),
+        Shell::Pwsh => {
+            r"Remove-Item Function:\filesquirrel -ErrorAction SilentlyContinue".to_string()
+        }
     }
 }
 
@@ -342,7 +344,9 @@ fn create_atomic_temp(path: &Path, parent: &Path) -> Result<(PathBuf, fs::File)>
     let process_id = std::process::id();
 
     for attempt in 0..100 {
-        let temp_path = parent.join(format!(".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"));
+        let temp_path = parent.join(format!(
+            ".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"
+        ));
         match fs::OpenOptions::new()
             .write(true)
             .create_new(true)

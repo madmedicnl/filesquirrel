@@ -430,7 +430,11 @@ fn shell_install_nu_refuses_unmanaged_autoload_file() {
 
     assert_failure("fsq shell install nu", &output);
     assert_no_stdout("fsq shell install nu", &output);
-    assert_stderr_contains("fsq shell install nu", &output, "not managed by filesquirrel");
+    assert_stderr_contains(
+        "fsq shell install nu",
+        &output,
+        "not managed by filesquirrel",
+    );
     assert_eq!(
         fs::read_to_string(&integration).expect("unmanaged file should be readable"),
         "def filesquirrel [] {}
@@ -502,7 +506,11 @@ fn shell_install_nu_preserves_symlinked_autoload_directory() {
     assert_success("fsq shell install nu", &output);
     assert_no_stderr("fsq shell install nu", &output);
     assert!(dotfiles_autoload.join("filesquirrel.nu").exists());
-    assert!(config_home.join("nushell/autoload/filesquirrel.nu").exists());
+    assert!(
+        config_home
+            .join("nushell/autoload/filesquirrel.nu")
+            .exists()
+    );
 
     fs::remove_dir_all(root).expect("temp directory should be removed");
 }
@@ -602,7 +610,11 @@ fn shell_install_fish_refuses_unmanaged_conf_d_file() {
 
     assert_failure("fsq shell install fish", &output);
     assert_no_stdout("fsq shell install fish", &output);
-    assert_stderr_contains("fsq shell install fish", &output, "not managed by filesquirrel");
+    assert_stderr_contains(
+        "fsq shell install fish",
+        &output,
+        "not managed by filesquirrel",
+    );
     assert_eq!(
         fs::read_to_string(&integration).expect("unmanaged file should be readable"),
         "function fsq\nend\n"
@@ -1093,11 +1105,7 @@ fn shell_install_rejects_unsupported_current_shell_before_login_shell_environmen
         &output,
         "error: unsupported active shell 'sh'",
     );
-    assert_stderr_contains(
-        "sh -c fsq shell install",
-        &output,
-        "fsq shell install fish",
-    );
+    assert_stderr_contains("sh -c fsq shell install", &output, "fsq shell install fish");
     assert!(!config_home.join("fish/conf.d/filesquirrel.fish").exists());
 
     fs::remove_dir_all(root).expect("temp directory should be removed");
@@ -1363,7 +1371,11 @@ fn shell_uninstall_fish_refuses_unmanaged_conf_d_file() {
 
     assert_failure("fsq shell uninstall fish", &output);
     assert_no_stdout("fsq shell uninstall fish", &output);
-    assert_stderr_contains("fsq shell uninstall fish", &output, "not managed by filesquirrel");
+    assert_stderr_contains(
+        "fsq shell uninstall fish",
+        &output,
+        "not managed by filesquirrel",
+    );
     assert!(integration.exists());
 
     fs::remove_dir_all(root).expect("temp directory should be removed");

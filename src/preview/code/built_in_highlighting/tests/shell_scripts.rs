@@ -217,7 +217,11 @@ fn zsh_preview_uses_shell_specific_support() {
     assert_eq!(preview.kind, PreviewKind::Code);
     assert!(preview.detail.is_some());
     assert!(line_texts.iter().any(|text| text.contains("autoload")));
-    assert!(line_texts.iter().any(|text| text.contains("prompt_filesquirrel")));
+    assert!(
+        line_texts
+            .iter()
+            .any(|text| text.contains("prompt_filesquirrel"))
+    );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
 }

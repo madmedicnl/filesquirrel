@@ -24,7 +24,10 @@ fn temp_path(label: &str) -> PathBuf {
 
 #[test]
 fn uninstall_reload_command_removes_loaded_function() {
-    assert_eq!(uninstall_reload_command(Shell::Bash), "unset -f filesquirrel");
+    assert_eq!(
+        uninstall_reload_command(Shell::Bash),
+        "unset -f filesquirrel"
+    );
     assert_eq!(
         uninstall_reload_command(Shell::Zsh),
         "unfunction fsq 2>/dev/null || true"
@@ -95,8 +98,10 @@ fn pwsh_install_reinstall_and_uninstall_preserve_existing_profile_contents() {
         .expect("profile directory should be created");
     fs::write(&profile, existing).expect("existing profile should be written");
 
-    install_at(Shell::Pwsh, &profile, "'C:\\old\\filesquirrel.exe'").expect("install should succeed");
-    install_at(Shell::Pwsh, &profile, "'C:\\new\\filesquirrel.exe'").expect("reinstall should succeed");
+    install_at(Shell::Pwsh, &profile, "'C:\\old\\filesquirrel.exe'")
+        .expect("install should succeed");
+    install_at(Shell::Pwsh, &profile, "'C:\\new\\filesquirrel.exe'")
+        .expect("reinstall should succeed");
 
     let installed = fs::read_to_string(&profile).expect("profile should be readable");
     assert!(installed.starts_with(existing));
@@ -143,7 +148,12 @@ fn leftover_temp_files(root: &Path) -> usize {
     fs::read_dir(root)
         .expect("temp directory should be readable")
         .filter_map(|entry| entry.ok())
-        .filter(|entry| entry.file_name().to_string_lossy().contains(".filesquirrel-tmp-"))
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .contains(".filesquirrel-tmp-")
+        })
         .count()
 }
 

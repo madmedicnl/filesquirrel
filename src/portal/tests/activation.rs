@@ -128,7 +128,10 @@ fn owned_artifact_updates_atomically_but_unowned_artifact_is_preserved() {
         )
         .is_err()
     );
-    assert_eq!(fs::read(&externally_managed).unwrap(), b"old filesquirrel metadata");
+    assert_eq!(
+        fs::read(&externally_managed).unwrap(),
+        b"old filesquirrel metadata"
+    );
     fs::remove_dir_all(root).unwrap();
 }
 

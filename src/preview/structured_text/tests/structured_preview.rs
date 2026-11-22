@@ -72,7 +72,11 @@ fn toml_structured_preview_keeps_toml_shape() {
 
     assert!(package_index < dependencies_index);
     assert!(dependencies_index < profile_index);
-    assert!(lines.iter().any(|line| line.contains("name = \"filesquirrel\"")));
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("name = \"filesquirrel\""))
+    );
     assert!(lines.iter().any(|line| line.contains("anyhow = \"1.0\"")));
     assert!(
         lines

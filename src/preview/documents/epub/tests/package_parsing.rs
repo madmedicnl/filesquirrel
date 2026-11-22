@@ -48,7 +48,11 @@ fn epub_preview_shows_package_metadata() {
             .iter()
             .any(|text| text.contains("Variant") && text.contains("EPUB package"))
     );
-    assert!(line_texts.iter().any(|text| text.contains("Filesquirrel Handbook")));
+    assert!(
+        line_texts
+            .iter()
+            .any(|text| text.contains("Filesquirrel Handbook"))
+    );
     assert!(line_texts.iter().any(|text| text.contains("Regueiro")));
     assert!(
         line_texts
@@ -63,7 +67,8 @@ fn epub_preview_shows_package_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Identifier") && text.contains("urn:uuid:filesquirrel-handbook"))
+            .any(|text| text.contains("Identifier")
+                && text.contains("urn:uuid:filesquirrel-handbook"))
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");

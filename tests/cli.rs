@@ -78,19 +78,19 @@ fn help_prints_usage() {
         )
     );
     assert!(
-        stdout.contains(
-            "fsq shell uninstall [SHELL]  Remove integration; detect shell when omitted"
-        )
+        stdout
+            .contains("fsq shell uninstall [SHELL]  Remove integration; detect shell when omitted")
     );
     assert!(stdout.contains("Supported shells: bash, zsh, fish, nu, pwsh"));
     assert!(stdout.contains("Portal integration:"));
     assert!(
-        stdout
-            .contains("fsq portal enable              Enable XDG FileChooser portal integration")
+        stdout.contains("fsq portal enable              Enable XDG FileChooser portal integration")
     );
-    assert!(stdout.contains(
-        "fsq portal status              Show XDG FileChooser portal integration status"
-    ));
+    assert!(
+        stdout.contains(
+            "fsq portal status              Show XDG FileChooser portal integration status"
+        )
+    );
     assert!(
         stdout
             .contains("fsq portal disable             Disable XDG FileChooser portal integration")
@@ -160,7 +160,10 @@ fn shell_help_is_available_for_group_and_subcommands() {
 
 #[test]
 fn mistyped_version_flag_exits_with_suggestion() {
-    let output = filesquirrel().arg("--v").output().expect("failed to run filesquirrel --v");
+    let output = filesquirrel()
+        .arg("--v")
+        .output()
+        .expect("failed to run filesquirrel --v");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -471,7 +474,9 @@ fn chooser_stdout_pipe_receives_only_selection() {
         });
     }
 
-    let mut child = command.spawn().expect("filesquirrel should spawn under a pty");
+    let mut child = command
+        .spawn()
+        .expect("filesquirrel should spawn under a pty");
     unsafe {
         libc::close(tty_for_child);
     }

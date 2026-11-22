@@ -91,7 +91,10 @@ fn kill_and_wait(child: &mut Child) {
 
 fn command_capture_path(label: &str) -> PathBuf {
     let id = COMMAND_CAPTURE_ID.fetch_add(1, Ordering::Relaxed);
-    env::temp_dir().join(format!("filesquirrel-{label}-{}-{id}.tmp", std::process::id()))
+    env::temp_dir().join(format!(
+        "filesquirrel-{label}-{}-{id}.tmp",
+        std::process::id()
+    ))
 }
 
 #[cfg(test)]

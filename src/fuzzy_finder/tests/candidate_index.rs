@@ -476,18 +476,24 @@ fn folders_anywhere_walks_the_whole_root_and_skips_the_heavy_dirs() {
     fs::create_dir_all(root.join("scratch/node_modules/pkg")).expect("node_modules");
     fs::create_dir_all(root.join("scratch/target/debug")).expect("target");
 
-    let found = collect_candidates_with_limits(&root, false, SearchScope::FoldersAnywhere, 500, 5_000)
-        .expect("failed to collect candidates")
-        .candidates;
+    let found =
+        collect_candidates_with_limits(&root, false, SearchScope::FoldersAnywhere, 500, 5_000)
+            .expect("failed to collect candidates")
+            .candidates;
     let relatives: Vec<&str> = found.iter().map(|c| c.relative.as_str()).collect();
 
-    assert!(relatives.contains(&"a/b/c/d/e/project-otter"), "{relatives:?}");
+    assert!(
+        relatives.contains(&"a/b/c/d/e/project-otter"),
+        "{relatives:?}"
+    );
     assert!(relatives.contains(&"a/b/c/d"), "{relatives:?}");
     // The heavy directories themselves are offered — you may well be looking
     // for one — but nothing under them is walked, which is what keeps a home
     // folder search this side of instant.
     assert!(
-        !relatives.iter().any(|r| r.starts_with("scratch/node_modules/")),
+        !relatives
+            .iter()
+            .any(|r| r.starts_with("scratch/node_modules/")),
         "node_modules should not be walked: {relatives:?}"
     );
     assert!(

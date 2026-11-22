@@ -54,7 +54,10 @@ fn invoking_user_xdg_home_accepts_user_owned_absolute_path() {
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system time should follow the Unix epoch")
         .as_nanos();
-    let base = std::env::temp_dir().join(format!("filesquirrel-xdg-home-{}-{unique}", std::process::id()));
+    let base = std::env::temp_dir().join(format!(
+        "filesquirrel-xdg-home-{}-{unique}",
+        std::process::id()
+    ));
     std::fs::create_dir(&base).expect("failed to create user-owned XDG test directory");
     let candidate = base.join("config");
 

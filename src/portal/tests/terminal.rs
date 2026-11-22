@@ -66,7 +66,11 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
         ),
         (
             TerminalAdapter::Rio,
-            &["--title-placeholder", "filesquirrel File Chooser", "--command"][..],
+            &[
+                "--title-placeholder",
+                "filesquirrel File Chooser",
+                "--command",
+            ][..],
         ),
         (
             TerminalAdapter::Konsole,

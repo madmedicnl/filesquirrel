@@ -66,7 +66,10 @@ pub(super) fn execute(command: PortalCommand) -> Result<()> {
         PortalCommand::Status => {
             let status = filesquirrel::portal_metadata_status()?;
             let routing = filesquirrel::portal_routing_status()?;
-            println!("fsq (filesquirrel) FileChooser portal metadata: {}", status.state);
+            println!(
+                "fsq (filesquirrel) FileChooser portal metadata: {}",
+                status.state
+            );
             println!("Portal descriptor: {}", status.portal_path.display());
             println!("D-Bus service: {}", status.service_path.display());
             for line in routing_summary(routing.state) {

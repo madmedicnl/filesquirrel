@@ -243,7 +243,8 @@ impl Paths {
         let state_home = absolute_xdg_home("XDG_STATE_HOME", ".local/state")?;
         Ok(Self {
             portal: data_home.join("xdg-desktop-portal/portals/filesquirrel.portal"),
-            service: data_home.join("dbus-1/services/io.github.filesquirrel_fm.filesquirrel.Portal.service"),
+            service: data_home
+                .join("dbus-1/services/io.github.filesquirrel_fm.filesquirrel.Portal.service"),
             state: state_home.join("filesquirrel").join(STATE_FILE),
         })
     }
@@ -269,9 +270,10 @@ fn absolute_xdg_home(variable: &str, fallback: &str) -> Result<PathBuf> {
 }
 
 fn durable_launcher() -> Result<(PathBuf, PathBuf)> {
-    let resolved =
-        fs::canonicalize(env::current_exe().context("error: could not resolve filesquirrel executable")?)
-            .context("error: could not canonicalize filesquirrel executable")?;
+    let resolved = fs::canonicalize(
+        env::current_exe().context("error: could not resolve filesquirrel executable")?,
+    )
+    .context("error: could not canonicalize filesquirrel executable")?;
     let invoked = env::args_os()
         .next()
         .context("error: could not determine the filesquirrel launcher spelling")?;
@@ -511,7 +513,10 @@ fn atomic_write(path: &Path, contents: &[u8], mode: u32) -> Result<()> {
         .context("error: metadata path has no file name")?
         .to_string_lossy();
     for attempt in 0..100 {
-        let temporary = parent.join(format!(".{name}.filesquirrel-tmp-{}-{attempt}", std::process::id()));
+        let temporary = parent.join(format!(
+            ".{name}.filesquirrel-tmp-{}-{attempt}",
+            std::process::id()
+        ));
         let mut file = match OpenOptions::new()
             .write(true)
             .create_new(true)

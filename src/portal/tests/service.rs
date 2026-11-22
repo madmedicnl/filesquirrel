@@ -20,11 +20,13 @@ type Filter = (String, Vec<(u32, String)>);
 fn invocation_launcher_keeps_an_absolute_wrapper_path() {
     use std::{fs, os::unix::fs::PermissionsExt, process};
 
-    let directory = std::env::temp_dir().join(format!("filesquirrel-portal-service-{}", process::id()));
+    let directory =
+        std::env::temp_dir().join(format!("filesquirrel-portal-service-{}", process::id()));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir(&directory).expect("create test directory");
     let launcher = directory.join("filesquirrel");
-    fs::write(&launcher, "#!/bin/sh\nexec filesquirrel \"$@\"\n").expect("create wrapper-style launcher");
+    fs::write(&launcher, "#!/bin/sh\nexec filesquirrel \"$@\"\n")
+        .expect("create wrapper-style launcher");
     let mut permissions = fs::metadata(&launcher)
         .expect("read wrapper permissions")
         .permissions();
