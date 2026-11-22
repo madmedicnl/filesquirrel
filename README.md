@@ -218,6 +218,9 @@ https://elio-fm.github.io/docs/configuration/
 | `F` `*` | Fuzzy-find folders in the current tree |
 | `Ctrl+F` `*` | **Fuzzy-find folders anywhere under your home** — the reason this fork exists |
 | `Tab` (in Fuzzy Find) | Switch files/folders without clearing your query |
+| `v` | The folder as polaroids (`gallery`) — and back to the list |
+| `V` | Contact sheet of this folder, in the pane (`Ctrl+Shift+S` saves it as `contact-sheet.png` here) |
+| `Ctrl+P` | Show or hide the preview pane |
 | `Enter` (on a result) | Jump there — a folder nine levels down is one press away |
 | `Alt+D` `*` | Find duplicate files by content |
 | `z` `*` | Jump with zoxide directory history |
