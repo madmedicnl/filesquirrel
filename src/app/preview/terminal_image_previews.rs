@@ -548,30 +548,29 @@ impl App {
             && self.file_browser.view_mode == crate::file_browser::ViewMode::Grid
         {
             let prints = self.gallery_print_requests();
-            if !prints.is_empty() {
-                let window = self.cached_terminal_window();
-                let mut out = Vec::new();
-                if !self.wall_drawn {
-                    // A wall from another folder (or another visit) is still in
-                    // the terminal's store: forget it, or its cells keep drawing
-                    // pictures of files that are not here any more.
-                    out.extend(terminal_images::clear_all_images(protocol).unwrap_or_default());
-                }
-                for print in &prints {
-                    let _ = window;
-                    if let Ok(bytes) =
-                        terminal_images::place_wall_image(protocol, &print.path, print.area, &[])
-                    {
-                        out.extend(bytes);
-                    }
-                }
-                // The wall and the pane are two places on one screen: the tiles
-                // draw their prints, and the pane still shows the file under the
-                // cursor, so a click on a tile has something to answer with.
-                self.wall_drawn = true;
-                self.present_static_image_overlay(protocol, &[], false, &mut out)?;
-                return Ok(out);
+            let mut out = Vec::new();
+            if !self.wall_drawn {
+                // A wall from another folder (or another visit) is still in the
+                // terminal's store: forget it, or its cells keep drawing pictures
+                // of files that are not here any more. This runs whether or not
+                // there is anything to place now — the folder being opened may
+                // hold no pictures at all, and the old ones are still on screen.
+                out.extend(terminal_images::clear_all_images(protocol).unwrap_or_default());
             }
+            for print in &prints {
+                if let Ok(bytes) =
+                    terminal_images::place_wall_image(protocol, &print.path, print.area, &[])
+                {
+                    out.extend(bytes);
+                }
+            }
+            if !prints.is_empty() {
+                self.wall_drawn = true;
+            }
+            // The wall and the pane are two places on one screen: the tiles draw
+            // their prints, and the pane still shows the file under the cursor.
+            self.present_static_image_overlay(protocol, &[], false, &mut out)?;
+            return Ok(out);
         }
 
         let popup_open = self.any_modal_overlay_open();
