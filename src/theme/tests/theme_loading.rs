@@ -411,7 +411,9 @@ fn focused_entry_style_defaults_and_overrides_independent_modifiers() {
     assert!(default_theme.focused_entry.bold);
     assert!(!default_theme.focused_entry.italic);
     assert!(!default_theme.focused_entry.underline);
-    assert!(!default_theme.focused_entry.reversed);
+    // The terminal theme selects in reverse video: it has no fill of its own to
+    // draw a selection with, and reversal is the terminal's own idea of "this".
+    assert!(default_theme.focused_entry.reversed);
 
     let theme = Theme::from_config_str(
         r#"

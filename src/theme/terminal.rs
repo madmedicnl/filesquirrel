@@ -33,10 +33,11 @@ pub(super) fn palette() -> crate::theme::theme_loading::Palette {
         accent: Color::Indexed(6),
         accent_soft: Color::Indexed(8),
         accent_text: Color::Reset,
-        // A cursor needs *something* under it even on a background of `Reset`,
-        // and bright black is the one colour every theme has that reads as a
-        // step away from its background in both directions.
-        selected_bg: Color::Indexed(8),
+        // No fill of its own: the selected row and the selected tile are drawn
+        // in **reverse video**, which is the terminal's own idea of "this one"
+        // and cannot come out as a grey slab on a theme nobody chose. See
+        // `Theme::terminal_theme`, which turns the reversal on with it.
+        selected_bg: Color::Reset,
         selected_border: Color::Indexed(6),
         selection_bar: Color::Indexed(3),
         yank_bar: Color::Indexed(2),

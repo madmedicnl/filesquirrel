@@ -288,6 +288,10 @@ impl Theme {
             .expect("filesquirrel: the built-in theme parses");
         theme.palette = super::terminal::palette();
         theme.preview.code = super::terminal::code();
+        // Selection is reverse video rather than a fill: the terminal already
+        // knows what a selection looks like, and a fill chosen here is a slab of
+        // grey on somebody's light theme.
+        theme.focused_entry.reversed = true;
         super::terminal::classes(&mut theme.classes);
         // Per-extension and per-name colours are dropped: a name takes its
         // class's terminal colour rather than an RGB value somebody picked for
