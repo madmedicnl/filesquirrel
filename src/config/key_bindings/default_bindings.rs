@@ -34,6 +34,7 @@ impl Default for KeyBindings {
             copy_to_clipboard: KeyList::one('c'),
             copy_item: KeyList(vec![KeySpec::ctrl_char('c')]),
             search_folders: KeyList::one('f'),
+            search_folders_anywhere: KeyList::one('F'),
             search_files: KeyList(vec![KeySpec::ctrl_char('f')]),
             filter_directory: KeyList::one('/'),
             find_duplicates: KeyList(vec![KeySpec::alt_char('d')]),

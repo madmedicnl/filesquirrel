@@ -136,12 +136,14 @@ fn fullscreen_preview_key_can_be_overridden() {
     let config = Config::from_str(
         r#"
 [keys]
-fullscreen_preview = "F"
+fullscreen_preview = "N"
 "#,
     )
     .expect("config should parse");
 
-    assert_eq!(config.keys.action_for('F'), Some(Action::FullscreenPreview));
+    // N rather than F: F is the anywhere-search's default in filesquirrel, and
+    // a key already bound is refused rather than silently stolen.
+    assert_eq!(config.keys.action_for('N'), Some(Action::FullscreenPreview));
     assert_eq!(config.keys.action_for('P'), None);
 }
 

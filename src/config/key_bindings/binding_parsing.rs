@@ -35,6 +35,7 @@ pub(in crate::config) struct KeysConfigOverride {
     pub(super) copy_path: Option<KeyConfigOverride>,
     pub(super) copy_item: Option<KeyConfigOverride>,
     pub(super) search_folders: Option<KeyConfigOverride>,
+    pub(super) search_folders_anywhere: Option<KeyConfigOverride>,
     pub(super) search_files: Option<KeyConfigOverride>,
     pub(super) filter_directory: Option<KeyConfigOverride>,
     pub(super) find_duplicates: Option<KeyConfigOverride>,

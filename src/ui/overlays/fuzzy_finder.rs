@@ -80,6 +80,9 @@ pub(in crate::ui) fn render_fuzzy_finder_overlay(
     let query = if app.search_query().is_empty() {
         match app.search_scope() {
             Some(SearchScope::Folders) => "type to filter folders".to_string(),
+            Some(SearchScope::FoldersAnywhere) => {
+                "type to find a folder anywhere under your home".to_string()
+            }
             Some(SearchScope::Files) => "type to filter files".to_string(),
             None => "type to filter results".to_string(),
         }

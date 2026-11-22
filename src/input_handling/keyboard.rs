@@ -726,6 +726,9 @@ impl App {
             }
             Action::CopyToClipboard => self.open_copy_overlay(),
             Action::SearchFolders => self.open_search_with_status(SearchScope::Folders),
+            Action::SearchFoldersAnywhere => {
+                self.open_search_with_status(SearchScope::FoldersAnywhere)
+            }
             Action::SearchFiles => self.open_search_with_status(SearchScope::Files),
             Action::FilterDirectory => self.open_local_filter(),
             Action::FindDuplicates => self.open_duplicate_finder(),

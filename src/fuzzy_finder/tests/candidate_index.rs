@@ -464,3 +464,38 @@ fn collect_candidates_uses_natural_name_order() {
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
 }
+
+#[test]
+fn folders_anywhere_walks_the_whole_root_and_skips_the_heavy_dirs() {
+    // The anywhere scope is the fork's own feature: a folder nine levels down is
+    // as findable as one next to the pane. The heavy directories a home carries
+    // (`.git`, `node_modules`, `target`) are pruned on the way, which is what
+    // keeps the walk usable on a real home folder.
+    let root = temp_path("anywhere");
+    fs::create_dir_all(root.join("a/b/c/d/e/project-otter")).expect("deep dir");
+    fs::create_dir_all(root.join("scratch/node_modules/pkg")).expect("node_modules");
+    fs::create_dir_all(root.join("scratch/target/debug")).expect("target");
+
+    let found = collect_candidates_with_limits(&root, false, SearchScope::FoldersAnywhere, 500, 5_000)
+        .expect("failed to collect candidates")
+        .candidates;
+    let relatives: Vec<&str> = found.iter().map(|c| c.relative.as_str()).collect();
+
+    assert!(relatives.contains(&"a/b/c/d/e/project-otter"), "{relatives:?}");
+    assert!(relatives.contains(&"a/b/c/d"), "{relatives:?}");
+    // The heavy directories themselves are offered — you may well be looking
+    // for one — but nothing under them is walked, which is what keeps a home
+    // folder search this side of instant.
+    assert!(
+        !relatives.iter().any(|r| r.starts_with("scratch/node_modules/")),
+        "node_modules should not be walked: {relatives:?}"
+    );
+    assert!(
+        !relatives.iter().any(|r| r.starts_with("scratch/target/")),
+        "target should not be walked: {relatives:?}"
+    );
+    // Folders only: a file in the tree must not appear.
+    assert!(found.iter().all(|c| c.is_dir));
+
+    fs::remove_dir_all(&root).expect("failed to remove temp root");
+}

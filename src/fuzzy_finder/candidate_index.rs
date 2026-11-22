@@ -50,12 +50,17 @@ pub(crate) struct SearchIndexBatch {
 pub enum SearchScope {
     Files,
     Folders,
+    /// Folders under the search root — the operator's home — wherever they sit,
+    /// rather than only the subtree of the pane they are in. This is the reason
+    /// filesquirrel exists: a project nine levels down should be a name away.
+    FoldersAnywhere,
 }
 
 impl SearchScope {
     pub fn label(self) -> &'static str {
         match self {
             Self::Folders => "Folders",
+            Self::FoldersAnywhere => "Folders anywhere",
             Self::Files => "Files",
         }
     }
@@ -63,6 +68,7 @@ impl SearchScope {
     pub fn empty_label(self) -> &'static str {
         match self {
             Self::Folders => "No matching folders in this tree",
+            Self::FoldersAnywhere => "No matching folder under your home",
             Self::Files => "No matching files in this tree",
         }
     }
@@ -440,7 +446,7 @@ fn classify_entry(path: &Path, file_type: &fs::FileType) -> Option<ClassifiedSea
 fn should_include_candidate(is_dir: bool, scope: SearchScope) -> bool {
     match scope {
         SearchScope::Files => !is_dir,
-        SearchScope::Folders => is_dir,
+        SearchScope::Folders | SearchScope::FoldersAnywhere => is_dir,
     }
 }
 

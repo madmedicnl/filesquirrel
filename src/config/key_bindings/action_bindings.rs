@@ -25,6 +25,7 @@ pub(crate) enum Action {
     ClearSelection,
     Cancel,
     SearchFolders,
+    SearchFoldersAnywhere,
     SearchFiles,
     FilterDirectory,
     FindDuplicates,
@@ -522,6 +523,8 @@ pub(crate) struct KeyBindings {
     pub copy_to_clipboard: KeyList,
     pub copy_item: KeyList,
     pub search_folders: KeyList,
+    /// The same search over the whole tree under the home folder.
+    pub search_folders_anywhere: KeyList,
     pub search_files: KeyList,
     pub filter_directory: KeyList,
     pub find_duplicates: KeyList,
@@ -626,7 +629,7 @@ impl KeyBindings {
             .collect()
     }
 
-    fn bindings(&self) -> [(&KeyList, Action); 55] {
+    fn bindings(&self) -> [(&KeyList, Action); 56] {
         [
             (&self.clear_selection, Action::ClearSelection),
             (&self.cancel, Action::Cancel),
@@ -648,6 +651,7 @@ impl KeyBindings {
             (&self.restore_from_trash, Action::RestoreFromTrash),
             (&self.copy_to_clipboard, Action::CopyToClipboard),
             (&self.search_folders, Action::SearchFolders),
+            (&self.search_folders_anywhere, Action::SearchFoldersAnywhere),
             (&self.search_files, Action::SearchFiles),
             (&self.filter_directory, Action::FilterDirectory),
             (&self.find_duplicates, Action::FindDuplicates),

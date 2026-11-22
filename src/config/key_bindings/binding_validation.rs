@@ -389,6 +389,12 @@ pub(super) fn resolve_key_overrides(
             override_value: overrides.item_details,
             default: defaults.item_details.clone(),
         },
+        RawBinding {
+            name: "search_folders_anywhere",
+            action: Action::SearchFoldersAnywhere,
+            override_value: overrides.search_folders_anywhere,
+            default: defaults.search_folders_anywhere.clone(),
+        },
     ];
 
     // Step 1: parse each override independently, falling back to default on
@@ -480,6 +486,7 @@ pub(super) fn resolve_key_overrides(
         restore_from_trash: resolved(14),
         copy_to_clipboard: resolved(15),
         search_folders: resolved(16),
+        search_folders_anywhere: resolved(55),
         search_files: resolved(17),
         filter_directory: resolved(18),
         find_duplicates: resolved(19),

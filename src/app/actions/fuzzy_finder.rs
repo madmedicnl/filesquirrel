@@ -94,16 +94,28 @@ impl App {
             .map_or(0, crate::fuzzy_finder::SearchState::query_cursor)
     }
 
+    /// Where a search walks from: the pane it was opened over, or — for the
+    /// anywhere scope — the operator's home, which is what makes a project nine
+    /// levels down a name away instead of a path away.
+    pub(crate) fn search_scan_root(&self, scope: SearchScope) -> PathBuf {
+        match scope {
+            SearchScope::FoldersAnywhere => dirs::home_dir()
+                .unwrap_or_else(|| self.file_browser.cwd.clone()),
+            SearchScope::Files | SearchScope::Folders => self.file_browser.cwd.clone(),
+        }
+    }
+
     pub(crate) fn open_fuzzy_finder(&mut self, scope: SearchScope) -> Result<()> {
         self.close_search_overlay();
         self.overlays.help = false;
         let show_hidden = self.effective_show_hidden();
+        let scan_root = self.search_scan_root(scope);
         let cached = self
             .fuzzy_finder
             .caches
             .get(&scope)
             .filter(|cache| {
-                cache.cwd == self.file_browser.cwd
+                cache.cwd == scan_root
                     && cache.show_hidden == show_hidden
                     && cache.fingerprint == self.file_browser.directory_runtime.fingerprint
             })
@@ -131,7 +143,7 @@ impl App {
         self.fuzzy_finder.caches.remove(&scope);
         let request = SearchRequest {
             token: self.fuzzy_finder.token,
-            cwd: self.file_browser.cwd.clone(),
+            cwd: self.search_scan_root(scope),
             scope,
             show_hidden: self.effective_show_hidden(),
             fingerprint: self.file_browser.directory_runtime.fingerprint,
@@ -157,9 +169,13 @@ impl App {
         let Some(search) = &self.fuzzy_finder.search else {
             return Ok(());
         };
+        // Tab switches files and folders, as the help says. The anywhere scope
+        // has its own key (`F`) rather than a third stop on this cycle: a Tab
+        // that walks into a home-wide scan is a Tab nobody pressed twice.
         let scope = match search.scope {
             SearchScope::Files => SearchScope::Folders,
             SearchScope::Folders => SearchScope::Files,
+            SearchScope::FoldersAnywhere => SearchScope::Folders,
         };
         let query = search.query.clone();
         let cursor = search.query_cursor;
