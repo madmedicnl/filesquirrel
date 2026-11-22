@@ -190,6 +190,7 @@ impl App {
     /// one composed file in the cache, handed to the pane. The sheet is keyed on
     /// the folder's listing, so adding a picture makes a new one.
     pub(crate) fn toggle_contact_sheet(&mut self) {
+        self.contact_sheet_at = None;
         if self.contact_sheet.take().is_some() {
             self.status = "Contact sheet closed".to_string();
             return;
@@ -220,6 +221,7 @@ impl App {
             Some(path) => {
                 self.status = format!("Contact sheet of {} pictures", sources.len());
                 self.contact_sheet = Some(path);
+                self.contact_sheet_at = Some(self.file_browser.selected);
             }
             None => self.status = "Contact sheet could not be built".to_string(),
         }

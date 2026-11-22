@@ -167,6 +167,9 @@ pub struct App {
     /// The folder's pictures on one sheet, when the operator asked for it:
     /// the cache file the overlay presents in the preview pane.
     pub(crate) contact_sheet: Option<std::path::PathBuf>,
+    /// Which entry the sheet was made beside, so moving the selection closes it
+    /// rather than pinning the pane to a picture of the old folder.
+    pub(crate) contact_sheet_at: Option<usize>,
     /// Whether the gallery's wall is on screen, so leaving it can say so.
     pub(crate) wall_drawn: bool,
     pub(crate) duplicate_finder: DuplicateFinderState,
@@ -212,6 +215,7 @@ impl App {
             file_operations: FileOperationsState::default(),
             fuzzy_finder: FuzzyFinderState::default(),
             contact_sheet: None,
+            contact_sheet_at: None,
             wall_drawn: false,
             duplicate_finder: DuplicateFinderState::default(),
             overlays: OverlayState::default(),

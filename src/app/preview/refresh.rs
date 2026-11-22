@@ -115,6 +115,7 @@ impl App {
         self.sync_comic_preview_selection();
         self.sync_epub_preview_selection();
         self.sync_pdf_preview_selection();
+        self.close_contact_sheet_if_selection_moved();
         self.sync_image_preview_selection_activation();
         self.preview.state.token = self.preview.state.token.wrapping_add(1);
         let preview_options = self.current_preview_request_options();

@@ -202,6 +202,19 @@ impl App {
         }
     }
 
+    /// A sheet is a picture *of this selection*: move the selection and it is a
+    /// picture of something else, so it closes — the pane goes back to showing
+    /// the file under the cursor.
+    pub(crate) fn close_contact_sheet_if_selection_moved(&mut self) {
+        if self.contact_sheet.is_none() {
+            return;
+        }
+        if self.contact_sheet_at != Some(self.file_browser.selected) {
+            self.contact_sheet = None;
+            self.contact_sheet_at = None;
+        }
+    }
+
     pub(crate) fn sync_image_preview_selection_activation(&mut self) {
         self.preview.image.activation_ready_at = self
             .active_static_image_overlay_request()
