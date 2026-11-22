@@ -135,13 +135,22 @@ pub(super) fn active_theme() -> &'static Theme {
 
 pub(super) fn load_theme_from_disk(override_path: Option<&Path>) -> anyhow::Result<Theme> {
     let is_override = override_path.is_some();
+    // A bare name rather than a path: `--theme terminal` is the default look and
+    // `--theme default` the original elio palette, both without a file.
+    if let Some(name) = override_path.and_then(Path::to_str) {
+        match name {
+            "terminal" | "ansi" => return Ok(Theme::terminal_theme()),
+            "default" | "elio" => return Ok(Theme::default_theme()),
+            _ => {}
+        }
+    }
     let Some(path) = override_path.map(Path::to_path_buf).or_else(theme_path) else {
-        return Ok(Theme::default_theme());
+        return Ok(Theme::terminal_theme());
     };
     let contents = match fs::read_to_string(&path) {
         Ok(contents) => contents,
         Err(error) if !is_override && error.kind() == io::ErrorKind::NotFound => {
-            return Ok(Theme::default_theme());
+            return Ok(Theme::terminal_theme());
         }
         Err(error) if is_override => {
             anyhow::bail!(
@@ -154,7 +163,7 @@ pub(super) fn load_theme_from_disk(override_path: Option<&Path>) -> anyhow::Resu
                 "filesquirrel: failed to read theme from {}: {error}",
                 path.display()
             );
-            return Ok(Theme::default_theme());
+            return Ok(Theme::terminal_theme());
         }
     };
 
@@ -165,7 +174,7 @@ pub(super) fn load_theme_from_disk(override_path: Option<&Path>) -> anyhow::Resu
                 "filesquirrel: failed to load theme from {}: {error}",
                 path.display()
             );
-            Theme::default_theme()
+            Theme::terminal_theme()
         }
     })
 }
@@ -271,6 +280,31 @@ enum RuleOverrideDef {
 }
 
 impl Theme {
+    /// The terminal's own colours: see [`super::terminal`]. This is the default
+    /// a fresh installation gets, because a file manager that paints its own
+    /// black background over a light terminal is a window that does not belong.
+    pub(super) fn terminal_theme() -> Self {
+        let mut theme = Self::from_default_config_str(DEFAULT_THEME_TOML)
+            .expect("filesquirrel: the built-in theme parses");
+        theme.palette = super::terminal::palette();
+        theme.preview.code = super::terminal::code();
+        super::terminal::classes(&mut theme.classes);
+        // Per-extension and per-name colours are dropped: a name takes its
+        // class's terminal colour rather than an RGB value somebody picked for
+        // a dark background. The icons stay — they are shapes, not colours.
+        for rules in [
+            &mut theme.extensions,
+            &mut theme.files,
+            &mut theme.directories,
+        ] {
+            for rule in rules.values_mut() {
+                rule.color = None;
+                rule.name_color = None;
+            }
+        }
+        theme
+    }
+
     pub(super) fn default_theme() -> Self {
         Self::from_default_config_str(DEFAULT_THEME_TOML).unwrap_or_else(|error| {
             panic!("filesquirrel: failed to load built-in default theme: {error}")
@@ -283,7 +317,9 @@ impl Theme {
     }
 
     pub(super) fn from_config_str(config: &str) -> anyhow::Result<Self> {
-        Self::apply_config_on(Self::default_theme(), config)
+        // The base a partial theme file adjusts is the program's own default —
+        // the terminal palette — not the RGB look it replaced.
+        Self::apply_config_on(Self::terminal_theme(), config)
     }
 
     pub(super) fn apply_config_on(mut theme: Self, config: &str) -> anyhow::Result<Self> {

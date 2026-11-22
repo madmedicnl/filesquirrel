@@ -140,6 +140,13 @@ https://elio-fm.github.io/docs/configuration/
 
 ## Theming
 
+**Out of the box, filesquirrel follows your terminal's theme.** The default
+palette is built from the terminal's own sixteen colours and its default
+background and foreground — not one fixed RGB value — so a light terminal gets a
+light file manager and a colourscheme you picked for the terminal is the one the
+file manager wears. `--theme terminal` names it explicitly; `--theme default`
+brings back elio's original dark palette if you prefer it.
+
 Themes override filesquirrel’s defaults, so you only need to set what you want to change.
 
 | Platform | Theme file |
@@ -148,7 +155,7 @@ Themes override filesquirrel’s defaults, so you only need to set what you want
 | macOS | `~/.config/filesquirrel/theme.toml` or `~/Library/Application Support/filesquirrel/theme.toml` |
 | Windows | `%APPDATA%\filesquirrel\theme.toml` |
 
-Use `filesquirrel --theme FILE` to load a theme from a custom path instead of the default location.
+Use `--theme FILE` to load a theme from a custom path instead of the default location.
 
 A few example themes:
 

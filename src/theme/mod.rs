@@ -1,4 +1,5 @@
 mod item_styling;
+mod terminal;
 mod theme_loading;
 
 use ratatui::style::{Color, Modifier, Style};

@@ -102,7 +102,7 @@ keyword = "#12"
     let _xdg = EnvVarGuard::set_path("XDG_CONFIG_HOME", &config_home);
 
     let theme = load_theme_from_disk(None).expect("invalid theme should fall back");
-    let default_theme = Theme::default_theme();
+    let default_theme = Theme::terminal_theme();
 
     assert_eq!(theme.palette.bg, default_theme.palette.bg);
     assert_eq!(
@@ -188,7 +188,7 @@ keyword = "#12"
 
     let theme = load_theme_from_disk(Some(&path))
         .expect("invalid explicit theme should fall back to the default");
-    let default_theme = Theme::default_theme();
+    let default_theme = Theme::terminal_theme();
 
     assert_eq!(theme.palette.bg, default_theme.palette.bg);
     assert_eq!(
@@ -217,7 +217,7 @@ grid_cut_band = "#ffffff"
 "##,
     )
     .expect("legacy grid palette keys should not prevent a theme from loading");
-    let default_theme = Theme::default_theme();
+    let default_theme = Theme::terminal_theme();
 
     assert_eq!(
         theme.palette.selection_bar,
@@ -407,7 +407,7 @@ color = "#112233"
 
 #[test]
 fn focused_entry_style_defaults_and_overrides_independent_modifiers() {
-    let default_theme = Theme::default_theme();
+    let default_theme = Theme::terminal_theme();
     assert!(default_theme.focused_entry.bold);
     assert!(!default_theme.focused_entry.italic);
     assert!(!default_theme.focused_entry.underline);
@@ -511,7 +511,7 @@ bg = "none"
     assert_eq!(theme.palette.path_bg, Color::Reset);
     assert_eq!(theme.preview.code.bg, Color::Reset);
 
-    let default_theme = Theme::default_theme();
+    let default_theme = Theme::terminal_theme();
     assert_eq!(theme.palette.chrome_alt, default_theme.palette.chrome_alt);
     assert_eq!(theme.palette.text, default_theme.palette.text);
 }
@@ -570,9 +570,11 @@ color = "ansi-cyan"
 
 #[test]
 fn chip_colors_default_to_semantic_contrast_and_are_overridable() {
-    let default_theme = Theme::default_theme();
-    assert_eq!(default_theme.palette.chip_text, rgb(0x0c, 0x0c, 0x0c));
-    assert_eq!(default_theme.palette.progress_bar, rgb(0x41, 0xa0, 0xdc));
+    let default_theme = Theme::terminal_theme();
+    // The default look is the terminal's palette, so its chip text and progress
+    // bar are ANSI colours rather than the RGB ones elio shipped.
+    assert_eq!(default_theme.palette.chip_text, Color::Indexed(0));
+    assert_eq!(default_theme.palette.progress_bar, Color::Indexed(6));
 
     let custom = Theme::from_config_str(
         r##"
