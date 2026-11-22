@@ -772,19 +772,14 @@ impl App {
                 self.overlays.item_details_scroll = 0;
             }
             Action::ToggleHidden => self.toggle_hidden_files()?,
-            Action::NavLeft => {
-                if self.file_browser.view_mode == ViewMode::Grid {
-                    self.move_by_keyboard(-1);
-                } else {
-                    self.go_parent()?;
-                }
-            }
+            // Left and right keep their meaning in every view: up a level, and
+            // into the folder under the cursor. A gallery where they shuffled
+            // the selection sideways was two ways of saying "up and down".
+            Action::NavLeft => self.go_parent()?,
             Action::NavDown => self.move_vertical_keyboard(1),
             Action::NavUp => self.move_vertical_keyboard(-1),
             Action::NavRight => {
-                if self.file_browser.view_mode == ViewMode::Grid {
-                    self.move_by_keyboard(1);
-                } else if let Some(entry) = self.selected_entry().filter(|entry| entry.is_dir()) {
+                if let Some(entry) = self.selected_entry().filter(|entry| entry.is_dir()) {
                     self.set_dir(entry.path.clone())?;
                 }
             }

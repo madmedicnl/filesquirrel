@@ -359,27 +359,6 @@ fn any_key_press_cancels_scrollbar_drag_but_key_release_does_not() {
 }
 
 #[test]
-fn grid_horizontal_navigation_cancels_scrollbar_drag() {
-    let (mut app, root) = populated_browser("grid-key-cancels-drag", 100);
-    app.file_browser.view_mode = ViewMode::Grid;
-    app.file_browser.selected = 10;
-    app.file_browser.scroll_row = 2;
-    start_browser_scrollbar_drag(&mut app, 25, 10, 2, 4, 10);
-
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Right)))
-        .expect("right should move focus across the grid");
-    assert_eq!(app.file_browser.selected, 11);
-    assert_eq!(app.file_browser.scroll_row, 2);
-    assert!(app.input.scrollbar_drag.is_none());
-
-    app.handle_event(mouse(MouseEventKind::Drag(MouseButton::Left), 30))
-        .expect("remaining grid scrollbar motion should be ignored");
-    assert_eq!(app.file_browser.selected, 11);
-    assert_eq!(app.file_browser.scroll_row, 2);
-    cleanup_app_temp_root(app, root);
-}
-
-#[test]
 fn releasing_canceled_scrollbar_drag_restores_mouse_and_dnd_input() {
     let (mut app, root) = populated_browser("cancelled-drag-release", 100);
     app.file_browser.view_mode = ViewMode::List;

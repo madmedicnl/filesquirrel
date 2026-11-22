@@ -969,7 +969,7 @@ fn fullscreen_preview_exits_for_selection_actions() {
 }
 
 #[test]
-fn fullscreen_preview_stays_for_same_directory_navigation() {
+fn fullscreen_preview_stays_for_navigation_inside_the_directory() {
     let root = temp_path("fullscreen-preview-same-directory-navigation");
     fs::create_dir_all(&root).expect("failed to create temp root");
     for name in ["alpha.txt", "beta.txt", "gamma.txt", "omega.txt"] {
@@ -1002,6 +1002,9 @@ fn fullscreen_preview_stays_for_same_directory_navigation() {
     assert!(app.preview_fullscreen());
     assert!(app.file_browser.selected < app.file_browser.entries.len() - 1);
 
+    // In the gallery, left and right mean what they mean in the list — out a
+    // level, and into the folder under the cursor — so vertical navigation is
+    // what keeps the fullscreen preview up there.
     app.file_browser.view_mode = ViewMode::Grid;
     app.set_screen_regions(ScreenRegions {
         metrics: ViewMetrics {
@@ -1011,12 +1014,12 @@ fn fullscreen_preview_stays_for_same_directory_navigation() {
         ..ScreenRegions::default()
     });
     app.select_index(0);
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Right)))
-        .expect("grid NavRight should stay fullscreen and move selection");
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Down)))
+        .expect("grid NavDown should stay fullscreen and move selection");
     assert!(app.preview_fullscreen());
     assert_eq!(app.file_browser.selected, 1);
-    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Left)))
-        .expect("grid NavLeft should stay fullscreen and move selection");
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Up)))
+        .expect("grid NavUp should stay fullscreen and move selection");
     assert!(app.preview_fullscreen());
     assert_eq!(app.file_browser.selected, 0);
 

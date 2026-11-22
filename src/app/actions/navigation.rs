@@ -245,16 +245,6 @@ impl App {
         }
     }
 
-    /// Keyboard-only: applies rapid-nav deferred preview for grid h/l navigation, then moves.
-    pub(crate) fn move_by_keyboard(&mut self, delta: isize) {
-        let mode = self.rapid_nav_preview_mode(PreviewRefreshMode::Immediate);
-        let prev = self.file_browser.selected;
-        self.set_selected_delta_with_preview_mode(delta, mode);
-        if self.file_browser.selected != prev {
-            self.input.last_key_nav_at = Instant::now();
-        }
-    }
-
     pub(crate) fn move_vertical(&mut self, rows: isize) {
         self.move_vertical_with_preview_mode(rows, PreviewRefreshMode::Immediate);
     }
