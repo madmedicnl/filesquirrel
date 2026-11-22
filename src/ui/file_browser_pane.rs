@@ -787,6 +787,11 @@ fn render_tile(
         clip_op,
     } = tile_state;
     let appearance = theme::resolve_browser_entry(entry);
+    // A picture's tile is the print and nothing else: the compositor bakes the
+    // name into its chin, and cells of text on top of a placed image are the
+    // same words twice, in two faces. Everything else keeps its icon and name.
+    let printed = !entry.is_dir()
+        && crate::app::preview::static_images::static_image_detail_label(entry).is_some();
     // The print is paper, not the terminal's surface: peepin's contact sheet is
     // off-white for the same reason, and the name on the chin is pencil rather
     // than ink. Two ANSI colours, so the terminal still decides what they are.
@@ -809,7 +814,7 @@ fn render_tile(
         width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
         height: rect.height.saturating_sub(chin).saturating_sub(1),
     };
-    if picture.height > 0 && picture.width > 0 {
+    if !printed && picture.height > 0 && picture.width > 0 {
         let icon = Span::styled(
             appearance.icon,
             Style::default()
@@ -833,7 +838,7 @@ fn render_tile(
         width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
         height: chin,
     };
-    if chin_rect.height > 0 && chin_rect.width > 0 {
+    if !printed && chin_rect.height > 0 && chin_rect.width > 0 {
         let name = helpers::clamp_label(&entry.name, usize::from(chin_rect.width));
         let style = Style::default().bg(paper).fg(pencil);
         let style = if selected {
