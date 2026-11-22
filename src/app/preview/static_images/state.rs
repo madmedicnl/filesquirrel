@@ -111,57 +111,65 @@ impl App {
     pub(crate) fn active_static_image_overlay_request(&self) -> Option<StaticImageOverlayRequest> {
         // In the gallery the picture belongs *in its tile*, not in the pane to
         // the right: the tile is the frame, and the print carries its own chin.
-        if let Some(print) = self.gallery_tile_print_request() {
+        if let Some(print) = self.gallery_print_requests().into_iter().next() {
             return Some(print);
         }
         let entry = self.active_preview_entry()?;
         self.static_image_overlay_request_for_entry(&entry)
     }
 
-    /// The polaroid for the selected gallery tile, at the tile's own size, with
-    /// the name baked into its chin by [`crate::thumbnails`]. The cache file is
-    /// what the overlay presents, so the existing pipeline loads and places a
-    /// print it has never heard of without knowing what a polaroid is.
+    /// Every print the gallery can show this frame: one per **visible** tile
+    /// holding a static image, composed at that tile's own size and cached on
+    /// disk. The wall is this list; the presenter still takes the first of it,
+    /// and grows a loop when its bookkeeping grows a map.
     ///
-    /// One tile at a time for now: the presenter takes a single request. When it
-    /// takes a list, this becomes the per-tile builder and nothing else moves.
-    pub(super) fn gallery_tile_print_request(&self) -> Option<StaticImageOverlayRequest> {
+    /// Nothing here talks to the terminal: it answers "which prints, where", so
+    /// the composition and the cache can be right before anything is drawn.
+    pub(super) fn gallery_print_requests(&self) -> Vec<StaticImageOverlayRequest> {
         if self.file_browser.view_mode != crate::file_browser::ViewMode::Grid
             || !self.terminal_image_overlay_available()
         {
-            return None;
+            return Vec::new();
         }
-        let index = self.file_browser.selected;
-        let entry = self.file_browser.entries.get(index)?;
-        crate::app::preview::static_images::static_image_detail_label(entry)?;
-        let tile = self
-            .input
-            .screen_regions
-            .entry_hits
-            .iter()
-            .find(|hit| hit.index == index)?
-            .rect;
-        if tile.width < 6 || tile.height < 4 {
-            return None;
-        }
+        let Some(cache) = dirs::cache_dir().map(|dir| dir.join("filesquirrel").join("thumbnails"))
+        else {
+            return Vec::new();
+        };
         let window = self.cached_terminal_window();
-        let px = image_target_width_px(tile, window).max(64);
-        let cache = dirs::cache_dir()?.join("filesquirrel").join("thumbnails");
-        crate::thumbnails::cached(&cache, &entry.path, px, &entry.name)?;
-        let path = crate::thumbnails::cache_path(&cache, &entry.path, px);
-        let meta = std::fs::metadata(&path).ok()?;
-        Some(StaticImageOverlayRequest {
-            path,
-            size: meta.len(),
-            modified: meta.modified().ok(),
-            area: tile,
-            target_width_px: image_target_width_px(tile, window),
-            target_height_px: image_target_height_px(tile, window),
-            mode: StaticImageOverlayMode::FullPane,
-            force_render_to_cache: false,
-            prepare_inline_payload: self.preview.terminal_images.protocol
-                == ImageProtocol::ItermInline,
-        })
+        let mut prints = Vec::new();
+        for hit in &self.input.screen_regions.entry_hits {
+            let Some(entry) = self.file_browser.entries.get(hit.index) else {
+                continue;
+            };
+            if crate::app::preview::static_images::static_image_detail_label(entry).is_none() {
+                continue;
+            }
+            let tile = hit.rect;
+            if tile.width < 6 || tile.height < 4 {
+                continue;
+            }
+            let px = image_target_width_px(tile, window).max(64);
+            if crate::thumbnails::cached(&cache, &entry.path, px, &entry.name).is_none() {
+                continue;
+            }
+            let path = crate::thumbnails::cache_path(&cache, &entry.path, px);
+            let Ok(meta) = std::fs::metadata(&path) else {
+                continue;
+            };
+            prints.push(StaticImageOverlayRequest {
+                path,
+                size: meta.len(),
+                modified: meta.modified().ok(),
+                area: tile,
+                target_width_px: image_target_width_px(tile, window),
+                target_height_px: image_target_height_px(tile, window),
+                mode: StaticImageOverlayMode::FullPane,
+                force_render_to_cache: false,
+                prepare_inline_payload: self.preview.terminal_images.protocol
+                    == ImageProtocol::ItermInline,
+            });
+        }
+        prints
     }
 
     pub(crate) fn clear_failed_static_image_state_if_needed(&mut self) {
