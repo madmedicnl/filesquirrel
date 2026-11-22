@@ -549,10 +549,12 @@ impl App {
                         out.extend(bytes);
                     }
                 }
-                if !out.is_empty() {
-                    self.wall_drawn = true;
-                    return Ok(out);
-                }
+                // The wall and the pane are two places on one screen: the tiles
+                // draw their prints, and the pane still shows the file under the
+                // cursor, so a click on a tile has something to answer with.
+                self.wall_drawn = true;
+                self.present_static_image_overlay(protocol, &[], false, &mut out)?;
+                return Ok(out);
             }
         }
 

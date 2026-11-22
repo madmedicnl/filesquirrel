@@ -133,9 +133,6 @@ impl App {
         }
         // In the gallery the picture belongs *in its tile*, not in the pane to
         // the right: the tile is the frame, and the print carries its own chin.
-        if let Some(print) = self.gallery_print_requests().into_iter().next() {
-            return Some(print);
-        }
         let entry = self.active_preview_entry()?;
         self.static_image_overlay_request_for_entry(&entry)
     }
