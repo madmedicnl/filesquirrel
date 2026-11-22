@@ -511,6 +511,16 @@ impl App {
         allow_iterm_modal_repaint: bool,
     ) -> Result<Vec<u8>> {
         if self.browser_wheel_burst_active() || self.preview.state.deferred_refresh_at.is_some() {
+            // A burst is exactly when the tiles move under the prints: forget
+            // them rather than leave last frame's pictures over this frame's
+            // names. The gallery re-places when the burst ends.
+            if self.wall_drawn {
+                self.wall_drawn = false;
+                return Ok(terminal_images::clear_all_images(
+                    self.preview.terminal_images.protocol,
+                )
+                .unwrap_or_default());
+            }
             return Ok(Vec::new());
         }
 

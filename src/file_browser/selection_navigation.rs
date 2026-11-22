@@ -71,24 +71,6 @@ impl super::FileBrowserState {
         Some((self.selected as isize + delta).clamp(0, max_index) as usize)
     }
 
-    pub(crate) fn grid_selection_offset(&self, rows: isize, cols: usize) -> Option<usize> {
-        if self.entries.is_empty() {
-            return None;
-        }
-
-        let cols = cols.max(1);
-        let current_row = self.selected / cols;
-        let current_col = self.selected % cols;
-        let total_rows = self.entries.len().div_ceil(cols);
-        let target_row = current_row as isize + rows;
-        if target_row < 0 || target_row >= total_rows as isize {
-            return None;
-        }
-
-        let target_index = target_row as usize * cols + current_col;
-        (target_index < self.entries.len()).then_some(target_index)
-    }
-
     pub(crate) fn adjust_zoom(&mut self, delta: i8) -> bool {
         let next = (self.zoom_level as i8 + delta).clamp(0, 2) as u8;
         let changed = next != self.zoom_level;

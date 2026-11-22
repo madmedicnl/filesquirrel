@@ -222,14 +222,17 @@ impl App {
     }
 
     pub(crate) fn page(&mut self, direction: isize) {
-        let rows = self.input.screen_regions.metrics.rows_visible.max(1) as isize;
+        let metrics = self.input.screen_regions.metrics;
+        let rows = metrics.rows_visible.max(1) as isize;
+        // A page is what is on screen: one column in the list, a whole screen of
+        // tiles in the gallery.
+        let step = match self.file_browser.view_mode {
+            ViewMode::Grid => rows * metrics.cols.max(1) as isize,
+            ViewMode::List => rows,
+        };
         let mode = self.rapid_nav_preview_mode(PreviewRefreshMode::Immediate);
         let prev = self.file_browser.selected;
-        if self.file_browser.view_mode == ViewMode::Grid {
-            self.move_grid_vertical_with_preview_mode(direction * rows, mode);
-        } else {
-            self.set_selected_delta_with_preview_mode(direction * rows, mode);
-        }
+        self.set_selected_delta_with_preview_mode(direction * step, mode);
         if self.file_browser.selected != prev {
             self.input.last_key_nav_at = Instant::now();
         }
@@ -254,35 +257,15 @@ impl App {
         rows: isize,
         preview_mode: PreviewRefreshMode,
     ) {
-        if self.file_browser.view_mode == ViewMode::Grid {
-            self.move_grid_vertical_with_preview_mode(rows, preview_mode);
-        } else {
-            self.set_selected_delta_with_preview_mode(rows, preview_mode);
-        }
+        // One file per step, in the gallery as in the list: the grid is a
+        // wrapped list, not a table, so down is "the next file" and the column
+        // it lands in is the layout's business. A whole row per press skipped
+        // the files in between.
+        self.set_selected_delta_with_preview_mode(rows, preview_mode);
     }
 
     pub(crate) fn move_by(&mut self, delta: isize) {
         self.set_selected_delta(delta);
-    }
-
-    fn move_grid_vertical_with_preview_mode(
-        &mut self,
-        rows: isize,
-        preview_mode: PreviewRefreshMode,
-    ) {
-        if self.file_browser.entries.is_empty() {
-            self.file_browser.selected = 0;
-            return;
-        }
-
-        let Some(target_index) = self
-            .file_browser
-            .grid_selection_offset(rows, self.input.screen_regions.metrics.cols)
-        else {
-            return;
-        };
-
-        self.set_selected_with_preview_mode(target_index, preview_mode);
     }
 
     pub(crate) fn adjust_zoom(&mut self, delta: i8) {
