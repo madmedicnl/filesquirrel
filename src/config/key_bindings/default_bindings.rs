@@ -40,6 +40,7 @@ impl Default for KeyBindings {
             search_folders: KeyList::one('F'),
             search_folders_anywhere: KeyList(vec![KeySpec::ctrl_char('f')]),
             contact_sheet: KeyList::one('V'),
+            save_contact_sheet: KeyList(vec![KeySpec::ctrl_shift_char('s')]),
             filter_directory: KeyList::one('/'),
             find_duplicates: KeyList(vec![KeySpec::alt_char('d')]),
             zoxide: KeyList::one('z'),

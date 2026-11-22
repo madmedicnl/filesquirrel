@@ -167,6 +167,8 @@ pub struct App {
     /// The folder's pictures on one sheet, when the operator asked for it:
     /// the cache file the overlay presents in the preview pane.
     pub(crate) contact_sheet: Option<std::path::PathBuf>,
+    /// Whether the gallery's wall is on screen, so leaving it can say so.
+    pub(crate) wall_drawn: bool,
     pub(crate) duplicate_finder: DuplicateFinderState,
     pub(crate) overlays: OverlayState,
     pub(crate) job_scheduler: JobScheduler,
@@ -210,6 +212,7 @@ impl App {
             file_operations: FileOperationsState::default(),
             fuzzy_finder: FuzzyFinderState::default(),
             contact_sheet: None,
+            wall_drawn: false,
             duplicate_finder: DuplicateFinderState::default(),
             overlays: OverlayState::default(),
             job_scheduler: scheduler,

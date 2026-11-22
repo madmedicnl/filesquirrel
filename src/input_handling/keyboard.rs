@@ -730,6 +730,7 @@ impl App {
                 self.open_search_with_status(SearchScope::FoldersAnywhere)
             }
             Action::ContactSheet => self.toggle_contact_sheet(),
+            Action::SaveContactSheet => self.save_contact_sheet(),
             Action::SearchFiles => self.open_search_with_status(SearchScope::Files),
             Action::FilterDirectory => self.open_local_filter(),
             Action::FindDuplicates => self.open_duplicate_finder(),

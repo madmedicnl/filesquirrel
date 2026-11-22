@@ -524,6 +524,14 @@ impl App {
         // its print, placed straight into that tile's rectangle. The prints are
         // composed and cached elsewhere (`gallery_print_requests`), so this is
         // only the placing: the protocol's own encoder per tile, in one buffer.
+        if self.file_browser.view_mode != crate::file_browser::ViewMode::Grid
+            && std::mem::take(&mut self.wall_drawn)
+        {
+            // Leaving the wall: a terminal keeps every image it was shown until
+            // it is told to forget them, and the next frame paints cells over
+            // cells — the prints would sit on top of the list until then.
+            return Ok(terminal_images::clear_all_images(protocol).unwrap_or_default());
+        }
         if self.file_browser.view_mode == crate::file_browser::ViewMode::Grid {
             let prints = self.gallery_print_requests();
             if !prints.is_empty() {
@@ -538,6 +546,7 @@ impl App {
                     }
                 }
                 if !out.is_empty() {
+                    self.wall_drawn = true;
                     return Ok(out);
                 }
             }

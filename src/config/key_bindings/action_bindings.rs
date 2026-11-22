@@ -27,6 +27,7 @@ pub(crate) enum Action {
     SearchFolders,
     SearchFoldersAnywhere,
     ContactSheet,
+    SaveContactSheet,
     SearchFiles,
     FilterDirectory,
     FindDuplicates,
@@ -284,6 +285,17 @@ impl KeySpec {
         }
     }
 
+    pub(super) fn ctrl_shift_char(c: char) -> Self {
+        Self {
+            code: KeyCodeSpec::Char(c),
+            modifiers: KeyModifierSpec {
+                ctrl: true,
+                shift: true,
+                ..KeyModifierSpec::NONE
+            },
+        }
+    }
+
     pub(super) fn alt_char(c: char) -> Self {
         Self {
             code: KeyCodeSpec::Char(c),
@@ -528,6 +540,8 @@ pub(crate) struct KeyBindings {
     pub search_folders_anywhere: KeyList,
     /// The folder's pictures on one sheet, as one picture.
     pub contact_sheet: KeyList,
+    /// Write the contact sheet into the folder as a file.
+    pub save_contact_sheet: KeyList,
     pub search_files: KeyList,
     pub filter_directory: KeyList,
     pub find_duplicates: KeyList,
@@ -632,7 +646,7 @@ impl KeyBindings {
             .collect()
     }
 
-    fn bindings(&self) -> [(&KeyList, Action); 57] {
+    fn bindings(&self) -> [(&KeyList, Action); 58] {
         [
             (&self.clear_selection, Action::ClearSelection),
             (&self.cancel, Action::Cancel),
@@ -656,6 +670,7 @@ impl KeyBindings {
             (&self.search_folders, Action::SearchFolders),
             (&self.search_folders_anywhere, Action::SearchFoldersAnywhere),
             (&self.contact_sheet, Action::ContactSheet),
+            (&self.save_contact_sheet, Action::SaveContactSheet),
             (&self.search_files, Action::SearchFiles),
             (&self.filter_directory, Action::FilterDirectory),
             (&self.find_duplicates, Action::FindDuplicates),

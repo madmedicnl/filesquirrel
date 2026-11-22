@@ -101,6 +101,15 @@ pub(crate) fn preview_log(msg: impl std::fmt::Display) {
 /// Place one print of a wall of them. Kitty needs an id per placement (see
 /// [`kitty::place_wall_image_with_kitty_protocol`]); the other protocols already
 /// address a placement by its rectangle.
+/// Forget every image this program has placed. Kitty keeps them by id until it
+/// is told; the cell-drawing protocols have already gone with the cells.
+pub(crate) fn clear_all_images(protocol: ImageProtocol) -> Result<Vec<u8>> {
+    match protocol {
+        ImageProtocol::KittyGraphics => kitty::clear_terminal_images_with_kitty_protocol(),
+        _ => Ok(Vec::new()),
+    }
+}
+
 pub(crate) fn place_wall_image(
     protocol: ImageProtocol,
     path: &Path,

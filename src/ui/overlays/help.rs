@@ -46,6 +46,10 @@ pub(in crate::ui) fn render_help_overlay(
         keys.action(&kb.search_folders, "search folders"),
         keys.action(&kb.search_folders_anywhere, "search folders anywhere"),
         keys.action(&kb.contact_sheet, "contact sheet of this folder"),
+        keys.action(
+            &kb.save_contact_sheet,
+            "save the contact sheet into the folder",
+        ),
         keys.action(&kb.search_files, "search files"),
         e("Tab (in search)", "switch files/folders"),
         keys.action(&kb.find_duplicates, "find duplicates"),

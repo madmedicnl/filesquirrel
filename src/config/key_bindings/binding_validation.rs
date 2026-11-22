@@ -401,6 +401,12 @@ pub(super) fn resolve_key_overrides(
             override_value: overrides.contact_sheet,
             default: defaults.contact_sheet.clone(),
         },
+        RawBinding {
+            name: "save_contact_sheet",
+            action: Action::SaveContactSheet,
+            override_value: overrides.save_contact_sheet,
+            default: defaults.save_contact_sheet.clone(),
+        },
     ];
 
     // Step 1: parse each override independently, falling back to default on
@@ -494,6 +500,7 @@ pub(super) fn resolve_key_overrides(
         search_folders: resolved(16),
         search_folders_anywhere: resolved(55),
         contact_sheet: resolved(56),
+        save_contact_sheet: resolved(57),
         search_files: resolved(17),
         filter_directory: resolved(18),
         find_duplicates: resolved(19),
