@@ -125,7 +125,7 @@ impl App {
     ///
     /// Nothing here talks to the terminal: it answers "which prints, where", so
     /// the composition and the cache can be right before anything is drawn.
-    pub(super) fn gallery_print_requests(&self) -> Vec<StaticImageOverlayRequest> {
+    pub(crate) fn gallery_print_requests(&self) -> Vec<StaticImageOverlayRequest> {
         if self.file_browser.view_mode != crate::file_browser::ViewMode::Grid
             || !self.terminal_image_overlay_available()
         {

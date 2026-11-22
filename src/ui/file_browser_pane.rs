@@ -12,7 +12,7 @@ use crate::filesystem::{
 use crate::theme::{self, Palette};
 use ratatui::{
     Frame,
-    layout::{Alignment, Constraint, Direction, Layout, Margin, Rect},
+    layout::{Alignment, Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::{Block, BorderType, Borders, Paragraph},
@@ -641,8 +641,6 @@ struct GridZoomSpec {
     gap_x: u16,
     gap_y: u16,
     padding_x: u16,
-    emphasize_icon: bool,
-    show_kind_hint: bool,
 }
 
 fn grid_zoom_spec(zoom: u8) -> GridZoomSpec {
@@ -661,8 +659,6 @@ fn grid_zoom_spec(zoom: u8) -> GridZoomSpec {
         gap_x: 2,
         gap_y: 1,
         padding_x: 1,
-        emphasize_icon: true,
-        show_kind_hint: false,
     }
 }
 
@@ -755,22 +751,6 @@ struct TileState {
     clip_op: Option<ClipOp>,
 }
 
-pub(super) fn focused_tile_content_bg(focused_bg: Color) -> Color {
-    const DARKEN_WEIGHT: u16 = 32;
-
-    match focused_bg {
-        Color::Rgb(red, green, blue) => {
-            let remaining = 255 - DARKEN_WEIGHT;
-            Color::Rgb(
-                (u16::from(red) * remaining / 255) as u8,
-                (u16::from(green) * remaining / 255) as u8,
-                (u16::from(blue) * remaining / 255) as u8,
-            )
-        }
-        _ => focused_bg,
-    }
-}
-
 pub(super) fn active_indicator_color(
     clip_op: Option<ClipOp>,
     multi_selected: bool,
@@ -795,7 +775,7 @@ pub(super) fn active_indicator_color(
 fn render_tile(
     frame: &mut Frame<'_>,
     rect: Rect,
-    app: &App,
+    _app: &App,
     entry: &Entry,
     tile_state: TileState,
     palette: Palette,
@@ -885,16 +865,4 @@ fn render_tile(
 
 fn egui_wrap() -> ratatui::widgets::Wrap {
     ratatui::widgets::Wrap { trim: true }
-}
-
-fn entry_kind_hint(entry: &Entry) -> &'static str {
-    if entry.is_broken_symlink() {
-        "Broken link"
-    } else if entry.is_symlink() {
-        "Open link"
-    } else if entry.is_dir() {
-        "Open folder"
-    } else {
-        "Open file"
-    }
 }

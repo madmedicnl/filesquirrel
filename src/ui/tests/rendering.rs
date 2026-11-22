@@ -1,8 +1,7 @@
 #[cfg(unix)]
 use super::super::file_browser_pane::symlink_target_detail;
 use super::super::file_browser_pane::{
-    active_indicator_color, compact_entry_name_spans, focused_tile_content_bg,
-    render_compact_list_row,
+    active_indicator_color, compact_entry_name_spans, render_compact_list_row,
 };
 use super::super::helpers;
 use super::super::pane_layout::resolve_pane_layout;

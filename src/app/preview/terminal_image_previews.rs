@@ -520,6 +520,33 @@ impl App {
             return self.clear_preview_overlay();
         }
 
+        // **The gallery's wall.** Every visible tile that holds a picture gets
+        // its print, placed straight into that tile's rectangle. The prints are
+        // composed and cached elsewhere (`gallery_print_requests`), so this is
+        // only the placing: the protocol's own encoder per tile, in one buffer.
+        if self.file_browser.view_mode == crate::file_browser::ViewMode::Grid {
+            let prints = self.gallery_print_requests();
+            if !prints.is_empty() {
+                let window = self.cached_terminal_window();
+                let mut out = Vec::new();
+                for print in &prints {
+                    if let Ok(bytes) = terminal_images::place_terminal_image(
+                        protocol,
+                        &print.path,
+                        print.area,
+                        &[],
+                        None,
+                        window,
+                    ) {
+                        out.extend(bytes);
+                    }
+                }
+                if !out.is_empty() {
+                    return Ok(out);
+                }
+            }
+        }
+
         let popup_open = self.any_modal_overlay_open();
         if protocol == ImageProtocol::KittyDirectGraphics && popup_open {
             if self.static_image_overlay_displayed() || self.pdf_overlay_displayed() {
