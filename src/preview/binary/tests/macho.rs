@@ -4,7 +4,7 @@ use super::*;
 fn macho_preview_shows_dynamic_library_metadata() {
     let root = temp_path("macho-preview");
     fs::create_dir_all(&root).expect("failed to create temp root");
-    let path = root.join("libelio.dylib");
+    let path = root.join("libfilesquirrel.dylib");
     fs::write(&path, sample_macho_dylib_bytes()).expect("failed to write macho fixture");
 
     let preview = build_preview(&file_entry(path));
@@ -40,7 +40,7 @@ fn macho_preview_shows_dynamic_library_metadata() {
 fn fat_macho_preview_lists_architectures_for_universal_binaries() {
     let root = temp_path("fat-macho-preview");
     fs::create_dir_all(&root).expect("failed to create temp root");
-    let path = root.join("elio-universal");
+    let path = root.join("filesquirrel-universal");
     fs::write(&path, sample_macho_fat_bytes()).expect("failed to write fat macho fixture");
 
     let preview = build_preview(&file_entry(path));

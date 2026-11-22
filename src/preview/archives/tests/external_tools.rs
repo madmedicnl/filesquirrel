@@ -17,7 +17,7 @@ Folder = -
 Size = 12
 Packed Size = 10
 
-Path = usr/bin/elio
+Path = usr/bin/filesquirrel
 Folder = -
 Size = 52
 Packed Size = 20
@@ -45,7 +45,7 @@ Packed Size = 0
     assert!(
         entries
             .iter()
-            .any(|entry| entry.path == "usr/bin/elio" && !entry.is_dir)
+            .any(|entry| entry.path == "usr/bin/filesquirrel" && !entry.is_dir)
     );
     assert!(
         entries
@@ -121,7 +121,7 @@ fn external_archive_command_does_not_inherit_stdin() {
 
 #[test]
 fn external_archive_command_cleans_temp_file_when_spawn_fails() {
-    let program = "elio-definitely-missing-archive-tool-for-cleanup-test";
+    let program = "filesquirrel-definitely-missing-archive-tool-for-cleanup-test";
     remove_archive_temp_outputs(program);
 
     let output =
@@ -135,7 +135,7 @@ fn external_archive_command_cleans_temp_file_when_spawn_fails() {
 }
 
 fn archive_temp_outputs(program: &str) -> Vec<PathBuf> {
-    let prefix = format!("elio-archive-{program}-{}-", std::process::id());
+    let prefix = format!("filesquirrel-archive-{program}-{}-", std::process::id());
     fs::read_dir(std::env::temp_dir())
         .into_iter()
         .flatten()

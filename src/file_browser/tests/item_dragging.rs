@@ -3,10 +3,10 @@ use crate::filesystem::Entry;
 use std::path::PathBuf;
 
 fn browser_with_entries() -> (FileBrowserState, PathBuf, PathBuf, PathBuf) {
-    let alpha = PathBuf::from("/tmp/elio-drag/alpha.txt");
-    let beta = PathBuf::from("/tmp/elio-drag/beta.txt");
-    let gamma = PathBuf::from("/tmp/elio-drag/gamma.txt");
-    let mut browser = FileBrowserState::new(PathBuf::from("/tmp/elio-drag"), false, 0, false);
+    let alpha = PathBuf::from("/tmp/filesquirrel-drag/alpha.txt");
+    let beta = PathBuf::from("/tmp/filesquirrel-drag/beta.txt");
+    let gamma = PathBuf::from("/tmp/filesquirrel-drag/gamma.txt");
+    let mut browser = FileBrowserState::new(PathBuf::from("/tmp/filesquirrel-drag"), false, 0, false);
     browser.entries = [&alpha, &beta, &gamma]
         .into_iter()
         .map(|path| Entry {
@@ -32,7 +32,7 @@ fn drag_without_selection_exports_focused_item() {
 
 #[test]
 fn drag_with_no_items_exports_nothing() {
-    let mut browser = FileBrowserState::new(PathBuf::from("/tmp/elio-drag"), false, 0, false);
+    let mut browser = FileBrowserState::new(PathBuf::from("/tmp/filesquirrel-drag"), false, 0, false);
     browser.entries.clear();
 
     assert!(browser.drag_export_paths().is_empty());

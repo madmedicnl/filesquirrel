@@ -15,7 +15,7 @@ fn odt_preview_shows_document_metadata() {
                     xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0">
                   <office:meta>
                     <dc:title>Project Notes</dc:title>
-                    <meta:initial-creator>Elio</meta:initial-creator>
+                    <meta:initial-creator>Filesquirrel</meta:initial-creator>
                     <meta:creation-date>2026-03-10T18:00:00Z</meta:creation-date>
                     <meta:generator>LibreOffice</meta:generator>
                     <meta:document-statistic meta:page-count="3" meta:word-count="980" meta:character-count="6400"/>
@@ -68,7 +68,7 @@ fn ods_preview_shows_spreadsheet_statistics() {
                     xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0">
                   <office:meta>
                     <dc:title>Operations Budget</dc:title>
-                    <meta:initial-creator>Elio</meta:initial-creator>
+                    <meta:initial-creator>Filesquirrel</meta:initial-creator>
                     <meta:generator>LibreOffice Calc</meta:generator>
                     <meta:document-statistic meta:table-count="4" meta:cell-count="512" meta:object-count="2"/>
                   </office:meta>
@@ -125,7 +125,7 @@ fn odp_preview_shows_presentation_statistics() {
                     xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0">
                   <office:meta>
                     <dc:title>Launch Deck</dc:title>
-                    <meta:initial-creator>Elio</meta:initial-creator>
+                    <meta:initial-creator>Filesquirrel</meta:initial-creator>
                     <meta:generator>LibreOffice Impress</meta:generator>
                     <meta:document-statistic meta:page-count="14" meta:object-count="3"/>
                   </office:meta>

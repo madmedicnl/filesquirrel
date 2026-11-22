@@ -173,7 +173,7 @@ fn kindle_cover_cache_path(
 
 fn kindle_cover_cache_dir() -> Option<PathBuf> {
     let cache_dir =
-        env::temp_dir().join(format!("elio-kindle-cover-v{KINDLE_COVER_CACHE_VERSION}"));
+        env::temp_dir().join(format!("filesquirrel-kindle-cover-v{KINDLE_COVER_CACHE_VERSION}"));
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir)
 }

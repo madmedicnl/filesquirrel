@@ -3,7 +3,7 @@ use crate::file_classification::{CodeBackend, CustomCodeKind, PreviewSpec};
 
 #[test]
 fn configured_tab_width_applies_across_preview_backends() {
-    const WIDTH_ENV: &str = "ELIO_TEST_PREVIEW_TAB_WIDTH";
+    const WIDTH_ENV: &str = "FSQ_TEST_PREVIEW_TAB_WIDTH";
     let Ok(setting) = std::env::var(WIDTH_ENV) else {
         // Configuration is initialized once per process. Isolate each setting
         // so these checks cannot change configuration for other parallel tests.
@@ -15,7 +15,7 @@ fn configured_tab_width_applies_across_preview_backends() {
                         module_path!(),
                         "::configured_tab_width_applies_across_preview_backends"
                     )
-                    .trim_start_matches("elio::"),
+                    .trim_start_matches("filesquirrel::"),
                 ])
                 .env(WIDTH_ENV, setting)
                 .output()

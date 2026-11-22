@@ -29,7 +29,7 @@ use std::{
 };
 
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]
-const MAGIC: [u8; 4] = *b"ELIO";
+const MAGIC: [u8; 4] = *b"FSQ1";
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]
 const VERSION: u16 = 1;
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]
@@ -577,7 +577,7 @@ fn private_root() -> Result<PathBuf, ProtocolError> {
         env::var_os("XDG_STATE_HOME")
             .map(PathBuf::from)
             .or_else(dirs::state_dir),
-        Some(env::temp_dir().join(format!("elio-{uid}"))),
+        Some(env::temp_dir().join(format!("filesquirrel-{uid}"))),
     ];
     for candidate in candidates.into_iter().flatten() {
         if let Ok(root) = prepare_private_root(&candidate, uid) {
@@ -592,9 +592,9 @@ fn private_root() -> Result<PathBuf, ProtocolError> {
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]
 fn prepare_private_root(base: &Path, uid: libc::uid_t) -> Result<PathBuf, ProtocolError> {
     ensure_private_base(base, uid)?;
-    let elio = base.join("elio");
-    ensure_private_directory(&elio, uid)?;
-    let root = elio.join("portal");
+    let filesquirrel = base.join("filesquirrel");
+    ensure_private_directory(&filesquirrel, uid)?;
+    let root = filesquirrel.join("portal");
     ensure_private_directory(&root, uid)?;
     Ok(root)
 }

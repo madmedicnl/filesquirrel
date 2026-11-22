@@ -11,7 +11,7 @@ fn mobi_preview_reads_exth_metadata() {
         &[
             (100, b"Avery Quill".as_slice()),
             (100, b"Morgan Line".as_slice()),
-            (101, b"Elio Press".as_slice()),
+            (101, b"Filesquirrel Press".as_slice()),
             (103, b"Synthetic metadata fixture".as_slice()),
             (105, b"Reference".as_slice()),
             (106, b"2026-03-12T08:00:00Z".as_slice()),
@@ -56,7 +56,7 @@ fn mobi_preview_reads_exth_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts

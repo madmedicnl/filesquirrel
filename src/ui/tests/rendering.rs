@@ -34,7 +34,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-browser-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-browser-{label}-{unique}"))
 }
 
 fn draw_ui(terminal: &mut Terminal<TestBackend>, app: &mut App) -> ScreenRegions {

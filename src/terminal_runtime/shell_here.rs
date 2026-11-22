@@ -50,9 +50,9 @@ pub(super) fn run(cwd: &Path) -> Result<(), String> {
 
     for invocation in invocations {
         let mut command = Command::new(&invocation.program);
-        command.args(&invocation.args).env("ELIO_SHELL", "1").env(
-            "ELIO_LEVEL",
-            next_shell_level(std::env::var_os("ELIO_LEVEL")),
+        command.args(&invocation.args).env("FSQ_SHELL", "1").env(
+            "FSQ_LEVEL",
+            next_shell_level(std::env::var_os("FSQ_LEVEL")),
         );
 
         #[cfg(unix)]
@@ -100,11 +100,11 @@ fn print_shell_banner(cwd_label: &str, user: Option<&std::ffi::OsStr>) -> Result
 
     let opened = match user {
         Some(user) => format!(
-            "{label_style}elio:{reset_style} opened shell as {value_style}{}{reset_style} in {value_style}{cwd_label}{reset_style}",
+            "{label_style}filesquirrel:{reset_style} opened shell as {value_style}{}{reset_style} in {value_style}{cwd_label}{reset_style}",
             user.to_string_lossy()
         ),
         None => format!(
-            "{label_style}elio:{reset_style} opened shell in {value_style}{cwd_label}{reset_style}"
+            "{label_style}filesquirrel:{reset_style} opened shell in {value_style}{cwd_label}{reset_style}"
         ),
     };
     writeln!(stdout, "{opened}")

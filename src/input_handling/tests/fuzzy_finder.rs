@@ -18,7 +18,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    let path = std::env::temp_dir().join(format!("elio-searching-{label}-{unique}"));
+    let path = std::env::temp_dir().join(format!("filesquirrel-searching-{label}-{unique}"));
     std::fs::create_dir_all(&path).ok();
     path.canonicalize().unwrap_or(path)
 }

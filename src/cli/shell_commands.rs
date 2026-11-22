@@ -1,4 +1,4 @@
-//! Execution for the `elio shell ...` command family.
+//! Execution for the `fsq shell ...` command family.
 
 use crate::shell_integration::{self, Shell, ShellIntegrationAction};
 use anyhow::Result;
@@ -36,7 +36,7 @@ pub(super) fn execute(command: ShellIntegrationCommand) -> Result<()> {
             let report =
                 shell_integration::install(shell, &binary, detected_executable.as_deref())?;
             println!(
-                "Installed elio shell integration for {}.",
+                "Installed fsq shell integration for {}.",
                 report.shell.name()
             );
             println!();
@@ -45,7 +45,7 @@ pub(super) fn execute(command: ShellIntegrationCommand) -> Result<()> {
             println!("Restart your shell, or run:");
             println!("  {}", report.reload_command);
             println!();
-            println!("From now on, `elio` will change your shell directory on quit.");
+            println!("From now on, `fsq` will change your shell directory on quit.");
         }
         ShellIntegrationCommand::Uninstall(shell) => {
             let shell = match shell {
@@ -54,7 +54,7 @@ pub(super) fn execute(command: ShellIntegrationCommand) -> Result<()> {
             };
             let report = shell_integration::uninstall(shell)?;
             println!(
-                "Uninstalled elio shell integration for {}.",
+                "Uninstalled fsq shell integration for {}.",
                 report.shell.name()
             );
             println!();
@@ -71,7 +71,7 @@ pub(super) fn execute(command: ShellIntegrationCommand) -> Result<()> {
             println!("Restart your shell, or run:");
             println!("  {}", report.reload_command);
             println!();
-            println!("From now on, `elio` will leave your shell directory unchanged.");
+            println!("From now on, `fsq` will leave your shell directory unchanged.");
         }
     }
     Ok(())

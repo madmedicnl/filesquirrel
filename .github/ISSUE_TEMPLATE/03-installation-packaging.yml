@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this for problems installing or updating `elio` from AUR, Fedora COPR, Homebrew, crates.io, source builds, or release artifacts.
+        Use this for problems installing or updating `fsq` from AUR, Fedora COPR, Homebrew, crates.io, source builds, or release artifacts.
   - type: checkboxes
     id: checks
     attributes:
@@ -34,7 +34,7 @@ body:
     id: target-version
     attributes:
       label: Target Version
-      description: Which elio version were you trying to install or update to?
+      description: Which filesquirrel version were you trying to install or update to?
       placeholder: "Example: 1.0.1"
     validations:
       required: false

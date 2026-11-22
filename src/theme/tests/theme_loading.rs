@@ -47,7 +47,7 @@ fn write_theme_file(
         .lock()
         .unwrap_or_else(|poison| poison.into_inner());
     let config_home = temp_path(label);
-    let theme_dir = config_home.join("elio");
+    let theme_dir = config_home.join("filesquirrel");
     fs::create_dir_all(&theme_dir).expect("failed to create theme config dir");
     let path = theme_dir.join("theme.toml");
     fs::write(&path, contents).expect("failed to write theme file");
@@ -149,7 +149,7 @@ fn missing_explicit_theme_path_is_an_error() {
         .expect("missing explicit theme should fail");
 
     assert!(error.to_string().contains(&format!(
-        "elio: failed to read theme from {}",
+        "filesquirrel: failed to read theme from {}",
         path.display()
     )));
 }
@@ -166,7 +166,7 @@ fn unreadable_explicit_theme_path_is_an_error() {
         .expect("unreadable explicit theme should fail");
 
     assert!(error.to_string().contains(&format!(
-        "elio: failed to read theme from {}",
+        "filesquirrel: failed to read theme from {}",
         path.display()
     )));
     fs::remove_dir_all(root).expect("failed to remove explicit theme directory");

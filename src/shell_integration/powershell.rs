@@ -4,7 +4,7 @@ use std::process::Command;
 pub(super) const PWSH_PROGRAM: &str = "pwsh";
 
 const MINIMUM_VERSION: (u32, u32) = (7, 4);
-const REQUIREMENT: &str = "elio shell integration requires PowerShell 7.4 or newer.";
+const REQUIREMENT: &str = "fsq shell integration requires PowerShell 7.4 or newer.";
 
 /// Asks `powershell` for its `--version` and rejects anything older than
 /// PowerShell 7.4, so an unsupported PowerShell never has its profile modified.

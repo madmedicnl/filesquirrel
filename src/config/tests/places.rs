@@ -49,7 +49,7 @@ fn config_defaults_places_to_builtin_sidebar_and_devices() {
 
 #[test]
 fn config_can_customize_places_entries_and_hide_devices() {
-    let projects = std::env::temp_dir().join("elio-places-projects");
+    let projects = std::env::temp_dir().join("filesquirrel-places-projects");
     let projects_toml = toml_string(&projects.display().to_string());
     let config = Config::from_str(&format!(
         r#"
@@ -135,7 +135,7 @@ entries = ["downloads", "workspace", "trash"]
 
 #[test]
 fn config_places_can_customize_icons_for_builtin_and_custom_entries() {
-    let projects = std::env::temp_dir().join("elio-places-projects-icons");
+    let projects = std::env::temp_dir().join("filesquirrel-places-projects-icons");
     let projects_toml = toml_string(&projects.display().to_string());
     let config = Config::from_str(&format!(
         r#"
@@ -195,7 +195,7 @@ entries = [
 
 #[test]
 fn config_places_ignores_invalid_icons_without_skipping_entries() {
-    let projects = std::env::temp_dir().join("elio-places-invalid-icons");
+    let projects = std::env::temp_dir().join("filesquirrel-places-invalid-icons");
     let projects_toml = toml_string(&projects.display().to_string());
     let config = Config::from_str(&format!(
         r#"
@@ -227,7 +227,7 @@ entries = [
 
 #[test]
 fn custom_place_paths_drop_current_and_parent_segments() {
-    let base = std::env::temp_dir().join("elio");
+    let base = std::env::temp_dir().join("filesquirrel");
     let path = base.join(".").join("config").join("..").join("theme.toml");
     assert_eq!(
         super::super::places::expand_custom_place_path(&path.to_string_lossy())
@@ -238,7 +238,7 @@ fn custom_place_paths_drop_current_and_parent_segments() {
 
 #[test]
 fn custom_places_accept_absolute_paths() {
-    let path = std::env::temp_dir().join("elio-projects");
+    let path = std::env::temp_dir().join("filesquirrel-projects");
     let path_str = path.to_string_lossy().into_owned();
     assert_eq!(
         super::super::places::expand_custom_place_path(&path_str).expect("path should parse"),

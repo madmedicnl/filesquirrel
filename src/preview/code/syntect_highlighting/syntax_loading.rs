@@ -10,7 +10,7 @@ pub(super) fn syntax_set() -> &'static SyntaxSet {
     SYNTAX_SET.get_or_init(|| {
         from_uncompressed_data(include_bytes!(concat!(
             env!("OUT_DIR"),
-            "/elio-curated-syntaxes.packdump"
+            "/filesquirrel-curated-syntaxes.packdump"
         )))
         .expect("embedded curated syntect syntax dump should deserialize")
     })

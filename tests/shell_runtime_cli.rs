@@ -14,13 +14,13 @@ use std::{
 
 use support::temp_path;
 
-const FAKE_ELIO: &str = r#"#!/bin/sh
+const FAKE_FSQ: &str = r#"#!/bin/sh
 if [ "$1" = "--cwd-file" ]; then
   if [ "${3-}" = "empty" ]; then
     : > "$2"
     exit 9
   fi
-  printf '%s' "$ELIO_TEST_DESTINATION" > "$2"
+  printf '%s' "$FSQ_TEST_DESTINATION" > "$2"
   exit 7
 fi
 
@@ -135,7 +135,7 @@ fn run_generated_function_with_destination(
     let destination = if use_symlink {
         let link = fixture._root.path().join("destination link");
         symlink(&fixture.destination, &link)?;
-        command.env("ELIO_TEST_DESTINATION", &link);
+        command.env("FSQ_TEST_DESTINATION", &link);
         link
     } else {
         fixture.destination.clone()
@@ -166,10 +166,10 @@ fn runtime_fixture(shell: &str) -> Result<RuntimeFixture, Box<dyn Error>> {
     fs::create_dir_all(&data_home)?;
     fs::create_dir_all(&zdotdir)?;
 
-    symlink(env!("CARGO_BIN_EXE_elio"), gen_dir.join("elio"))?;
-    write_fake_elio(&fake_dir.join("elio"))?;
+    symlink(env!("CARGO_BIN_EXE_fsq"), gen_dir.join("fsq"))?;
+    write_fake_filesquirrel(&fake_dir.join("fsq"))?;
 
-    let output = Command::new("elio")
+    let output = Command::new("fsq")
         .args(["shell", "init", shell])
         .env("PATH", path_with_prefix(&gen_dir)?)
         .output()?;
@@ -186,21 +186,21 @@ fn runtime_fixture(shell: &str) -> Result<RuntimeFixture, Box<dyn Error>> {
 
     let script = String::from_utf8(output.stdout)?;
     let expected_path_call = if shell == "nu" {
-        r#"run-external "elio""#
+        r#"run-external "fsq""#
     } else {
-        "command elio"
+        "command fsq"
     };
     assert!(
         script.contains(expected_path_call),
-        "official-install {shell} init script should call elio from PATH:\n{script}"
+        "official-install {shell} init script should call filesquirrel from PATH:\n{script}"
     );
     assert!(
-        !script.contains(env!("CARGO_BIN_EXE_elio")),
+        !script.contains(env!("CARGO_BIN_EXE_fsq")),
         "official-install {shell} init script should not contain the test binary path:\n{script}"
     );
     assert!(
-        !script.contains("target/debug/elio"),
-        "official-install {shell} init script should not contain target/debug/elio:\n{script}"
+        !script.contains("target/debug/filesquirrel"),
+        "official-install {shell} init script should not contain target/debug/filesquirrel:\n{script}"
     );
 
     let init_script = root.path().join(format!("init.{shell}"));
@@ -225,7 +225,7 @@ fn configure_runtime_environment(
 ) -> Result<(), Box<dyn Error>> {
     command
         .env("PATH", path_with_prefix(&fixture.fake_dir)?)
-        .env("ELIO_TEST_DESTINATION", &fixture.destination)
+        .env("FSQ_TEST_DESTINATION", &fixture.destination)
         .env("HOME", &fixture.home_dir)
         .env("XDG_CONFIG_HOME", &fixture.config_home)
         .env("XDG_DATA_HOME", &fixture.data_home)
@@ -236,8 +236,8 @@ fn configure_runtime_environment(
     Ok(())
 }
 
-fn write_fake_elio(path: &Path) -> Result<(), Box<dyn Error>> {
-    fs::write(path, FAKE_ELIO)?;
+fn write_fake_filesquirrel(path: &Path) -> Result<(), Box<dyn Error>> {
+    fs::write(path, FAKE_FSQ)?;
     let mut permissions = fs::metadata(path)?.permissions();
     permissions.set_mode(0o755);
     fs::set_permissions(path, permissions)?;
@@ -250,29 +250,29 @@ fn posix_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir -p {}
 cd {}
 
-elio
+filesquirrel
 printf 'cwd=%s code=%s\n' "$PWD" "$?"
 
 cd {}
-elio empty
+filesquirrel empty
 printf 'empty_cwd=%s empty_code=%s\n' "$PWD" "$?"
 
 cd {}
-elio --chooser-file /tmp/elio-choice child
+filesquirrel --chooser-file /tmp/filesquirrel-choice child
 printf 'chooser_flag_first_cwd=%s chooser_flag_first_code=%s\n' "$PWD" "$?"
 
 cd {}
-elio child --chooser-file /tmp/elio-choice
+filesquirrel child --chooser-file /tmp/filesquirrel-choice
 printf 'chooser_cwd=%s chooser_code=%s\n' "$PWD" "$?"
 
 cd {}
-elio child --chooser-file=/tmp/elio-choice
+filesquirrel child --chooser-file=/tmp/filesquirrel-choice
 printf 'chooser_equals_cwd=%s chooser_equals_code=%s\n' "$PWD" "$?"
 
-elio --help
+filesquirrel --help
 printf 'help_code=%s\n' "$?"
 
-elio shell status
+fsq shell status
 printf 'shell_code=%s\n' "$?"
 "#,
         shell_quote(init_script),
@@ -291,29 +291,29 @@ fn fish_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir -p {}
 cd {}
 
-elio
+filesquirrel
 printf 'cwd=%s code=%s\n' "$PWD" "$status"
 
 cd {}
-elio empty
+filesquirrel empty
 printf 'empty_cwd=%s empty_code=%s\n' "$PWD" "$status"
 
 cd {}
-elio --chooser-file /tmp/elio-choice child
+filesquirrel --chooser-file /tmp/filesquirrel-choice child
 printf 'chooser_flag_first_cwd=%s chooser_flag_first_code=%s\n' "$PWD" "$status"
 
 cd {}
-elio child --chooser-file /tmp/elio-choice
+filesquirrel child --chooser-file /tmp/filesquirrel-choice
 printf 'chooser_cwd=%s chooser_code=%s\n' "$PWD" "$status"
 
 cd {}
-elio child --chooser-file=/tmp/elio-choice
+filesquirrel child --chooser-file=/tmp/filesquirrel-choice
 printf 'chooser_equals_cwd=%s chooser_equals_code=%s\n' "$PWD" "$status"
 
-elio --help
+filesquirrel --help
 printf 'help_code=%s\n' "$status"
 
-elio shell status
+fsq shell status
 printf 'shell_code=%s\n' "$status"
 "#,
         shell_quote(init_script),
@@ -333,32 +333,32 @@ fn nu_runtime_script(init_script: &Path, start_dir: &Path) -> String {
 mkdir {}
 cd {}
 
-elio
+filesquirrel
 print $"cwd=($env.PWD) code=($env.LAST_EXIT_CODE)"
 
 cd {}
-elio empty
+filesquirrel empty
 print $"empty_cwd=($env.PWD) empty_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-elio --chooser-file /tmp/elio-choice child
+filesquirrel --chooser-file /tmp/filesquirrel-choice child
 print $"chooser_flag_first_cwd=($env.PWD) chooser_flag_first_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-elio child --chooser-file /tmp/elio-choice
+filesquirrel child --chooser-file /tmp/filesquirrel-choice
 print $"chooser_cwd=($env.PWD) chooser_code=($env.LAST_EXIT_CODE)"
 
 cd {}
-elio child --chooser-file=/tmp/elio-choice
+filesquirrel child --chooser-file=/tmp/filesquirrel-choice
 print $"chooser_equals_cwd=($env.PWD) chooser_equals_code=($env.LAST_EXIT_CODE)"
 
-elio --help
+filesquirrel --help
 print $"help_code=($env.LAST_EXIT_CODE)"
 
-elio shell status
+fsq shell status
 print $"shell_code=($env.LAST_EXIT_CODE)"
 
-elio shell status | save -f {}
+fsq shell status | save -f {}
 print $"shell_pipeline_code=($env.LAST_EXIT_CODE)"
 print $"shell_pipeline=(open --raw {})"
 "#,

@@ -58,7 +58,7 @@ pub(crate) fn ensure_portal_terminal(
 
 fn manual_config_error(path: &Path, terminal: TerminalAdapter) -> anyhow::Error {
     anyhow::anyhow!(
-        "error: could not update Elio config {}; add this manually:\n\n[portal]\nterminal = \"{}\"",
+        "error: could not update Filesquirrel config {}; add this manually:\n\n[portal]\nterminal = \"{}\"",
         path.display(),
         terminal.name()
     )

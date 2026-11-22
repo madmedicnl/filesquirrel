@@ -45,7 +45,7 @@ pub(crate) fn render_icon_png_for_cell_area(
 
 pub(crate) fn prewarm_icon_renderer() {
     let _ = std::thread::Builder::new()
-        .name("elio-item-icon-prewarm".to_owned())
+        .name("filesquirrel-item-icon-prewarm".to_owned())
         .spawn(|| {
             for ch in "󰆍󰒓󰈔󰈙".chars() {
                 let _ = font_for_character(ch);
@@ -254,7 +254,7 @@ pub(in crate::item_details) fn write_png(
     for _ in 0..8 {
         let serial = NEXT_ICON_FILE.fetch_add(1, Ordering::Relaxed);
         let path = env::temp_dir().join(format!(
-            "elio-item-icon-{}-{serial}.png",
+            "filesquirrel-item-icon-{}-{serial}.png",
             std::process::id()
         ));
         match OpenOptions::new().write(true).create_new(true).open(&path) {

@@ -4,8 +4,8 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-pub fn elio() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_elio"))
+pub fn filesquirrel() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_fsq"))
 }
 
 pub fn temp_path(label: &str) -> PathBuf {
@@ -13,5 +13,5 @@ pub fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-cli-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-cli-{label}-{unique}"))
 }

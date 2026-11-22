@@ -68,7 +68,7 @@ impl GotoConfig {
                 let key = entry.key();
                 if let Some(owner) = owners.get(&key) {
                     eprintln!(
-                        "elio: {field_name}: key '{}' is already used by {owner}; skipping entry",
+                        "filesquirrel: {field_name}: key '{}' is already used by {owner}; skipping entry",
                         entry.key()
                     );
                     return None;
@@ -101,7 +101,7 @@ impl GotoEntrySpec {
                         .filter(|name| !name.is_empty())
                     else {
                         eprintln!(
-                            "elio: {field_name}: builtin goto entries require a non-empty string builtin name; \
+                            "filesquirrel: {field_name}: builtin goto entries require a non-empty string builtin name; \
                              skipping entry"
                         );
                         return None;
@@ -112,7 +112,7 @@ impl GotoEntrySpec {
                         || table.contains_key("command")
                     {
                         eprintln!(
-                            "elio: {field_name}: builtin goto entries only support {{ builtin, key }}; \
+                            "filesquirrel: {field_name}: builtin goto entries only support {{ builtin, key }}; \
                              ignoring extra fields"
                         );
                     }
@@ -128,7 +128,7 @@ impl GotoEntrySpec {
                     .filter(|title| !title.is_empty());
                 let Some(title) = title else {
                     eprintln!(
-                        "elio: {field_name}: custom goto entries require a non-empty string title; \
+                        "filesquirrel: {field_name}: custom goto entries require a non-empty string title; \
                          skipping entry"
                     );
                     return None;
@@ -146,7 +146,7 @@ impl GotoEntrySpec {
                     .filter(|command| !command.is_empty());
                 if path.is_some() == command.is_some() {
                     eprintln!(
-                        "elio: {field_name}: custom goto entries require exactly one non-empty string path or command; \
+                        "filesquirrel: {field_name}: custom goto entries require exactly one non-empty string path or command; \
                          skipping entry"
                     );
                     return None;
@@ -154,7 +154,7 @@ impl GotoEntrySpec {
 
                 let Some(key) = parse_goto_key(table.get("key"), field_name) else {
                     eprintln!(
-                        "elio: {field_name}: custom goto entries require a single-character string key; \
+                        "filesquirrel: {field_name}: custom goto entries require a single-character string key; \
                          skipping entry"
                     );
                     return None;
@@ -168,7 +168,7 @@ impl GotoEntrySpec {
                             key,
                         }),
                         Err(error) => {
-                            eprintln!("elio: {field_name}: {error}; skipping entry");
+                            eprintln!("filesquirrel: {field_name}: {error}; skipping entry");
                             None
                         }
                     }
@@ -184,7 +184,7 @@ impl GotoEntrySpec {
             }
             _ => {
                 eprintln!(
-                    "elio: {field_name}: expected a built-in name, {{ builtin, key? }}, or \
+                    "filesquirrel: {field_name}: expected a built-in name, {{ builtin, key? }}, or \
                      {{ title, path, key }} or {{ title, command, key }} object; skipping entry"
                 );
                 None
@@ -209,16 +209,16 @@ impl GotoEntrySpec {
 fn parse_goto_key(value: Option<&toml::Value>, field_name: &str) -> Option<char> {
     let value = value?;
     let Some(key) = value.as_str().map(str::trim) else {
-        eprintln!("elio: {field_name}: goto key must be a string");
+        eprintln!("filesquirrel: {field_name}: goto key must be a string");
         return None;
     };
     let mut chars = key.chars();
     let Some(ch) = chars.next() else {
-        eprintln!("elio: {field_name}: goto key must not be empty");
+        eprintln!("filesquirrel: {field_name}: goto key must not be empty");
         return None;
     };
     if chars.next().is_some() {
-        eprintln!("elio: {field_name}: goto key must be a single character");
+        eprintln!("filesquirrel: {field_name}: goto key must be a single character");
         return None;
     }
     Some(ch)
@@ -234,7 +234,7 @@ impl BuiltinGoto {
             "trash" => Some(Self::Trash),
             _ => {
                 eprintln!(
-                    "elio: unknown goto entry {name:?}; expected one of: \
+                    "filesquirrel: unknown goto entry {name:?}; expected one of: \
                      top, downloads, home, config, trash"
                 );
                 None

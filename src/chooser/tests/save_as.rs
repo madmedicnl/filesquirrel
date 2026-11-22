@@ -7,7 +7,7 @@ use std::{
 
 fn temp(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "elio-save-as-{label}-{}",
+        "filesquirrel-save-as-{label}-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()

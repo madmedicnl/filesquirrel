@@ -4,7 +4,7 @@ use super::*;
 fn jsonc_renderer_keeps_line_comments_and_block_comments() {
     let lines = render_built_in_code_preview(
         CustomCodeKind::Jsonc,
-        "{\n  // comment\n  /* block */\n  \"name\": \"elio\"\n}\n",
+        "{\n  // comment\n  /* block */\n  \"name\": \"filesquirrel\"\n}\n",
         true,
         20,
         &|| false,
@@ -22,5 +22,5 @@ fn jsonc_renderer_keeps_line_comments_and_block_comments() {
             .iter()
             .any(|span| span.content.contains("/* block */"))
     );
-    assert!(line_text(&lines[3]).contains("\"name\": \"elio\""));
+    assert!(line_text(&lines[3]).contains("\"name\": \"filesquirrel\""));
 }

@@ -21,7 +21,7 @@ impl SystemClipboardReadPool {
         let pending = Arc::new(AtomicUsize::new(0));
         let worker_pending = Arc::clone(&pending);
         let worker = thread::Builder::new()
-            .name("elio-system-clipboard-reader".to_string())
+            .name("filesquirrel-system-clipboard-reader".to_string())
             .spawn(move || {
                 while let Ok(request) = request_rx.recv() {
                     let build = match request {

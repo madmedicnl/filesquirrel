@@ -22,7 +22,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    env::temp_dir().join(format!("elio-comic-archive-{label}-{unique}"))
+    env::temp_dir().join(format!("filesquirrel-comic-archive-{label}-{unique}"))
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn parses_comic_book_info_from_7z_archive_comment() {
 Path = /tmp/commented.cbr
 Type = Rar
 Physical Size = 1024
-Comment = {"ComicBookInfo/1.0":{"series":"Aurora Riders","title":"First Light","issue":"1","publisher":"Elio Press","publicationYear":1958,"genre":"Sci-Fi","credits":[{"role":"Writer","person":"Lee Maven"}]}}
+Comment = {"ComicBookInfo/1.0":{"series":"Aurora Riders","title":"First Light","issue":"1","publisher":"Filesquirrel Press","publicationYear":1958,"genre":"Sci-Fi","credits":[{"role":"Writer","person":"Lee Maven"}]}}
 
 ----------
 Path = 001.jpg
@@ -128,7 +128,7 @@ Packed Size = 10
     assert_eq!(metadata.series.as_deref(), Some("Aurora Riders"));
     assert_eq!(metadata.title.as_deref(), Some("First Light"));
     assert_eq!(metadata.number.as_deref(), Some("1"));
-    assert_eq!(metadata.publisher.as_deref(), Some("Elio Press"));
+    assert_eq!(metadata.publisher.as_deref(), Some("Filesquirrel Press"));
     assert_eq!(metadata.year.as_deref(), Some("1958"));
     assert_eq!(metadata.writer.as_deref(), Some("Lee Maven"));
     assert_eq!(metadata.genre.as_deref(), Some("Sci-Fi"));

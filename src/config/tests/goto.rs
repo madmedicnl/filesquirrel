@@ -33,8 +33,8 @@ fn config_defaults_goto_to_builtin_entries() {
 
 #[test]
 fn config_can_customize_goto_entries() {
-    let workspace = std::env::temp_dir().join("elio-goto-workspace");
-    let tmp = std::env::temp_dir().join("elio-goto-tmp");
+    let workspace = std::env::temp_dir().join("filesquirrel-goto-workspace");
+    let tmp = std::env::temp_dir().join("filesquirrel-goto-tmp");
     let workspace_toml = toml_string(&workspace.display().to_string());
     let tmp_toml = toml_string(&tmp.display().to_string());
     let config = Config::from_str(&format!(
@@ -83,7 +83,7 @@ entries = [
 
 #[test]
 fn config_goto_skips_duplicate_keys() {
-    let homelab = std::env::temp_dir().join("elio-goto-homelab");
+    let homelab = std::env::temp_dir().join("filesquirrel-goto-homelab");
     let homelab_toml = toml_string(&homelab.display().to_string());
     let config = Config::from_str(&format!(
         r#"

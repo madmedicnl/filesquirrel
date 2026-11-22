@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn finalize_deduplicates_trackers_and_synthesizes_single_file_contents() {
     let mut metadata = TorrentMetadata {
-        name: Some("elio-v1.0.0.tar.gz".to_string()),
+        name: Some("filesquirrel-v1.0.0.tar.gz".to_string()),
         announce: Some("https://tracker.example/primary".to_string()),
         announce_tiers: vec![
             vec![
@@ -35,7 +35,7 @@ fn finalize_deduplicates_trackers_and_synthesizes_single_file_contents() {
     );
     assert_eq!(metadata.file_count, 1);
     assert_eq!(metadata.files.len(), 1);
-    assert_eq!(metadata.files[0].path, "elio-v1.0.0.tar.gz");
+    assert_eq!(metadata.files[0].path, "filesquirrel-v1.0.0.tar.gz");
     assert_eq!(metadata.files[0].length, 4_096);
     assert_eq!(
         metadata.tracker_fields(),
@@ -55,7 +55,7 @@ fn finalize_deduplicates_trackers_and_synthesizes_single_file_contents() {
 #[test]
 fn multifile_content_entries_are_rooted_under_torrent_name() {
     let metadata = TorrentMetadata {
-        name: Some("elio-release".to_string()),
+        name: Some("filesquirrel-release".to_string()),
         mode: Some(TorrentMode::MultiFile),
         file_count: 2,
         files: vec![
@@ -64,7 +64,7 @@ fn multifile_content_entries_are_rooted_under_torrent_name() {
                 length: 12,
             },
             TorrentFileEntry {
-                path: "bin/elio".to_string(),
+                path: "bin/filesquirrel".to_string(),
                 length: 34,
             },
         ],
@@ -77,11 +77,11 @@ fn multifile_content_entries_are_rooted_under_torrent_name() {
         entries,
         vec![
             ArchiveEntry {
-                path: "elio-release/docs/readme.txt".to_string(),
+                path: "filesquirrel-release/docs/readme.txt".to_string(),
                 is_dir: false,
             },
             ArchiveEntry {
-                path: "elio-release/bin/elio".to_string(),
+                path: "filesquirrel-release/bin/filesquirrel".to_string(),
                 is_dir: false,
             },
         ]

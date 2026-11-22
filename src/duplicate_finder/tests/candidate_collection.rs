@@ -32,7 +32,7 @@ fn candidate_bucket_order_does_not_let_huge_low_count_files_starve_cheap_groups(
 #[test]
 fn recycle_bin_candidates_hide_sidecars_and_use_original_names() {
     let bin = std::env::temp_dir().join(format!(
-        "elio-duplicate-recycle-bin-{}",
+        "filesquirrel-duplicate-recycle-bin-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .expect("system time should be after unix epoch")

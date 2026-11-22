@@ -30,7 +30,7 @@ use std::{
 use zbus::{Connection, OwnedObjectPath, OwnedVariant};
 
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
-const PORTAL_NAME: &str = "io.github.elio_fm.elio.Portal";
+const PORTAL_NAME: &str = "io.github.filesquirrel_fm.filesquirrel.Portal";
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_OPTIONS: usize = 16;
 const MAX_TEXT_BYTES: usize = 4096;

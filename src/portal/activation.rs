@@ -17,7 +17,7 @@ use std::{
 };
 use zbus::{Connection, Proxy, fdo::DBusProxy};
 
-const PORTAL_NAME: &str = "io.github.elio_fm.elio.Portal";
+const PORTAL_NAME: &str = "io.github.filesquirrel_fm.filesquirrel.Portal";
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
 const FILE_CHOOSER_INTERFACE: &str = "org.freedesktop.impl.portal.FileChooser";
 const STATE_FILE: &str = "portal-metadata.json";
@@ -156,7 +156,7 @@ fn disable_at(paths: &Paths, terminate: impl FnOnce() -> Result<()>) -> Result<D
     };
     if state.phase == Phase::Prepared {
         anyhow::bail!(
-            "error: portal metadata update is incomplete; rerun `elio portal enable` to recover it"
+            "error: portal metadata update is incomplete; rerun `fsq portal enable` to recover it"
         )
     }
     terminate()?;
@@ -242,9 +242,9 @@ impl Paths {
         let data_home = absolute_xdg_home("XDG_DATA_HOME", ".local/share")?;
         let state_home = absolute_xdg_home("XDG_STATE_HOME", ".local/state")?;
         Ok(Self {
-            portal: data_home.join("xdg-desktop-portal/portals/elio.portal"),
-            service: data_home.join("dbus-1/services/io.github.elio_fm.elio.Portal.service"),
-            state: state_home.join("elio").join(STATE_FILE),
+            portal: data_home.join("xdg-desktop-portal/portals/filesquirrel.portal"),
+            service: data_home.join("dbus-1/services/io.github.filesquirrel_fm.filesquirrel.Portal.service"),
+            state: state_home.join("filesquirrel").join(STATE_FILE),
         })
     }
 }
@@ -270,18 +270,18 @@ fn absolute_xdg_home(variable: &str, fallback: &str) -> Result<PathBuf> {
 
 fn durable_launcher() -> Result<(PathBuf, PathBuf)> {
     let resolved =
-        fs::canonicalize(env::current_exe().context("error: could not resolve elio executable")?)
-            .context("error: could not canonicalize elio executable")?;
+        fs::canonicalize(env::current_exe().context("error: could not resolve filesquirrel executable")?)
+            .context("error: could not canonicalize filesquirrel executable")?;
     let invoked = env::args_os()
         .next()
-        .context("error: could not determine the elio launcher spelling")?;
+        .context("error: could not determine the filesquirrel launcher spelling")?;
     let launcher = launcher_candidates(&invoked)?
         .into_iter()
         .find(|candidate| valid_launcher(candidate, &resolved))
-        .context("error: could not establish a durable absolute elio launcher; install elio and invoke it through its absolute launcher path")?;
+        .context("error: could not establish a durable absolute filesquirrel launcher; install filesquirrel and invoke it through its absolute launcher path")?;
     if launcher.starts_with("/nix/store") {
         anyhow::bail!(
-            "error: refusing transient /nix/store launcher; invoke elio through a profile launcher"
+            "error: refusing transient /nix/store launcher; invoke filesquirrel through a profile launcher"
         )
     }
     Ok((launcher, resolved))
@@ -314,19 +314,19 @@ fn valid_launcher(candidate: &Path, resolved: &Path) -> bool {
 }
 
 fn portal_contents() -> &'static str {
-    "[portal]\nDBusName=io.github.elio_fm.elio.Portal\nInterfaces=org.freedesktop.impl.portal.FileChooser;\n"
+    "[portal]\nDBusName=io.github.filesquirrel_fm.filesquirrel.Portal\nInterfaces=org.freedesktop.impl.portal.FileChooser;\n"
 }
 
 fn service_contents(launcher: &Path) -> Result<String> {
     let launcher = launcher
         .to_str()
-        .context("error: durable elio launcher is not valid UTF-8")?;
+        .context("error: durable filesquirrel launcher is not valid UTF-8")?;
     if launcher
         .bytes()
         .any(|byte| byte.is_ascii_whitespace() || matches!(byte, b'\'' | b'\"' | b'\\'))
     {
         anyhow::bail!(
-            "error: durable elio launcher contains characters unsupported by D-Bus service Exec="
+            "error: durable filesquirrel launcher contains characters unsupported by D-Bus service Exec="
         )
     }
     Ok(format!(
@@ -399,13 +399,13 @@ fn verify_owned_state(state: &MetadataState, paths: &Paths) -> Result<()> {
 fn verify_artifact(artifact: &ArtifactState) -> Result<()> {
     let Some(contents) = read_regular_owned(&artifact.path)? else {
         anyhow::bail!(
-            "error: missing Elio-owned portal metadata: {}",
+            "error: missing Filesquirrel-owned portal metadata: {}",
             artifact.path.display()
         )
     };
     if hash(&contents) != artifact.hash {
         anyhow::bail!(
-            "error: portal metadata was modified outside elio: {}",
+            "error: portal metadata was modified outside filesquirrel: {}",
             artifact.path.display()
         )
     }
@@ -511,7 +511,7 @@ fn atomic_write(path: &Path, contents: &[u8], mode: u32) -> Result<()> {
         .context("error: metadata path has no file name")?
         .to_string_lossy();
     for attempt in 0..100 {
-        let temporary = parent.join(format!(".{name}.elio-tmp-{}-{attempt}", std::process::id()));
+        let temporary = parent.join(format!(".{name}.filesquirrel-tmp-{}-{attempt}", std::process::id()));
         let mut file = match OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -609,7 +609,7 @@ fn get_name_owner_result<T: ToString>(result: zbus::fdo::Result<T>) -> Result<Op
     match result {
         Ok(owner) => Ok(Some(owner.to_string())),
         Err(zbus::fdo::Error::NameHasNoOwner(_)) => Ok(None),
-        Err(error) => Err(error).context("error: could not read the elio portal owner"),
+        Err(error) => Err(error).context("error: could not read the fsq portal owner"),
     }
 }
 
@@ -617,7 +617,7 @@ async fn portal_owner(bus: &DBusProxy<'_>) -> Result<Option<String>> {
     if !bus
         .name_has_owner(portal_owner_name(PORTAL_NAME))
         .await
-        .context("error: could not query the elio portal owner")?
+        .context("error: could not query the fsq portal owner")?
     {
         return Ok(None);
     }
@@ -627,7 +627,7 @@ async fn portal_owner(bus: &DBusProxy<'_>) -> Result<Option<String>> {
 fn terminate_portal_owner() -> Result<()> {
     zbus::block_on(async {
         let connection = activation_connection(
-            "error: could not connect to the session D-Bus to stop the elio portal service",
+            "error: could not connect to the session D-Bus to stop the fsq portal service",
         )
         .await?;
         let bus = DBusProxy::new(&connection).await?;
@@ -644,30 +644,30 @@ async fn terminate_current_portal_owner(bus: &DBusProxy<'_>) -> Result<Option<St
     let owner_uid = bus
         .get_connection_unix_user(owner_name.clone())
         .await
-        .context("error: could not read the elio portal owner's Unix UID")?;
+        .context("error: could not read the fsq portal owner's Unix UID")?;
     let effective_uid = unsafe { libc::geteuid() };
     if !owner_uid_matches(owner_uid, effective_uid) {
         anyhow::bail!(
-            "error: refusing to replace elio portal owner {owner}: Unix UID {owner_uid} does not match effective UID {effective_uid}"
+            "error: refusing to replace fsq portal owner {owner}: Unix UID {owner_uid} does not match effective UID {effective_uid}"
         )
     }
     let pid = bus
         .get_connection_unix_process_id(owner_name)
         .await
-        .context("error: could not read the elio portal owner's Unix PID")?;
+        .context("error: could not read the fsq portal owner's Unix PID")?;
     if portal_owner(bus).await?.as_deref() != Some(owner.as_str()) {
         anyhow::bail!(
-            "error: elio portal owner changed before replacement; rerun `elio portal enable`"
+            "error: fsq portal owner changed before replacement; rerun `fsq portal enable`"
         )
     }
     let pid = libc::pid_t::try_from(pid)
-        .context("error: elio portal owner's Unix PID does not fit pid_t")?;
+        .context("error: fsq portal owner's Unix PID does not fit pid_t")?;
     if pid <= 0 {
-        anyhow::bail!("error: elio portal owner reported an invalid Unix PID")
+        anyhow::bail!("error: fsq portal owner reported an invalid Unix PID")
     }
     if unsafe { libc::kill(pid, libc::SIGTERM) } != 0 {
         return Err(io::Error::last_os_error())
-            .context("error: could not SIGTERM the current elio portal owner");
+            .context("error: could not SIGTERM the current fsq portal owner");
     }
     wait_for_owner_release(bus, &owner).await?;
     Ok(Some(owner))
@@ -682,7 +682,7 @@ async fn wait_for_owner_release(bus: &DBusProxy<'_>, previous: &str) -> Result<(
                 "error: unexpected D-Bus owner {owner} took {PORTAL_NAME} while replacing {previous}"
             ),
             OwnerHandoff::StillOwned if Instant::now() >= deadline => anyhow::bail!(
-                "error: elio portal owner {previous} did not release {PORTAL_NAME} within {} seconds after SIGTERM",
+                "error: fsq portal owner {previous} did not release {PORTAL_NAME} within {} seconds after SIGTERM",
                 OWNER_HANDOFF_TIMEOUT.as_secs()
             ),
             OwnerHandoff::StillOwned => thread::sleep(OWNER_HANDOFF_POLL_INTERVAL),
@@ -699,7 +699,7 @@ async fn wait_for_new_owner(bus: &DBusProxy<'_>, previous: Option<&str>) -> Resu
         }
         if Instant::now() >= deadline {
             anyhow::bail!(
-                "error: elio portal service did not acquire a new D-Bus owner within {} seconds",
+                "error: fsq portal service did not acquire a new D-Bus owner within {} seconds",
                 OWNER_HANDOFF_TIMEOUT.as_secs()
             )
         }
@@ -722,7 +722,7 @@ fn file_chooser_introspection_result(result: zbus::fdo::Result<String>) -> Resul
             "error: FileChooser introspection timed out after {} seconds",
             ACTIVATION_METHOD_TIMEOUT.as_secs()
         ),
-        Err(error) => Err(error).context("error: could not introspect elio portal service"),
+        Err(error) => Err(error).context("error: could not introspect fsq portal service"),
     }
 }
 
@@ -738,7 +738,7 @@ async fn retry_file_chooser_introspection(expected_owner: &str) -> Result<String
     let bus = DBusProxy::new(&connection).await?;
     let owner = portal_owner(&bus).await?;
     if !owner_matches(expected_owner, owner.as_deref()) {
-        anyhow::bail!("error: elio portal owner changed before FileChooser introspection retry")
+        anyhow::bail!("error: fsq portal owner changed before FileChooser introspection retry")
     }
     let proxy = Proxy::new(
         &connection,
@@ -762,10 +762,10 @@ fn reload_activate_and_introspect() -> Result<()> {
         let reply = bus
             .start_service_by_name(PORTAL_NAME.try_into().expect("valid D-Bus name"), 0)
             .await
-            .context("error: could not activate elio portal service")?;
+            .context("error: could not activate fsq portal service")?;
         if !service_started(reply) {
             anyhow::bail!(
-                "error: elio portal service was already running after replacement; refusing to use an unexpected owner"
+                "error: fsq portal service was already running after replacement; refusing to use an unexpected owner"
             )
         }
         let owner = wait_for_new_owner(&bus, previous_owner.as_deref()).await?;
@@ -782,12 +782,12 @@ fn reload_activate_and_introspect() -> Result<()> {
                 retry_file_chooser_introspection(&owner).await?
             }
             Err(error) => {
-                return Err(error).context("error: could not introspect elio portal service");
+                return Err(error).context("error: could not introspect fsq portal service");
             }
         };
         if !xml.contains(&format!("interface name=\"{FILE_CHOOSER_INTERFACE}\"")) {
             anyhow::bail!(
-                "error: activated elio portal service does not expose {FILE_CHOOSER_INTERFACE}"
+                "error: activated fsq portal service does not expose {FILE_CHOOSER_INTERFACE}"
             )
         }
         Ok(())

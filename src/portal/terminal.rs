@@ -70,8 +70,8 @@ impl TerminalAdapter {
     /// Build terminal arguments for a portal chooser child. This performs no
     /// process spawning or executable resolution.
     pub fn chooser_args(self, child: &[OsString]) -> Vec<OsString> {
-        const TITLE: &str = "elio File Chooser";
-        const APP_ID: &str = "io.github.elio_fm.elio.filechooser";
+        const TITLE: &str = "filesquirrel File Chooser";
+        const APP_ID: &str = "io.github.filesquirrel_fm.filesquirrel.filechooser";
 
         let mut args = match self {
             Self::Kitty => vec![

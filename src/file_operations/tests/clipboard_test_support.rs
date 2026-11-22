@@ -22,7 +22,7 @@ pub(super) fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-clipboard-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-clipboard-{label}-{unique}"))
 }
 
 /// Poll `process_background_jobs` until there is no active paste and no queued
@@ -71,11 +71,11 @@ pub(super) struct ClipboardEnvGuard {
 impl ClipboardEnvGuard {
     pub(super) fn isolate() -> Self {
         const VARS: &[&str] = &[
-            "ELIO_TEST_CLIPBOARD_TOOL",
-            "ELIO_TEST_ITEM_CLIPBOARD_TOOL",
-            "ELIO_TEST_OSC52_CAPTURE",
-            "ELIO_TEST_TMUX_SET_CLIPBOARD",
-            "ELIO_CLIPBOARD_OSC52",
+            "FSQ_TEST_CLIPBOARD_TOOL",
+            "FSQ_TEST_ITEM_CLIPBOARD_TOOL",
+            "FSQ_TEST_OSC52_CAPTURE",
+            "FSQ_TEST_TMUX_SET_CLIPBOARD",
+            "FSQ_CLIPBOARD_OSC52",
             "TMUX",
             "TERM",
             "TERM_PROGRAM",

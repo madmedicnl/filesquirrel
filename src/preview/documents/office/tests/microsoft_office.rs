@@ -147,7 +147,7 @@ fn pptx_preview_shows_presentation_metadata() {
                         xmlns:dc="http://purl.org/dc/elements/1.1/"
                         xmlns:dcterms="http://purl.org/dc/terms/">
                       <dc:title>Launch Deck</dc:title>
-                      <dc:creator>Elio</dc:creator>
+                      <dc:creator>Filesquirrel</dc:creator>
                       <dcterms:modified>2026-03-12T09:30:00Z</dcterms:modified>
                     </cp:coreProperties>"#,
             ),
@@ -199,7 +199,7 @@ fn large_pptx_preview_reads_metadata_from_full_zip_archive() {
         <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
             xmlns:dc="http://purl.org/dc/elements/1.1/">
           <dc:title>Large Launch Deck</dc:title>
-          <dc:creator>Elio</dc:creator>
+          <dc:creator>Filesquirrel</dc:creator>
         </cp:coreProperties>"#;
     let app_xml = r#"<?xml version="1.0" encoding="UTF-8"?>
         <Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
@@ -301,7 +301,7 @@ fn xlsx_preview_shows_spreadsheet_metadata() {
                 r#"<?xml version="1.0" encoding="UTF-8"?>
                     <Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">
                       <Application>Excel</Application>
-                      <Company>Elio Labs</Company>
+                      <Company>Filesquirrel Labs</Company>
                       <Manager>Regueiro</Manager>
                     </Properties>"#,
             ),
@@ -323,7 +323,7 @@ fn xlsx_preview_shows_spreadsheet_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Company") && text.contains("Elio Labs"))
+            .any(|text| text.contains("Company") && text.contains("Filesquirrel Labs"))
     );
     assert!(
         line_texts

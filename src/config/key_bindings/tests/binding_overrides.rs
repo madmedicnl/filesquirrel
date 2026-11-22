@@ -195,7 +195,7 @@ symlink_relative = "M"
 fn unknown_key_warning_names_config_path() {
     assert_eq!(
         super::super::binding_validation::unknown_key_action_warning("open_withh"),
-        "elio: keys.open_withh: unknown key action; ignoring"
+        "filesquirrel: keys.open_withh: unknown key action; ignoring"
     );
 }
 

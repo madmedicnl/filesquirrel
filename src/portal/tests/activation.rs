@@ -4,17 +4,17 @@ use super::*;
 fn generated_metadata_has_the_exact_backend_contract() {
     assert_eq!(
         portal_contents(),
-        "[portal]\nDBusName=io.github.elio_fm.elio.Portal\nInterfaces=org.freedesktop.impl.portal.FileChooser;\n"
+        "[portal]\nDBusName=io.github.filesquirrel_fm.filesquirrel.Portal\nInterfaces=org.freedesktop.impl.portal.FileChooser;\n"
     );
     assert_eq!(
-        service_contents(Path::new("/usr/local/bin/elio")).unwrap(),
-        "[D-BUS Service]\nName=io.github.elio_fm.elio.Portal\nExec=/usr/local/bin/elio --portal-service\n"
+        service_contents(Path::new("/usr/local/bin/filesquirrel")).unwrap(),
+        "[D-BUS Service]\nName=io.github.filesquirrel_fm.filesquirrel.Portal\nExec=/usr/local/bin/filesquirrel --portal-service\n"
     );
 }
 
 #[test]
 fn launcher_candidates_never_use_a_relative_path() {
-    let candidates = launcher_candidates(&OsString::from("elio")).unwrap();
+    let candidates = launcher_candidates(&OsString::from("filesquirrel")).unwrap();
     assert!(candidates.iter().all(|candidate| candidate.is_absolute()));
 }
 
@@ -78,7 +78,7 @@ fn owner_disappearing_between_presence_check_and_read_is_absent() {
         get_name_owner_result::<String>(Err(zbus::fdo::Error::Failed("unavailable".to_string())))
             .unwrap_err()
             .to_string()
-            .contains("could not read the elio portal owner")
+            .contains("could not read the fsq portal owner")
     );
 }
 
@@ -98,7 +98,7 @@ fn portal_owner_must_match_the_effective_uid() {
 #[test]
 fn owned_artifact_updates_atomically_but_unowned_artifact_is_preserved() {
     let root = temporary_root("materialize");
-    let path = root.join("elio.portal");
+    let path = root.join("filesquirrel.portal");
     assert!(materialize(&path, b"first", None).unwrap());
     let owned = ArtifactState {
         path: path.clone(),
@@ -110,25 +110,25 @@ fn owned_artifact_updates_atomically_but_unowned_artifact_is_preserved() {
 
     let unowned = root.join("unowned.portal");
     fs::write(&unowned, b"user data").unwrap();
-    assert!(materialize(&unowned, b"elio data", None).is_err());
+    assert!(materialize(&unowned, b"filesquirrel data", None).is_err());
     assert_eq!(fs::read(&unowned).unwrap(), b"user data");
 
     let externally_managed = root.join("externally-managed.portal");
-    fs::write(&externally_managed, b"old elio metadata").unwrap();
+    fs::write(&externally_managed, b"old filesquirrel metadata").unwrap();
     let external_record = ArtifactState {
         path: externally_managed.clone(),
-        hash: hash(b"old elio metadata"),
+        hash: hash(b"old filesquirrel metadata"),
         created: false,
     };
     assert!(
         materialize(
             &externally_managed,
-            b"new elio metadata",
+            b"new filesquirrel metadata",
             Some(&external_record)
         )
         .is_err()
     );
-    assert_eq!(fs::read(&externally_managed).unwrap(), b"old elio metadata");
+    assert_eq!(fs::read(&externally_managed).unwrap(), b"old filesquirrel metadata");
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -167,11 +167,11 @@ fn failed_backend_termination_preserves_owned_metadata_for_retry() {
 #[test]
 fn modified_owned_artifact_is_never_removed() {
     let root = temporary_root("remove");
-    let path = root.join("elio.portal");
-    fs::write(&path, b"elio data").unwrap();
+    let path = root.join("filesquirrel.portal");
+    fs::write(&path, b"filesquirrel data").unwrap();
     let artifact = ArtifactState {
         path: path.clone(),
-        hash: hash(b"elio data"),
+        hash: hash(b"filesquirrel data"),
         created: true,
     };
     fs::write(&path, b"user modification").unwrap();
@@ -183,7 +183,7 @@ fn modified_owned_artifact_is_never_removed() {
 #[test]
 fn externally_managed_artifact_drift_or_removal_fails_health_verification() {
     let root = temporary_root("external-health");
-    let path = root.join("elio.portal");
+    let path = root.join("filesquirrel.portal");
     let artifact = ArtifactState {
         path: path.clone(),
         hash: hash(b"known metadata"),
@@ -199,10 +199,10 @@ fn externally_managed_artifact_drift_or_removal_fails_health_verification() {
 #[test]
 fn resuming_removal_accepts_an_artifact_removed_before_the_journal_update() {
     let root = temporary_root("removing");
-    let path = root.join("elio.portal");
+    let path = root.join("filesquirrel.portal");
     let artifact = ArtifactState {
         path: path.clone(),
-        hash: hash(b"elio data"),
+        hash: hash(b"filesquirrel data"),
         created: true,
     };
     assert!(!remove_owned(&artifact, true).unwrap());
@@ -212,8 +212,8 @@ fn resuming_removal_accepts_an_artifact_removed_before_the_journal_update() {
 
 fn owned_paths(root: &Path) -> Paths {
     let paths = Paths {
-        portal: root.join("portal/elio.portal"),
-        service: root.join("service/elio.service"),
+        portal: root.join("portal/filesquirrel.portal"),
+        service: root.join("service/filesquirrel.service"),
         state: root.join("state/portal-metadata.json"),
     };
     let portal = b"portal metadata";
@@ -227,8 +227,8 @@ fn owned_paths(root: &Path) -> Paths {
         &MetadataState {
             version: STATE_VERSION,
             phase: Phase::Committed,
-            launcher: PathBuf::from("/usr/local/bin/elio"),
-            resolved_executable: PathBuf::from("/usr/local/bin/elio"),
+            launcher: PathBuf::from("/usr/local/bin/filesquirrel"),
+            resolved_executable: PathBuf::from("/usr/local/bin/filesquirrel"),
             portal: ArtifactState {
                 path: paths.portal.clone(),
                 hash: hash(portal),
@@ -247,7 +247,7 @@ fn owned_paths(root: &Path) -> Paths {
 
 fn temporary_root(label: &str) -> PathBuf {
     let root = env::temp_dir().join(format!(
-        "elio-portal-activation-{label}-{}-{}",
+        "filesquirrel-portal-activation-{label}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

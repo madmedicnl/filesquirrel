@@ -12,9 +12,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: elio Version
-      description: Run `elio --version`, or include the commit if building from source.
-      placeholder: "elio 1.0.1"
+      label: filesquirrel Version
+      description: Run `filesquirrel --version`, or include the commit if building from source.
+      placeholder: "filesquirrel 1.0.1"
     validations:
       required: true
   - type: input
@@ -51,7 +51,7 @@ body:
     id: behavior
     attributes:
       label: What Happened?
-      description: Describe what elio shows now, and what you expected instead.
+      description: Describe what filesquirrel shows now, and what you expected instead.
     validations:
       required: true
   - type: textarea
@@ -60,7 +60,7 @@ body:
       label: Steps to Reproduce
       description: Describe how to reproduce the issue.
       placeholder: |
-        1. Run `elio` in ...
+        1. Run `fsq` in ...
         2. Select a file named ...
         3. Observe the Preview pane ...
     validations:
@@ -69,6 +69,6 @@ body:
     id: context
     attributes:
       label: Debug Output or Sample File
-      description: "If relevant, set `ELIO_DEBUG_PREVIEW=1` and paste useful lines from `elio-preview.log`.\n\nAttach a minimal public sample file, screenshot, or recording if it helps reproduce the issue."
+      description: "If relevant, set `FSQ_DEBUG_PREVIEW=1` and paste useful lines from `filesquirrel-preview.log`.\n\nAttach a minimal public sample file, screenshot, or recording if it helps reproduce the issue."
     validations:
       required: false

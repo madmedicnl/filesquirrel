@@ -78,7 +78,7 @@ fn config_and_theme_accept_separate_and_inline_paths() {
     .expect("config and theme options should parse");
 
     let Action::Run(options) = action else {
-        panic!("config and theme options should run elio");
+        panic!("config and theme options should run filesquirrel");
     };
     assert_eq!(
         options.config_file,
@@ -153,7 +153,7 @@ fn portal_rejects_unknown_or_extra_arguments() {
         .unwrap_err()
         .to_string();
     assert!(extra.contains("error: unexpected argument 'extra' found"));
-    assert!(extra.contains("Usage: elio portal <COMMAND>"));
+    assert!(extra.contains("Usage: fsq portal <COMMAND>"));
 }
 
 #[test]

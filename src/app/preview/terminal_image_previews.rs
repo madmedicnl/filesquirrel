@@ -24,7 +24,7 @@ impl App {
     pub(crate) fn enable_terminal_image_previews(&mut self) {
         let was_available = self.terminal_image_overlay_available();
         let identity = terminal_images::detect_terminal_identity();
-        let image_previews_override = env::var_os("ELIO_IMAGE_PREVIEWS").is_some();
+        let image_previews_override = env::var_os("FSQ_IMAGE_PREVIEWS").is_some();
         let protocol = terminal_images::select_image_protocol(identity, image_previews_override);
         terminal_images::preview_log(format_args!(
             "enable_terminal_image_previews:\n  TERM={}\n  TERM_PROGRAM={}\n  KITTY_WINDOW_ID={}\n  WARP_SESSION_ID={}\n  WT_SESSION={}\n  KONSOLE_DBUS_SESSION={}\n  KONSOLE_DBUS_SERVICE={}\n  KONSOLE_DBUS_WINDOW={}\n  identity={identity:?}\n  override={image_previews_override}\n  protocol={protocol:?}",
@@ -162,7 +162,7 @@ impl App {
         // zoxide, Shell Here, Open With, and editor-based actions temporarily
         // hand the real terminal to another program. That program may leave the
         // alternate screen, clear it, or simply overpaint the image cells. The
-        // terminal-side image is no longer trustworthy even though elio's active
+        // terminal-side image is no longer trustworthy even though filesquirrel's active
         // preview request still matches the last displayed overlay, so force the
         // next frame through the same full-repaint path used after image geometry
         // changes and let normal presentation re-place the image.

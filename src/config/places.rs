@@ -94,7 +94,7 @@ impl PlaceEntrySpec {
                         .filter(|name| !name.is_empty())
                     else {
                         eprintln!(
-                            "elio: {field_name}: builtin places require a non-empty string builtin name; \
+                            "filesquirrel: {field_name}: builtin places require a non-empty string builtin name; \
                              skipping entry"
                         );
                         return None;
@@ -102,7 +102,7 @@ impl PlaceEntrySpec {
                     let place = BuiltinPlace::parse(name)?;
                     if table.contains_key("title") || table.contains_key("path") {
                         eprintln!(
-                            "elio: {field_name}: builtin places only support {{ builtin, icon }}; \
+                            "filesquirrel: {field_name}: builtin places only support {{ builtin, icon }}; \
                              ignoring extra fields"
                         );
                     }
@@ -116,7 +116,7 @@ impl PlaceEntrySpec {
                     .filter(|title| !title.is_empty());
                 let Some(title) = title else {
                     eprintln!(
-                        "elio: {field_name}: custom places require a non-empty string title; \
+                        "filesquirrel: {field_name}: custom places require a non-empty string title; \
                          skipping entry"
                     );
                     return None;
@@ -129,7 +129,7 @@ impl PlaceEntrySpec {
                     .filter(|path| !path.is_empty());
                 let Some(path) = path else {
                     eprintln!(
-                        "elio: {field_name}: custom places require a non-empty string path; \
+                        "filesquirrel: {field_name}: custom places require a non-empty string path; \
                          skipping entry"
                     );
                     return None;
@@ -142,14 +142,14 @@ impl PlaceEntrySpec {
                         icon,
                     }),
                     Err(error) => {
-                        eprintln!("elio: {field_name}: {error}; skipping entry");
+                        eprintln!("filesquirrel: {field_name}: {error}; skipping entry");
                         None
                     }
                 }
             }
             _ => {
                 eprintln!(
-                    "elio: {field_name}: expected a built-in name, {{ builtin, icon? }}, or \
+                    "filesquirrel: {field_name}: expected a built-in name, {{ builtin, icon? }}, or \
                      {{ title, path, icon? }} object; skipping entry"
                 );
                 None
@@ -164,14 +164,14 @@ fn parse_place_icon(value: Option<&toml::Value>, field_name: &str) -> Option<Str
         toml::Value::String(icon) => {
             let icon = icon.trim();
             if icon.is_empty() {
-                eprintln!("elio: {field_name}: icon must be a non-empty string; using default");
+                eprintln!("filesquirrel: {field_name}: icon must be a non-empty string; using default");
                 None
             } else {
                 Some(icon.to_string())
             }
         }
         _ => {
-            eprintln!("elio: {field_name}: icon must be a string; using default");
+            eprintln!("filesquirrel: {field_name}: icon must be a string; using default");
             None
         }
     }
@@ -191,7 +191,7 @@ impl BuiltinPlace {
             "trash" => Some(Self::Trash),
             _ => {
                 eprintln!(
-                    "elio: unknown places entry {name:?}; expected one of: \
+                    "filesquirrel: unknown places entry {name:?}; expected one of: \
                      home, desktop, documents, downloads, pictures, music, videos, root, trash \
                      (use semantic ids like \"downloads\", not localized folder names)"
                 );

@@ -55,13 +55,13 @@ impl InputReader {
         // inside the reader thread.
         let input = console_mode.handle as usize;
         thread::Builder::new()
-            .name("elio-runtime-vt-input".to_string())
+            .name("filesquirrel-runtime-vt-input".to_string())
             .spawn(move || read_loop(input as HANDLE, read_sender, read_paused))
             .map_err(io::Error::other)?;
 
         let resize_paused = Arc::clone(&paused);
         thread::Builder::new()
-            .name("elio-runtime-resize".to_string())
+            .name("filesquirrel-runtime-resize".to_string())
             .spawn(move || resize_loop(sender, resize_paused))
             .map_err(io::Error::other)?;
 
@@ -150,7 +150,7 @@ impl ConsoleInputMode {
 
 impl Drop for ConsoleInputMode {
     fn drop(&mut self) {
-        // crossterm restores the pre-Elio mode after this reader drops. First
+        // crossterm restores the pre-Filesquirrel mode after this reader drops. First
         // restore its raw mode so the two state transitions remain paired.
         let _ = self.set_vt_input(false);
     }

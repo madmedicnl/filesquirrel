@@ -11,20 +11,20 @@ use std::{
 use support::temp_path;
 
 #[cfg(unix)]
-const FAKE_ELIO: &str = r#"#!/bin/sh
-if [ -n "${ELIO_TEST_ARGS_LOG-}" ]; then
-  printf '%s\n' "$*" >> "$ELIO_TEST_ARGS_LOG"
+const FAKE_FSQ: &str = r#"#!/bin/sh
+if [ -n "${FSQ_TEST_ARGS_LOG-}" ]; then
+  printf '%s\n' "$*" >> "$FSQ_TEST_ARGS_LOG"
 fi
 
 if [ "$1" = "--cwd-file" ]; then
-  if [ -n "${ELIO_TEST_TEMP_LOG-}" ]; then
-    printf '%s' "$2" > "$ELIO_TEST_TEMP_LOG"
+  if [ -n "${FSQ_TEST_TEMP_LOG-}" ]; then
+    printf '%s' "$2" > "$FSQ_TEST_TEMP_LOG"
   fi
   if [ "${3-}" = "empty" ]; then
     : > "$2"
     exit 9
   fi
-  printf '%s' "$ELIO_TEST_DESTINATION" > "$2"
+  printf '%s' "$FSQ_TEST_DESTINATION" > "$2"
   exit 7
 fi
 
@@ -47,8 +47,8 @@ exit 5
 "#;
 
 #[cfg(windows)]
-const FAKE_ELIO: &str = r#"@echo off
-if defined ELIO_TEST_ARGS_LOG >>"%ELIO_TEST_ARGS_LOG%" echo(%*
+const FAKE_FSQ: &str = r#"@echo off
+if defined FSQ_TEST_ARGS_LOG >>"%FSQ_TEST_ARGS_LOG%" echo(%*
 if "%~1"=="--cwd-file" goto cwd
 if "%~1"=="--version" goto version
 if "%~1"=="-V" goto version
@@ -58,9 +58,9 @@ if "%~1"=="shell" goto shell
 exit /b 5
 
 :cwd
-if defined ELIO_TEST_TEMP_LOG >"%ELIO_TEST_TEMP_LOG%" <nul set /p "=%~2"
+if defined FSQ_TEST_TEMP_LOG >"%FSQ_TEST_TEMP_LOG%" <nul set /p "=%~2"
 if "%~3"=="empty" goto empty
->"%~2" <nul set /p "=%ELIO_TEST_DESTINATION%"
+>"%~2" <nul set /p "=%FSQ_TEST_DESTINATION%"
 exit /b 7
 
 :empty
@@ -138,7 +138,7 @@ fn generated_pwsh_function_runs_when_executed() -> Result<(), Box<dyn Error>> {
     }
 
     let init_script = root.path().join("init.ps1");
-    fs::write(&init_script, wrapper_calling_fake_elio(root.path())?)?;
+    fs::write(&init_script, wrapper_calling_fake_filesquirrel(root.path())?)?;
     let runtime_script = root.path().join("runtime.ps1");
     fs::write(
         &runtime_script,
@@ -149,8 +149,8 @@ fn generated_pwsh_function_runs_when_executed() -> Result<(), Box<dyn Error>> {
         .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-File"])
         .arg(&runtime_script)
         .env("PATH", path_with_prefix(&root.path().join("fake-bin"))?)
-        .env("ELIO_TEST_DESTINATION", &destination)
-        .env("ELIO_TEST_ARGS_LOG", &args_log)
+        .env("FSQ_TEST_DESTINATION", &destination)
+        .env("FSQ_TEST_ARGS_LOG", &args_log)
         .env("HOME", &home_dir)
         .env("XDG_CONFIG_HOME", &config_home)
         .output()?;
@@ -172,17 +172,17 @@ fn generated_pwsh_function_runs_when_executed() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-/// Generates the wrapper the way an installed elio on PATH would, with a fake
-/// elio in `fake-bin` standing in for the real executable at run time.
+/// Generates the wrapper the way an installed filesquirrel on PATH would, with a fake
+/// filesquirrel in `fake-bin` standing in for the real executable at run time.
 #[cfg(unix)]
-fn wrapper_calling_fake_elio(root: &Path) -> Result<String, Box<dyn Error>> {
+fn wrapper_calling_fake_filesquirrel(root: &Path) -> Result<String, Box<dyn Error>> {
     use std::{io::Write, os::unix::fs::symlink, process::Stdio};
 
     let gen_dir = root.join("gen-bin");
     let fake_dir = root.join("fake-bin");
     fs::create_dir_all(&gen_dir)?;
     fs::create_dir_all(&fake_dir)?;
-    symlink(env!("CARGO_BIN_EXE_elio"), gen_dir.join("elio"))?;
+    symlink(env!("CARGO_BIN_EXE_fsq"), gen_dir.join("fsq"))?;
 
     // Written by a child process: an executable this process wrote itself can
     // still be open in a concurrently forked test, which makes running it fail.
@@ -190,54 +190,54 @@ fn wrapper_calling_fake_elio(root: &Path) -> Result<String, Box<dyn Error>> {
         .arg("-c")
         .arg("cat > \"$1\" && chmod +x \"$1\"")
         .arg("sh")
-        .arg(fake_dir.join("elio"))
+        .arg(fake_dir.join("fsq"))
         .stdin(Stdio::piped())
         .spawn()?;
     writer
         .stdin
         .take()
         .expect("writer stdin should be piped")
-        .write_all(FAKE_ELIO.as_bytes())?;
-    assert!(writer.wait()?.success(), "fake elio should be written");
+        .write_all(FAKE_FSQ.as_bytes())?;
+    assert!(writer.wait()?.success(), "fake filesquirrel should be written");
 
-    let output = Command::new("elio")
+    let output = Command::new("fsq")
         .args(["shell", "init", "pwsh"])
         .env("PATH", path_with_prefix(&gen_dir)?)
         .output()?;
     let script = init_script_from(output)?;
     assert!(
         script.contains("-CommandType Application"),
-        "official-install pwsh init script should call elio from PATH:\n{script}"
+        "official-install pwsh init script should call filesquirrel from PATH:\n{script}"
     );
     assert!(
-        !script.contains(env!("CARGO_BIN_EXE_elio")),
+        !script.contains(env!("CARGO_BIN_EXE_fsq")),
         "official-install pwsh init script should not contain the test binary path:\n{script}"
     );
     Ok(script)
 }
 
-/// A batch file cannot be named `elio.exe`, so on Windows the wrapper is
+/// A batch file cannot be named `filesquirrel.exe`, so on Windows the wrapper is
 /// generated for the real executable's path and pointed at the fake afterwards.
 #[cfg(windows)]
-fn wrapper_calling_fake_elio(root: &Path) -> Result<String, Box<dyn Error>> {
+fn wrapper_calling_fake_filesquirrel(root: &Path) -> Result<String, Box<dyn Error>> {
     let fake_dir = root.join("fake-bin");
     fs::create_dir_all(&fake_dir)?;
-    let fake = fake_dir.join("elio.cmd");
-    fs::write(&fake, FAKE_ELIO.replace('\n', "\r\n"))?;
+    let fake = fake_dir.join("filesquirrel.cmd");
+    fs::write(&fake, FAKE_FSQ.replace('\n', "\r\n"))?;
 
-    let output = Command::new(env!("CARGO_BIN_EXE_elio"))
+    let output = Command::new(env!("CARGO_BIN_EXE_fsq"))
         .args(["shell", "init", "pwsh"])
         .output()?;
     let script = init_script_from(output)?;
     let real = format!(
-        "$elioExe = {}",
-        pwsh_quote(Path::new(env!("CARGO_BIN_EXE_elio")))
+        "$filesquirrelExe = {}",
+        pwsh_quote(Path::new(env!("CARGO_BIN_EXE_fsq")))
     );
     assert!(
         script.contains(&real),
-        "path-invoked pwsh init script should call elio by its path:\n{script}"
+        "path-invoked pwsh init script should call filesquirrel by its path:\n{script}"
     );
-    Ok(script.replace(&real, &format!("$elioExe = {}", pwsh_quote(&fake))))
+    Ok(script.replace(&real, &format!("$filesquirrelExe = {}", pwsh_quote(&fake))))
 }
 
 fn init_script_from(output: std::process::Output) -> Result<String, Box<dyn Error>> {
@@ -270,69 +270,69 @@ function Assert-Call($name, $code, $location) {{
 }}
 
 function Assert-Forwarded($name, $pattern) {{
-    $line = @(Get-Content -LiteralPath $env:ELIO_TEST_ARGS_LOG)[-1]
-    if ($line -cnotlike $pattern) {{ throw "${{name}}: elio received '$line', expected '$pattern'" }}
+    $line = @(Get-Content -LiteralPath $env:FSQ_TEST_ARGS_LOG)[-1]
+    if ($line -cnotlike $pattern) {{ throw "${{name}}: filesquirrel received '$line', expected '$pattern'" }}
 }}
 
 Set-Location -LiteralPath $start
-elio
+filesquirrel
 Assert-Call 'normal call' 7 $destination
 Assert-Forwarded 'normal call' '--cwd-file *'
 
 Set-Location -LiteralPath $start
-elio empty
+filesquirrel empty
 Assert-Call 'empty cwd file' 9 $start
 
-elio --chooser-file /tmp/elio-choice child
+filesquirrel --chooser-file /tmp/filesquirrel-choice child
 Assert-Call 'flag-first chooser' 5 $start
-Assert-Forwarded 'flag-first chooser' '--chooser-file /tmp/elio-choice child'
-elio child --chooser-file /tmp/elio-choice
+Assert-Forwarded 'flag-first chooser' '--chooser-file /tmp/filesquirrel-choice child'
+filesquirrel child --chooser-file /tmp/filesquirrel-choice
 Assert-Call 'path-first chooser' 5 $start
-Assert-Forwarded 'path-first chooser' 'child --chooser-file /tmp/elio-choice'
-elio child --chooser-file=/tmp/elio-choice
+Assert-Forwarded 'path-first chooser' 'child --chooser-file /tmp/filesquirrel-choice'
+filesquirrel child --chooser-file=/tmp/filesquirrel-choice
 Assert-Call 'path-first chooser=' 5 $start
-Assert-Forwarded 'path-first chooser=' 'child --chooser-file=/tmp/elio-choice'
+Assert-Forwarded 'path-first chooser=' 'child --chooser-file=/tmp/filesquirrel-choice'
 
-$help = elio --help
+$help = filesquirrel --help
 Assert-Call '--help' 3 $start
 if ($help -cne 'HELP-PASSTHROUGH') {{ throw '--help was not passed through' }}
-$shell = elio shell status
+$shell = fsq shell status
 Assert-Call 'shell subcommand' 4 $start
 if ($shell -cne 'SHELL-PASSTHROUGH') {{ throw 'shell subcommand was not passed through' }}
 Assert-Forwarded 'shell subcommand' 'shell status'
 
-$version = elio --version
+$version = filesquirrel --version
 Assert-Call '--version' 0 $start
 if ($version -cne 'VERSION-PASSTHROUGH') {{ throw '--version was not passed through' }}
-$version = elio -V
+$version = filesquirrel -V
 Assert-Call '-V' 0 $start
 if ($version -cne 'VERSION-PASSTHROUGH') {{ throw '-V was consumed as a PowerShell common parameter' }}
 
-elio -Verbose
+filesquirrel -Verbose
 Assert-Call '-Verbose' 5 $start
 Assert-Forwarded '-Verbose' '-Verbose'
-elio -Debug
+filesquirrel -Debug
 Assert-Call '-Debug' 5 $start
 Assert-Forwarded '-Debug' '-Debug'
-elio -ErrorAction Stop
+filesquirrel -ErrorAction Stop
 Assert-Call '-ErrorAction' 5 $start
 Assert-Forwarded '-ErrorAction' '-ErrorAction Stop'
-elio -ea Stop
+filesquirrel -ea Stop
 Assert-Call '-ea' 5 $start
 Assert-Forwarded '-ea' '-ea Stop'
 
-elio child -Verbose -Debug -ErrorAction Stop -ea Ignore
+filesquirrel child -Verbose -Debug -ErrorAction Stop -ea Ignore
 Assert-Call 'common parameters after a path' 7 $destination
 Assert-Forwarded 'common parameters after a path' '--cwd-file * child -Verbose -Debug -ErrorAction Stop -ea Ignore'
 
 Set-Location -LiteralPath $start
-$env:ELIO_TEST_TEMP_LOG = Join-Path $start 'temp-path'
+$env:FSQ_TEST_TEMP_LOG = Join-Path $start 'temp-path'
 $PSNativeCommandUseErrorActionPreference = $true
 $caught = $false
-try {{ elio empty }} catch {{ $caught = $true }}
+try {{ filesquirrel empty }} catch {{ $caught = $true }}
 $PSNativeCommandUseErrorActionPreference = $false
 if (-not $caught -or $LASTEXITCODE -ne 9) {{ throw 'Terminating error lost the exit code' }}
-$tmp = Get-Content -LiteralPath $env:ELIO_TEST_TEMP_LOG -Raw
+$tmp = Get-Content -LiteralPath $env:FSQ_TEST_TEMP_LOG -Raw
 if (Test-Path -LiteralPath $tmp) {{ throw 'Terminating error leaked the temporary file' }}
 
 $caseStart = Join-Path $start 'start'
@@ -341,8 +341,8 @@ New-Item -ItemType Directory -Force $caseStart, $caseDestination >$null
 Set-Content -LiteralPath (Join-Path $caseDestination 'probe') -Value 'case probe'
 if (-not (Test-Path -LiteralPath (Join-Path $caseStart 'probe'))) {{
     Set-Location -LiteralPath $caseStart
-    $env:ELIO_TEST_DESTINATION = $caseDestination
-    elio
+    $env:FSQ_TEST_DESTINATION = $caseDestination
+    filesquirrel
     if ($PWD.Path -cne $caseDestination) {{ throw 'Case-only directory change was skipped' }}
 }}
 

@@ -10,9 +10,9 @@ fn jar_preview_surfaces_manifest_metadata() {
         &[
             (
                 "META-INF/MANIFEST.MF",
-                "Implementation-Title: Elio\nImplementation-Version: 1.2.3\nMain-Class: elio.Main\nCreated-By: OpenJDK\n",
+                "Implementation-Title: Filesquirrel\nImplementation-Version: 1.2.3\nMain-Class: filesquirrel.Main\nCreated-By: OpenJDK\n",
             ),
-            ("elio/Main.class", "compiled"),
+            ("filesquirrel/Main.class", "compiled"),
         ],
     );
 
@@ -25,7 +25,7 @@ fn jar_preview_surfaces_manifest_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Title") && text.contains("Elio"))
+            .any(|text| text.contains("Title") && text.contains("Filesquirrel"))
     );
     assert!(
         line_texts
@@ -35,7 +35,7 @@ fn jar_preview_surfaces_manifest_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Main-Class") && text.contains("elio.Main"))
+            .any(|text| text.contains("Main-Class") && text.contains("filesquirrel.Main"))
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=elio
+Name=filesquirrel
 Comment=Snappy terminal file manager with rich previews
-Icon=elio
-TryExec=elio
-Exec=elio %f
+Icon=filesquirrel
+TryExec=fsq
+Exec=fsq %f
 Terminal=true
 MimeType=inode/directory;
 Categories=System;FileManager;FileTools;ConsoleOnly;

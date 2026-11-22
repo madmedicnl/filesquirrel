@@ -166,10 +166,10 @@ jobs:
 
       - name: Build Debian package
         run: |
-          desktop-file-validate packaging/linux/elio.desktop
+          desktop-file-validate packaging/linux/filesquirrel.desktop
           cargo deb --no-build
           mkdir -p dist
-          cp target/debian/*.deb dist/elio_amd64.deb
+          cp target/debian/*.deb dist/filesquirrel_amd64.deb
 
       - name: Package Linux artifact
         shell: bash
@@ -177,14 +177,14 @@ jobs:
           set -euo pipefail
           version="${{ needs.validate.outputs.version }}"
           host_target="$(rustc -vV | sed -n 's/^host: //p')"
-          bundle_dir="dist/elio-${version}-${host_target}"
+          bundle_dir="dist/filesquirrel-${version}-${host_target}"
 
           mkdir -p "${bundle_dir}"
-          cp target/release/elio "${bundle_dir}/"
+          cp target/release/filesquirrel "${bundle_dir}/"
           cp README.md LICENSE-MIT "${bundle_dir}/"
           mkdir -p "${bundle_dir}/packaging"
           cp -R packaging/linux "${bundle_dir}/packaging/"
-          tar -C dist -czf "dist/elio-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
+          tar -C dist -czf "dist/filesquirrel-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@v6
@@ -218,12 +218,12 @@ jobs:
           set -euo pipefail
           version="${{ needs.validate.outputs.version }}"
           host_target="$(rustc -vV | sed -n 's/^host: //p')"
-          bundle_dir="dist/elio-${version}-${host_target}"
+          bundle_dir="dist/filesquirrel-${version}-${host_target}"
 
           mkdir -p "${bundle_dir}"
-          cp target/release/elio "${bundle_dir}/"
+          cp target/release/filesquirrel "${bundle_dir}/"
           cp README.md LICENSE-MIT "${bundle_dir}/"
-          tar -C dist -czf "dist/elio-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
+          tar -C dist -czf "dist/filesquirrel-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v6
@@ -257,10 +257,10 @@ jobs:
 
       - name: Build Debian package
         run: |
-          desktop-file-validate packaging/linux/elio.desktop
+          desktop-file-validate packaging/linux/filesquirrel.desktop
           cargo deb --no-build
           mkdir -p dist
-          cp target/debian/*.deb dist/elio_arm64.deb
+          cp target/debian/*.deb dist/filesquirrel_arm64.deb
 
       - name: Package Linux artifact
         shell: bash
@@ -268,14 +268,14 @@ jobs:
           set -euo pipefail
           version="${{ needs.validate.outputs.version }}"
           host_target="$(rustc -vV | sed -n 's/^host: //p')"
-          bundle_dir="dist/elio-${version}-${host_target}"
+          bundle_dir="dist/filesquirrel-${version}-${host_target}"
 
           mkdir -p "${bundle_dir}"
-          cp target/release/elio "${bundle_dir}/"
+          cp target/release/filesquirrel "${bundle_dir}/"
           cp README.md LICENSE-MIT "${bundle_dir}/"
           mkdir -p "${bundle_dir}/packaging"
           cp -R packaging/linux "${bundle_dir}/packaging/"
-          tar -C dist -czf "dist/elio-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
+          tar -C dist -czf "dist/filesquirrel-${version}-${host_target}.tar.gz" "$(basename "${bundle_dir}")"
 
       - name: Upload Linux arm64 artifact
         uses: actions/upload-artifact@v6
@@ -309,13 +309,13 @@ jobs:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           $hostTarget = ((rustc -vV | Select-String '^host: ').ToString().Split(':')[1]).Trim()
-          $bundleDir = "dist/elio-$env:RELEASE_VERSION-$hostTarget"
+          $bundleDir = "dist/filesquirrel-$env:RELEASE_VERSION-$hostTarget"
 
           New-Item -ItemType Directory -Path $bundleDir -Force | Out-Null
-          Copy-Item "target/release/elio.exe" "$bundleDir/"
+          Copy-Item "target/release/filesquirrel.exe" "$bundleDir/"
           Copy-Item "README.md" "$bundleDir/"
           Copy-Item "LICENSE-MIT" "$bundleDir/"
-          Compress-Archive -Path $bundleDir -DestinationPath "dist/elio-$env:RELEASE_VERSION-$hostTarget.zip" -Force
+          Compress-Archive -Path $bundleDir -DestinationPath "dist/filesquirrel-$env:RELEASE_VERSION-$hostTarget.zip" -Force
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v6
@@ -400,7 +400,7 @@ jobs:
           import os
 
           print(json.dumps({
-              "event_type": "elio-release",
+              "event_type": "filesquirrel-release",
               "client_payload": {"tag": os.environ["RELEASE_TAG"]},
           }))
           PY
@@ -411,7 +411,7 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${APT_REPO_DISPATCH_TOKEN}" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/elio-fm/elio-apt/dispatches" \
+            "https://api.github.com/repos/elio-fm/filesquirrel-apt/dispatches" \
             -d "${payload}"
 
   publish-crates:
@@ -503,12 +503,12 @@ jobs:
       fail-fast: false
       matrix:
         package:
-          - name: elio
-            repo: ssh://aur@aur.archlinux.org/elio.git
-            dir: aur-elio
-          - name: elio-bin
-            repo: ssh://aur@aur.archlinux.org/elio-bin.git
-            dir: aur-elio-bin
+          - name: filesquirrel
+            repo: ssh://aur@aur.archlinux.org/filesquirrel.git
+            dir: aur-filesquirrel
+          - name: filesquirrel-bin
+            repo: ssh://aur@aur.archlinux.org/filesquirrel-bin.git
+            dir: aur-filesquirrel-bin
 
     steps:
       - name: Install packaging tools
@@ -668,7 +668,7 @@ jobs:
     container:
       image: fedora:43
     env:
-      COPR_PROJECT: elio
+      COPR_PROJECT: filesquirrel
 
     steps:
       - name: Install COPR build tooling
@@ -718,7 +718,7 @@ jobs:
 
           make -f .copr/Makefile srpm \
             outdir="${srpm_dir}" \
-            spec=packaging/fedora/elio.spec \
+            spec=packaging/fedora/filesquirrel.spec \
             release=1
 
           srpm_path="$(find "${srpm_dir}" -maxdepth 1 -name '*.src.rpm' -print -quit)"
@@ -739,7 +739,7 @@ jobs:
     environment: release
     permissions: {}
     env:
-      HOMEBREW_TAP_REPO: elio-fm/homebrew-elio
+      HOMEBREW_TAP_REPO: elio-fm/homebrew-filesquirrel
 
     steps:
       - name: Install tooling
@@ -765,20 +765,20 @@ jobs:
           auth_header="$(printf 'x-access-token:%s' "${HOMEBREW_TAP_TOKEN}" | base64 | tr -d '\n')"
           echo "::add-mask::${auth_header}"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: Basic ${auth_header}" \
-            clone "https://github.com/${HOMEBREW_TAP_REPO}.git" homebrew-elio
+            clone "https://github.com/${HOMEBREW_TAP_REPO}.git" homebrew-filesquirrel
 
       - name: Prepare Homebrew update branch
-        working-directory: homebrew-elio
+        working-directory: homebrew-filesquirrel
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
 
-          git switch -c "automation/elio-${RELEASE_VERSION}"
+          git switch -c "automation/filesquirrel-${RELEASE_VERSION}"
 
       - name: Update formula
-        working-directory: homebrew-elio
+        working-directory: homebrew-filesquirrel
         env:
           RELEASE_TAG: ${{ needs.validate.outputs.tag }}
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
@@ -786,8 +786,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          formula="Formula/elio.rb"
-          source_url="https://github.com/elio-fm/elio/archive/refs/tags/${RELEASE_TAG}.tar.gz"
+          formula="Formula/filesquirrel.rb"
+          source_url="https://github.com/elio-fm/filesquirrel/archive/refs/tags/${RELEASE_TAG}.tar.gz"
           sha256="$(curl -fsSL "${source_url}" | sha256sum | awk '{print $1}')"
 
           SOURCE_URL="${source_url}" SOURCE_SHA256="${sha256}" python3 - <<'PY'
@@ -795,14 +795,14 @@ jobs:
           import re
           from pathlib import Path
 
-          formula = Path("Formula/elio.rb")
+          formula = Path("Formula/filesquirrel.rb")
           text = formula.read_text()
           original = text
           source_url = os.environ["SOURCE_URL"]
           sha256 = os.environ["SOURCE_SHA256"]
           release_version = os.environ["RELEASE_VERSION"]
 
-          url_match = re.search(r'^  url "https://github\.com/elio-fm/elio/archive/refs/tags/v([^"]+)\.tar\.gz"$', text, re.MULTILINE)
+          url_match = re.search(r'^  url "https://github\.com/elio-fm/filesquirrel/archive/refs/tags/v([^"]+)\.tar\.gz"$', text, re.MULTILINE)
           current_version = url_match.group(1) if url_match else None
           new_version = current_version != release_version
           revision_match = re.search(r'^  revision ([0-9]+)$', text, re.MULTILINE)
@@ -817,11 +817,11 @@ jobs:
           text = re.sub(r'^  url ".*"$', f'  url "{source_url}"', text, count=1, flags=re.MULTILINE)
           text = re.sub(r'^  sha256 ".*"$', f'  sha256 "{sha256}"', text, count=1, flags=re.MULTILINE)
           old = '''  test do
-            assert_predicate bin/"elio", :executable?
+            assert_predicate bin/"filesquirrel", :executable?
           end
           '''
           new = '''  test do
-            assert_match "elio #{version}", shell_output("#{bin}/elio --version")
+            assert_match "filesquirrel #{version}", shell_output("#{bin}/filesquirrel --version")
           end
           '''
           if old in text:
@@ -844,7 +844,7 @@ jobs:
           PY
 
       - name: Commit, push, and open Homebrew PR
-        working-directory: homebrew-elio
+        working-directory: homebrew-filesquirrel
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
@@ -853,26 +853,26 @@ jobs:
         run: |
           set -euo pipefail
 
-          branch="automation/elio-${RELEASE_VERSION}"
+          branch="automation/filesquirrel-${RELEASE_VERSION}"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          git add Formula/elio.rb
+          git add Formula/filesquirrel.rb
 
           if git diff --cached --quiet; then
             echo "Homebrew formula is already up to date"
             exit 0
           fi
 
-          git commit -m "Update elio to ${RELEASE_VERSION}"
+          git commit -m "Update filesquirrel to ${RELEASE_VERSION}"
           auth_header="$(printf 'x-access-token:%s' "${HOMEBREW_TAP_TOKEN}" | base64 | tr -d '\n')"
           echo "::add-mask::${auth_header}"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: Basic ${auth_header}" \
             push --force-with-lease origin "${branch}"
 
           pr_body="$(cat <<EOF
-          Automated Homebrew formula update for elio ${RELEASE_VERSION}.
+          Automated Homebrew formula update for filesquirrel ${RELEASE_VERSION}.
 
           This is a trusted internal release PR. The tap bottle workflow will build and publish bottles after CI passes.
           EOF
@@ -888,7 +888,7 @@ jobs:
           if [[ -n "${pr_number}" ]]; then
             gh pr edit "${pr_number}" \
               --repo "${HOMEBREW_TAP_REPO}" \
-              --title "Update elio to ${RELEASE_VERSION}" \
+              --title "Update filesquirrel to ${RELEASE_VERSION}" \
               --body "${pr_body}"
             echo "Updated Homebrew PR #${pr_number}"
           else
@@ -896,6 +896,6 @@ jobs:
               --repo "${HOMEBREW_TAP_REPO}" \
               --base main \
               --head "${branch}" \
-              --title "Update elio to ${RELEASE_VERSION}" \
+              --title "Update filesquirrel to ${RELEASE_VERSION}" \
               --body "${pr_body}"
           fi

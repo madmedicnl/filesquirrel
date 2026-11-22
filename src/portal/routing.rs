@@ -132,14 +132,14 @@ fn status_at(paths: &Paths) -> Result<Status> {
 }
 
 /// Tests the effective explicit FileChooser route, falling back to `default`.
-pub(crate) fn elio_referenced() -> Result<bool> {
+pub(crate) fn filesquirrel_referenced() -> Result<bool> {
     let paths = Paths::from_env()?;
     let Some(path) = effective(&paths)? else {
         return Ok(false);
     };
     let text = source(&path)?;
     let route = value(&text)?.or(default(&text)?);
-    Ok(route.is_some_and(|route| route.split(';').any(|backend| backend.trim() == "elio")))
+    Ok(route.is_some_and(|route| route.split(';').any(|backend| backend.trim() == "filesquirrel")))
 }
 
 fn enable_at(paths: &Paths) -> Result<()> {
@@ -155,7 +155,7 @@ fn enable_at(paths: &Paths) -> Result<()> {
         .find(|record| record.logical == target.logical)
     {
         let (current, _) = owned(&record.target)?;
-        if hash(&current) == record.after || value(&current)?.as_deref() == Some("elio") {
+        if hash(&current) == record.after || value(&current)?.as_deref() == Some("filesquirrel") {
             return Ok(());
         }
         anyhow::bail!(
@@ -167,10 +167,10 @@ fn enable_at(paths: &Paths) -> Result<()> {
         Some(path) => source(path)?,
         None => String::new(),
     };
-    let (after, previous) = replace(&before, "elio")?;
-    if previous.as_deref() == Some("elio") {
+    let (after, previous) = replace(&before, "filesquirrel")?;
+    if previous.as_deref() == Some("filesquirrel") {
         anyhow::bail!(
-            "error: {} already selects elio but is not managed by elio",
+            "error: {} already selects filesquirrel but is not managed by filesquirrel",
             target.logical.display()
         )
     }
@@ -231,7 +231,7 @@ fn disable_at(paths: &Paths) -> Result<bool> {
             Err(error) if is_missing(&error) => continue,
             Err(error) => return Err(error),
         };
-        if value(&current)?.as_deref() != Some("elio") {
+        if value(&current)?.as_deref() != Some("filesquirrel") {
             continue;
         }
         if record.created && hash(&current) == record.after {
@@ -315,7 +315,7 @@ impl Paths {
         extend(&mut search, dirs("XDG_CONFIG_DIRS", "/etc/xdg")?);
         unique(
             &mut search,
-            PathBuf::from(option_env!("ELIO_PORTAL_SYSCONFDIR").unwrap_or("/etc")),
+            PathBuf::from(option_env!("FSQ_PORTAL_SYSCONFDIR").unwrap_or("/etc")),
         );
         unique(&mut search, data_home);
         extend(
@@ -324,7 +324,7 @@ impl Paths {
         );
         unique(
             &mut search,
-            PathBuf::from(option_env!("ELIO_PORTAL_DATADIR").unwrap_or("/usr/share")),
+            PathBuf::from(option_env!("FSQ_PORTAL_DATADIR").unwrap_or("/usr/share")),
         );
         let desktops = env::var("XDG_CURRENT_DESKTOP")
             .unwrap_or_default()
@@ -343,7 +343,7 @@ impl Paths {
             .collect();
         Ok(Self {
             config_home,
-            state: state_home.join("elio/portal-routing.json"),
+            state: state_home.join("filesquirrel/portal-routing.json"),
             search,
             desktops,
         })
@@ -691,7 +691,7 @@ fn atomic_inner(
         .context("error: portal path has no file name")?
         .to_string_lossy();
     for attempt in 0..100 {
-        let temporary = parent.join(format!(".{name}.elio-{}-{attempt}", std::process::id()));
+        let temporary = parent.join(format!(".{name}.filesquirrel-{}-{attempt}", std::process::id()));
         let mut file = match OpenOptions::new()
             .write(true)
             .create_new(true)

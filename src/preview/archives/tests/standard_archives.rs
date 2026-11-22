@@ -314,7 +314,7 @@ fn tgz_preview_keeps_tar_gz_label_and_contents_tree() {
     let path = root.join("bundle.tgz");
     write_tar_gz_entries(
         &path,
-        &[("assets/logo.txt", "logo"), ("bin/elio", "#!/bin/sh\n")],
+        &[("assets/logo.txt", "logo"), ("bin/filesquirrel", "#!/bin/sh\n")],
     );
 
     let preview = build_preview(&file_entry(path));
@@ -325,7 +325,7 @@ fn tgz_preview_keeps_tar_gz_label_and_contents_tree() {
     assert!(line_texts.iter().any(|text| text.contains("assets/")));
     assert!(line_texts.iter().any(|text| text.contains("bin/")));
     assert!(line_texts.iter().any(|text| text.contains("logo.txt")));
-    assert!(line_texts.iter().any(|text| text.contains("elio")));
+    assert!(line_texts.iter().any(|text| text.contains("filesquirrel")));
     assert!(!line_texts.iter().any(|text| text.contains("bundle.tar")));
 
     fs::remove_dir_all(root).expect("failed to remove temp root");

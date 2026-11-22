@@ -582,58 +582,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
-name = "elio"
-version = "1.15.0"
-dependencies = [
- "anyhow",
- "base64",
- "blake3",
- "bzip2",
- "cfb",
- "crossterm",
- "dirs",
- "flate2",
- "fontdue",
- "icu_collator",
- "icu_locale_core",
- "icu_normalizer",
- "image",
- "json5",
- "libc",
- "lofty",
- "notify",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "pulldown-cmark",
- "quantette",
- "quick-xml 0.42.0",
- "ratatui",
- "rusqlite",
- "serde",
- "serde_json",
- "sevenz-rust2",
- "syntect",
- "sys-locale",
- "tar",
- "toml",
- "toml_edit",
- "trash",
- "unicode-width",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-wlr",
- "windows",
- "windows-sys",
- "x11rb",
- "xz2",
- "yaml_serde",
- "zbus",
- "zip",
- "zstd",
-]
-
-[[package]]
 name = "endi"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -691,6 +639,58 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "filesquirrel"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "blake3",
+ "bzip2",
+ "cfb",
+ "crossterm",
+ "dirs",
+ "flate2",
+ "fontdue",
+ "icu_collator",
+ "icu_locale_core",
+ "icu_normalizer",
+ "image",
+ "json5",
+ "libc",
+ "lofty",
+ "notify",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "pulldown-cmark",
+ "quantette",
+ "quick-xml 0.42.0",
+ "ratatui",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "syntect",
+ "sys-locale",
+ "tar",
+ "toml",
+ "toml_edit",
+ "trash",
+ "unicode-width",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-wlr",
+ "windows",
+ "windows-sys",
+ "x11rb",
+ "xz2",
+ "yaml_serde",
+ "zbus",
+ "zip",
+ "zstd",
 ]
 
 [[package]]

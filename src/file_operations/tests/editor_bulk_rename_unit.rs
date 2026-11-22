@@ -110,7 +110,7 @@ fn common_root_uses_parent_paths() {
 
 #[test]
 fn editor_plan_accepts_relative_paths_in_multiple_directories() {
-    let root = std::env::temp_dir().join(format!("elio-editor-rename-plan-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("filesquirrel-editor-rename-plan-{}", std::process::id()));
     std::fs::create_dir_all(root.join("left")).expect("failed to create left dir");
     std::fs::create_dir_all(root.join("right")).expect("failed to create right dir");
     let items = vec![
@@ -139,7 +139,7 @@ fn editor_plan_rejects_parent_traversal() {
 #[test]
 fn apply_failure_rolls_back_chained_renames_without_overwriting() {
     let root = std::env::temp_dir().join(format!(
-        "elio-editor-rename-rollback-{}",
+        "filesquirrel-editor-rename-rollback-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&root);
@@ -184,7 +184,7 @@ fn apply_failure_rolls_back_chained_renames_without_overwriting() {
                 .expect("entry should be readable")
                 .file_name()
                 .to_string_lossy()
-                .starts_with(".elio-rename-"))
+                .starts_with(".filesquirrel-rename-"))
     );
 
     std::fs::remove_dir_all(root).expect("failed to remove temp root");

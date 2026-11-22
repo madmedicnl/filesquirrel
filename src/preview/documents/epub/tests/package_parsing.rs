@@ -22,11 +22,11 @@ fn epub_preview_shows_package_metadata() {
                 r#"<?xml version="1.0" encoding="UTF-8"?>
                     <package xmlns="http://www.idpf.org/2007/opf" version="3.0">
                       <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-                        <dc:title>Elio Handbook</dc:title>
+                        <dc:title>Filesquirrel Handbook</dc:title>
                         <dc:creator>Regueiro</dc:creator>
                         <dc:language>en</dc:language>
-                        <dc:publisher>Elio Docs</dc:publisher>
-                        <dc:identifier>urn:uuid:elio-handbook</dc:identifier>
+                        <dc:publisher>Filesquirrel Docs</dc:publisher>
+                        <dc:identifier>urn:uuid:filesquirrel-handbook</dc:identifier>
                         <dc:date>2026-03-12T08:00:00Z</dc:date>
                       </metadata>
                     </package>"#,
@@ -38,7 +38,7 @@ fn epub_preview_shows_package_metadata() {
     let line_texts: Vec<_> = preview.lines.iter().map(line_text).collect();
 
     assert_eq!(preview.kind, PreviewKind::Document);
-    assert_eq!(preview.detail.as_deref(), Some("Elio Handbook"));
+    assert_eq!(preview.detail.as_deref(), Some("Filesquirrel Handbook"));
     assert_eq!(
         preview.status_note.as_deref(),
         Some("EPUB ebook  •  Regueiro")
@@ -48,7 +48,7 @@ fn epub_preview_shows_package_metadata() {
             .iter()
             .any(|text| text.contains("Variant") && text.contains("EPUB package"))
     );
-    assert!(line_texts.iter().any(|text| text.contains("Elio Handbook")));
+    assert!(line_texts.iter().any(|text| text.contains("Filesquirrel Handbook")));
     assert!(line_texts.iter().any(|text| text.contains("Regueiro")));
     assert!(
         line_texts
@@ -58,12 +58,12 @@ fn epub_preview_shows_package_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Docs"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Docs"))
     );
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Identifier") && text.contains("urn:uuid:elio-handbook"))
+            .any(|text| text.contains("Identifier") && text.contains("urn:uuid:filesquirrel-handbook"))
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");

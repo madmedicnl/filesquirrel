@@ -169,7 +169,7 @@ pub(super) fn write_files(paths: &[PathBuf]) -> Result<(), ClipboardError> {
             return Ok(());
         }
         if std::env::var_os("DISPLAY").is_some()
-            || cfg!(test) && std::env::var_os("ELIO_TEST_ITEM_CLIPBOARD_TOOL").is_some()
+            || cfg!(test) && std::env::var_os("FSQ_TEST_ITEM_CLIPBOARD_TOOL").is_some()
         {
             return x11::write_files(paths);
         }
@@ -284,10 +284,10 @@ fn terminal_supports_osc52() -> bool {
         return false;
     }
     #[cfg(test)]
-    if std::env::var_os("ELIO_TEST_OSC52_CAPTURE").is_some() {
+    if std::env::var_os("FSQ_TEST_OSC52_CAPTURE").is_some() {
         return true;
     }
-    std::env::var_os("ELIO_CLIPBOARD_OSC52").is_some()
+    std::env::var_os("FSQ_CLIPBOARD_OSC52").is_some()
 }
 
 #[cfg(any(
@@ -299,7 +299,7 @@ fn terminal_supports_osc52() -> bool {
 ))]
 fn tmux_accepts_application_osc52() -> bool {
     #[cfg(test)]
-    if let Some(value) = std::env::var_os("ELIO_TEST_TMUX_SET_CLIPBOARD") {
+    if let Some(value) = std::env::var_os("FSQ_TEST_TMUX_SET_CLIPBOARD") {
         return value.to_string_lossy().trim().eq_ignore_ascii_case("on");
     }
     std::process::Command::new("tmux")
@@ -325,7 +325,7 @@ fn write_osc52(text: &str) -> Result<(), ClipboardError> {
         base64::engine::general_purpose::STANDARD.encode(text)
     );
     #[cfg(test)]
-    if let Some(path) = std::env::var_os("ELIO_TEST_OSC52_CAPTURE") {
+    if let Some(path) = std::env::var_os("FSQ_TEST_OSC52_CAPTURE") {
         return std::fs::write(path, sequence).map_err(|_| ClipboardError::WriteFailed);
     }
     use std::io::{IsTerminal, Write};

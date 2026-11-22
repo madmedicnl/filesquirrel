@@ -2,13 +2,13 @@
 %global fallback_version 1.15.0
 %global fallback_release 1
 
-Name:           elio
-Version:        %{?elio_version}%{!?elio_version:%{fallback_version}}
-Release:        %{?elio_release}%{!?elio_release:%{fallback_release}}%{?dist}
+Name:           filesquirrel
+Version:        %{?filesquirrel_version}%{!?filesquirrel_version:%{fallback_version}}
+Release:        %{?filesquirrel_release}%{!?filesquirrel_release:%{fallback_release}}%{?dist}
 Summary:        Terminal-native file manager with rich previews and inline images
 
 License:        MIT
-URL:            https://github.com/elio-fm/elio
+URL:            https://github.com/elio-fm/filesquirrel
 Source0:        %{name}-%{version}.tar.gz
 Source1:        vendor-%{version}.tar.zst
 
@@ -22,7 +22,7 @@ BuildRequires:  desktop-file-utils
 Requires:       hicolor-icon-theme
 
 %description
-elio is a snappy, batteries-included terminal file manager with rich previews,
+filesquirrel is a snappy, batteries-included terminal file manager with rich previews,
 inline images, bulk actions, and trash support.
 
 %prep
@@ -48,7 +48,7 @@ desktop-file-validate packaging/linux/%{name}.desktop
 %files
 %license LICENSE-MIT
 %doc README.md CHANGELOG.md
-%{_bindir}/elio
+%{_bindir}/fsq
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 

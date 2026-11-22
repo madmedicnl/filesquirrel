@@ -10,7 +10,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-{label}-{unique}"))
 }
 
 /// Wraps `s` in single quotes, escaping embedded single quotes so the result
@@ -21,7 +21,7 @@ fn shell_quote(s: &str) -> String {
 
 #[test]
 fn detached_process_group_child() {
-    let Some(root) = std::env::var_os("ELIO_TEST_PROCESS_GROUP_ROOT") else {
+    let Some(root) = std::env::var_os("FSQ_TEST_PROCESS_GROUP_ROOT") else {
         return;
     };
     let root = PathBuf::from(root);
@@ -46,7 +46,7 @@ fn launch_application_with_target_creates_a_separate_process_group() {
     // The launcher appends the target as $0. Set the helper's environment only
     // in the child shell, without mutating the test process's environment.
     let command = format!(
-        "exec 2> {}; export ELIO_TEST_PROCESS_GROUP_ROOT=\"$0\"; exec {} --exact opening::application_launching::tests::detached_process_group_child --nocapture",
+        "exec 2> {}; export FSQ_TEST_PROCESS_GROUP_ROOT=\"$0\"; exec {} --exact opening::application_launching::tests::detached_process_group_child --nocapture",
         shell_quote(stderr_str),
         shell_quote(executable)
     );

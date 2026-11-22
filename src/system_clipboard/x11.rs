@@ -48,8 +48,8 @@ atom_manager! {
         KDE_CUT_SELECTION: b"application/x-kde-cutselection",
         TEXT_PLAIN: b"text/plain",
         TEXT_PLAIN_UTF8: b"text/plain;charset=utf-8",
-        ELIO_SELECTION: b"_ELIO_SELECTION",
-        ELIO_TIMESTAMP: b"_ELIO_TIMESTAMP",
+        FSQ_SELECTION: b"_FSQ_SELECTION",
+        FSQ_TIMESTAMP: b"_FSQ_TIMESTAMP",
     }
 }
 
@@ -81,7 +81,7 @@ pub(super) fn read_text() -> Option<String> {
 
 pub(super) fn write_files(paths: &[PathBuf]) -> Result<(), ClipboardError> {
     #[cfg(test)]
-    if let Some(tool) = std::env::var_os("ELIO_TEST_ITEM_CLIPBOARD_TOOL") {
+    if let Some(tool) = std::env::var_os("FSQ_TEST_ITEM_CLIPBOARD_TOOL") {
         return super::dispatcher::platform_command(
             &tool.to_string_lossy(),
             &[],
@@ -93,7 +93,7 @@ pub(super) fn write_files(paths: &[PathBuf]) -> Result<(), ClipboardError> {
 
 pub(super) fn write_text(text: &str) -> Result<(), ClipboardError> {
     #[cfg(test)]
-    if let Some(tool) = std::env::var_os("ELIO_TEST_CLIPBOARD_TOOL") {
+    if let Some(tool) = std::env::var_os("FSQ_TEST_CLIPBOARD_TOOL") {
         return super::dispatcher::platform_command(&tool.to_string_lossy(), &[], text);
     }
     offer(vec![(
@@ -108,7 +108,7 @@ fn offer(payloads: Vec<(String, Vec<u8>)>) -> Result<(), ClipboardError> {
     }
     let (ready_tx, ready_rx) = mpsc::sync_channel(1);
     thread::Builder::new()
-        .name("elio-x11-clipboard".to_string())
+        .name("filesquirrel-x11-clipboard".to_string())
         .spawn(move || run_owner(payloads, ready_tx))
         .map_err(|_| ClipboardError::Unavailable)?;
     ready_rx
@@ -130,7 +130,7 @@ fn run_owner(
             .map_err(|_| ClipboardError::Unavailable)?
             .reply()
             .map_err(|_| ClipboardError::Unavailable)?;
-        let timestamp = server_timestamp(&connection, window, atoms.ELIO_TIMESTAMP)?;
+        let timestamp = server_timestamp(&connection, window, atoms.FSQ_TIMESTAMP)?;
         connection
             .set_selection_owner(window, atoms.CLIPBOARD, timestamp)
             .map_err(|_| ClipboardError::Unavailable)?;
@@ -509,7 +509,7 @@ impl ClipboardReader {
                 self.window,
                 self.atoms.CLIPBOARD,
                 target,
-                self.atoms.ELIO_SELECTION,
+                self.atoms.FSQ_SELECTION,
                 0u32,
             )
             .ok()?;

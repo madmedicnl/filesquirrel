@@ -54,7 +54,7 @@ fn temp_dir(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("clock should be after unix epoch")
         .as_nanos();
-    env::temp_dir().join(format!("elio-editor-fallback-{label}-{unique}"))
+    env::temp_dir().join(format!("filesquirrel-editor-fallback-{label}-{unique}"))
 }
 
 fn write_executable(path: &Path) {

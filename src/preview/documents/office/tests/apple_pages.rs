@@ -18,7 +18,7 @@ fn pages_preview_shows_document_metadata() {
                         <key>kMDItemAuthors</key>
                         <array>
                           <string>Regueiro</string>
-                          <string>Elio</string>
+                          <string>Filesquirrel</string>
                         </array>
                         <key>creationDate</key>
                         <date>2026-03-10T18:00:00Z</date>
@@ -45,7 +45,7 @@ fn pages_preview_shows_document_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Regueiro, Elio"))
+            .any(|text| text.contains("Regueiro, Filesquirrel"))
     );
     // The exact time and offset label depend on the local timezone; check that
     // each date is shown in a human-readable form rather than raw ISO 8601.

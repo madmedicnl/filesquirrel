@@ -55,10 +55,10 @@ jobs:
       - name: Install Nix
         uses: cachix/install-nix-action@v31
 
-      - name: Check flake (including elio-tests)
+      - name: Check flake (including filesquirrel-tests)
         run: |
           test "$(nix eval --impure --raw --expr builtins.currentSystem)" = '${{ matrix.system }}'
           nix flake check --print-build-logs
 
       - name: Check executable
-        run: nix run .#packages.${{ matrix.system }}.elio -- --version
+        run: nix run .#packages.${{ matrix.system }}.filesquirrel -- --version

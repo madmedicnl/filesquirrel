@@ -528,7 +528,7 @@ fn type_labels_cover_supported_special_files() {
         Some("Zest archive")
     );
     assert_eq!(
-        specific_type_label(Path::new("Elio.AppImage"), EntryKind::File),
+        specific_type_label(Path::new("Filesquirrel.AppImage"), EntryKind::File),
         Some("AppImage bundle")
     );
     assert_eq!(
@@ -608,7 +608,7 @@ fn builtin_classification_covers_new_special_file_types() {
         FileClass::Archive
     );
     assert_eq!(
-        builtin_classify_path(Path::new("Elio.AppImage"), EntryKind::File),
+        builtin_classify_path(Path::new("Filesquirrel.AppImage"), EntryKind::File),
         FileClass::Archive
     );
     assert_eq!(

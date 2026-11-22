@@ -345,12 +345,12 @@ fn default_theme_assigns_specific_icons_for_common_dev_paths() {
     assert_eq!(powershell.icon, "󰨊");
     assert_eq!(powershell.color, rgb(95, 153, 219));
 
-    let powershell_module = theme.resolve(Path::new("ElioTools.psm1"), EntryKind::File);
+    let powershell_module = theme.resolve(Path::new("FilesquirrelTools.psm1"), EntryKind::File);
     assert_eq!(powershell_module.class, FileClass::Code);
     assert_eq!(powershell_module.icon, "󰨊");
     assert_eq!(powershell_module.color, rgb(95, 153, 219));
 
-    let powershell_data = theme.resolve(Path::new("ElioTools.psd1"), EntryKind::File);
+    let powershell_data = theme.resolve(Path::new("FilesquirrelTools.psd1"), EntryKind::File);
     assert_eq!(powershell_data.class, FileClass::Config);
     assert_eq!(powershell_data.icon, "󰨊");
     assert_eq!(powershell_data.color, rgb(95, 153, 219));

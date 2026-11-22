@@ -10,7 +10,7 @@ use std::{
 
 fn temp(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "elio-portal-chooser-{label}-{}",
+        "filesquirrel-portal-chooser-{label}-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()

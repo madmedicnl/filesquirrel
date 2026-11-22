@@ -28,7 +28,7 @@ fn warn_unknown_key_actions(unknown: &BTreeMap<String, toml::Value>) {
 }
 
 pub(super) fn unknown_key_action_warning(key: &str) -> String {
-    format!("elio: keys.{key}: unknown key action; ignoring")
+    format!("filesquirrel: keys.{key}: unknown key action; ignoring")
 }
 
 pub(super) fn resolve_key_overrides(
@@ -40,13 +40,13 @@ pub(super) fn resolve_key_overrides(
     let copy_to_clipboard = match (overrides.copy_to_clipboard, overrides.copy_path) {
         (Some(current), Some(_)) => {
             eprintln!(
-                "elio: keys.copy_path is deprecated; keys.copy_to_clipboard takes precedence"
+                "filesquirrel: keys.copy_path is deprecated; keys.copy_to_clipboard takes precedence"
             );
             Some(current)
         }
         (Some(current), None) => Some(current),
         (None, Some(legacy)) => {
-            eprintln!("elio: keys.copy_path is deprecated; use keys.copy_to_clipboard");
+            eprintln!("filesquirrel: keys.copy_path is deprecated; use keys.copy_to_clipboard");
             Some(legacy)
         }
         (None, None) => None,
@@ -404,7 +404,7 @@ pub(super) fn resolve_key_overrides(
                         && keys.keys().any(KeySpec::is_unmodified_character) =>
                 {
                     eprintln!(
-                        "elio: keys.cancel: bare character keys cannot be used because cancel may be active in text fields; using default '{}'",
+                        "filesquirrel: keys.cancel: bare character keys cannot be used because cancel may be active in text fields; using default '{}'",
                         entry.default
                     );
                     (entry.default.clone(), false)
@@ -444,7 +444,7 @@ pub(super) fn resolve_key_overrides(
 
             if let Some((candidate, other_index)) = collision {
                 eprintln!(
-                    "elio: keys.{}: '{}' is already bound to {}; using default '{}'",
+                    "filesquirrel: keys.{}: '{}' is already bound to {}; using default '{}'",
                     raw[index].name, candidate, raw[other_index].name, raw[index].default
                 );
                 candidates[index] = (raw[index].default.clone(), false);
@@ -525,7 +525,7 @@ pub(super) fn is_reserved_plain_char(c: char) -> bool {
 pub(super) fn validate_key_spec(name: &str, spec: KeySpec, default: &KeyList) -> Option<KeySpec> {
     if is_reserved_key_spec(spec) {
         eprintln!(
-            "elio: keys.{name}: '{spec}' is reserved and cannot be rebound; using default '{default}'"
+            "filesquirrel: keys.{name}: '{spec}' is reserved and cannot be rebound; using default '{default}'"
         );
         return None;
     }

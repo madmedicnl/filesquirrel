@@ -7,7 +7,7 @@ fn unique_dir(label: &str) -> PathBuf {
         .unwrap_or_default()
         .subsec_nanos();
     std::env::temp_dir().join(format!(
-        "elio-scan-test-{label}-{}-{nanos}",
+        "filesquirrel-scan-test-{label}-{}-{nanos}",
         std::process::id()
     ))
 }

@@ -291,8 +291,8 @@ fn curated_generic_languages_use_syntect_preview_support() {
     let clojure_shared = inspect_path(Path::new("shared.cljc"), EntryKind::File);
     let edn = inspect_path(Path::new("config.edn"), EntryKind::File);
     let powershell = inspect_path(Path::new("build.ps1"), EntryKind::File);
-    let powershell_module = inspect_path(Path::new("ElioTools.psm1"), EntryKind::File);
-    let powershell_data = inspect_path(Path::new("ElioTools.psd1"), EntryKind::File);
+    let powershell_module = inspect_path(Path::new("FilesquirrelTools.psm1"), EntryKind::File);
+    let powershell_data = inspect_path(Path::new("FilesquirrelTools.psd1"), EntryKind::File);
 
     assert_eq!(sql.builtin_class, FileClass::Code);
     assert_eq!(sql.specific_type_label, Some("SQL script"));
@@ -642,8 +642,8 @@ fn common_disk_image_extensions_keep_specific_labels_without_archive_mode() {
 fn executable_and_library_extensions_keep_specific_labels() {
     let dll = inspect_path(Path::new("plugin.dll"), EntryKind::File);
     let sys = inspect_path(Path::new("driver.sys"), EntryKind::File);
-    let so = inspect_path(Path::new("libelio.so"), EntryKind::File);
-    let dylib = inspect_path(Path::new("libelio.dylib"), EntryKind::File);
+    let so = inspect_path(Path::new("libfilesquirrel.so"), EntryKind::File);
+    let dylib = inspect_path(Path::new("libfilesquirrel.dylib"), EntryKind::File);
     let object = inspect_path(Path::new("main.o"), EntryKind::File);
 
     assert_eq!(dll.specific_type_label, Some("Windows DLL"));

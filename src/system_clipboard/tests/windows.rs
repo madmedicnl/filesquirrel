@@ -5,9 +5,9 @@ use windows_sys::Win32::System::Ole::{DROPEFFECT_COPY, DROPEFFECT_MOVE};
 #[test]
 fn file_drop_payload_round_trips_multiple_unicode_paths() {
     let paths = [
-        PathBuf::from(r"C:\Users\elio\first file.txt"),
-        PathBuf::from(r"C:\Users\elio\résumé 📁"),
-        PathBuf::from(r"C:\Users\elio\directory with spaces"),
+        PathBuf::from(r"C:\Users\filesquirrel\first file.txt"),
+        PathBuf::from(r"C:\Users\filesquirrel\résumé 📁"),
+        PathBuf::from(r"C:\Users\filesquirrel\directory with spaces"),
     ];
     let bytes = windows::file_drop_data_for_test(&paths).unwrap();
 

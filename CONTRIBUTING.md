@@ -1,6 +1,6 @@
-# Contributing to elio
+# Contributing to filesquirrel
 
-Thank you for your interest in contributing to elio!
+Thank you for your interest in contributing to filesquirrel!
 
 Bug reports, feature requests, documentation improvements, preview fixes, and
 code changes are welcome.
@@ -13,8 +13,8 @@ Install Rust with [rustup](https://rustup.rs/), fork the repository, and clone
 your fork:
 
 ```bash
-git clone https://github.com/<your-username>/elio.git
-cd elio
+git clone https://github.com/<your-username>/filesquirrel.git
+cd filesquirrel
 git checkout -b your-branch-name
 ```
 
@@ -80,7 +80,7 @@ Build the project:
 cargo build
 ```
 
-Run `elio`:
+Run `fsq`:
 
 ```bash
 cargo run

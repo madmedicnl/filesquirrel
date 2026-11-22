@@ -440,7 +440,7 @@ fn static_image_render_cache_path(
     key.force_render_to_cache.hash(&mut hasher);
     key.prepare_inline_payload.hash(&mut hasher);
     let cache_dir = env::temp_dir().join(format!(
-        "elio-image-preview-v{STATIC_IMAGE_RENDER_CACHE_VERSION}"
+        "filesquirrel-image-preview-v{STATIC_IMAGE_RENDER_CACHE_VERSION}"
     ));
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir.join(format!(

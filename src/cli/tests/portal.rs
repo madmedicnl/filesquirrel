@@ -1,6 +1,6 @@
 use super::{enable_with, parse_parent_process, routing_summary};
-use elio::portal::terminal::{TerminalAdapter, classify_command, detect_with};
-use elio::{ManagedPortalDesktop, PortalRoutingState};
+use filesquirrel::portal::terminal::{TerminalAdapter, classify_command, detect_with};
+use filesquirrel::{ManagedPortalDesktop, PortalRoutingState};
 
 #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
 #[test]
@@ -12,7 +12,7 @@ fn portal_commands_are_rejected_on_unsupported_platforms() {
     ] {
         assert_eq!(
             super::execute(command).unwrap_err().to_string(),
-            "error: `elio portal` is only supported on Linux and FreeBSD"
+            "error: `fsq portal` is only supported on Linux and FreeBSD"
         );
     }
 }
@@ -110,7 +110,7 @@ fn nearest_recognized_parent_terminal_takes_priority() {
 fn unknown_terminal_stays_unknown() {
     assert_eq!(detect(&[("TERM", "screen")], &["bash", "tmux"]), None);
     assert_eq!(
-        classify_command("/usr/bin/wezterm-gui --class elio"),
+        classify_command("/usr/bin/wezterm-gui --class filesquirrel"),
         Some(TerminalAdapter::WezTerm)
     );
 }
@@ -125,7 +125,7 @@ fn enable_is_gated_to_linux_and_freebsd_without_running_detection_elsewhere() {
         .to_string();
         assert_eq!(
             error,
-            "error: `elio portal enable` is only supported on Linux and FreeBSD"
+            "error: `fsq portal enable` is only supported on Linux and FreeBSD"
         );
     }
 

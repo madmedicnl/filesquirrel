@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn jsonc_structured_preview_accepts_comments_and_trailing_commas() {
     let attempt = render_structured_preview(
-        "{\n  // comment\n  \"name\": \"elio\",\n}\n",
+        "{\n  // comment\n  \"name\": \"filesquirrel\",\n}\n",
         StructuredFormat::Jsonc,
         false,
     );
@@ -38,7 +38,7 @@ fn dotenv_structured_preview_aligns_bindings() {
 #[test]
 fn toml_structured_preview_keeps_toml_shape() {
     let attempt = render_structured_preview(
-        "[package]\nname = \"elio\"\nversion = \"0.1.0\"\n\n[dependencies]\nanyhow = \"1.0\"\nimage = { version = \"0.25\", default-features = false }\n\n[profile.release]\nstrip = true\n",
+        "[package]\nname = \"filesquirrel\"\nversion = \"0.1.0\"\n\n[dependencies]\nanyhow = \"1.0\"\nimage = { version = \"0.25\", default-features = false }\n\n[profile.release]\nstrip = true\n",
         StructuredFormat::Toml,
         false,
     );
@@ -72,7 +72,7 @@ fn toml_structured_preview_keeps_toml_shape() {
 
     assert!(package_index < dependencies_index);
     assert!(dependencies_index < profile_index);
-    assert!(lines.iter().any(|line| line.contains("name = \"elio\"")));
+    assert!(lines.iter().any(|line| line.contains("name = \"filesquirrel\"")));
     assert!(lines.iter().any(|line| line.contains("anyhow = \"1.0\"")));
     assert!(
         lines

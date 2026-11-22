@@ -128,7 +128,7 @@ fn ensure_render_floor(width_px: f32, height_px: f32) -> (u32, u32) {
 }
 
 fn pdf_render_cache_dir() -> Result<PathBuf> {
-    let cache_dir = env::temp_dir().join("elio-pdf-preview");
+    let cache_dir = env::temp_dir().join("filesquirrel-pdf-preview");
     fs::create_dir_all(&cache_dir).context("failed to create PDF preview cache")?;
     Ok(cache_dir)
 }

@@ -241,7 +241,7 @@ fn save_as_double_click_opens_file_instead_of_save_prompt() {
 fn save_as_rejects_symlink_and_special_file_destinations() {
     use std::os::unix::{fs::symlink, net::UnixListener};
     let root = std::path::Path::new("/tmp").join(format!(
-        "elio-save-as-{}-{}",
+        "filesquirrel-save-as-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

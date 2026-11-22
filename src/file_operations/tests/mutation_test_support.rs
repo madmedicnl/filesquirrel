@@ -96,7 +96,7 @@ pub(super) fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-create-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-create-{label}-{unique}"))
 }
 
 pub(super) fn take_pending_status(app: &mut App) -> (String, Option<PathBuf>) {

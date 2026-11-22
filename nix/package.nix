@@ -17,7 +17,7 @@ let
   manifest = (builtins.fromTOML (builtins.readFile ../Cargo.toml)).package;
 in
 rustPlatform.buildRustPackage {
-  pname = "elio";
+  pname = "filesquirrel";
   inherit (manifest) version;
 
   src = lib.fileset.toSource {
@@ -54,7 +54,7 @@ rustPlatform.buildRustPackage {
   ] ++ lib.optionals stdenv.hostPlatform.isLinux [ procps ];
 
   # Keep installation builds focused on compilation. The complete test suite is
-  # exposed separately as checks.<system>.elio-tests in flake.nix.
+  # exposed separately as checks.<system>.filesquirrel-tests in flake.nix.
   doCheck = false;
   checkFlags = [ "--test-threads=1" ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
     # These integration tests need Finder and a user session unavailable to the
@@ -74,7 +74,7 @@ rustPlatform.buildRustPackage {
   ];
 
   postInstall = lib.optionalString stdenv.hostPlatform.isLinux ''
-    install -Dm644 packaging/linux/elio.desktop "$out/share/applications/elio.desktop"
+    install -Dm644 packaging/linux/filesquirrel.desktop "$out/share/applications/filesquirrel.desktop"
     mkdir -p "$out/share/icons"
     cp -r packaging/linux/icons/hicolor "$out/share/icons/"
   '';
@@ -83,7 +83,7 @@ rustPlatform.buildRustPackage {
     inherit (manifest) description;
     homepage = "https://elio-fm.github.io/";
     license = lib.licenses.mit;
-    mainProgram = "elio";
+    mainProgram = "filesquirrel";
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

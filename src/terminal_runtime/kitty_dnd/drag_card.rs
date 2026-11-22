@@ -53,7 +53,7 @@ struct Rect {
 
 pub(in crate::terminal_runtime) fn prewarm_drag_image_renderer() {
     let _ = thread::Builder::new()
-        .name("elio-drag-image-prewarm".to_string())
+        .name("filesquirrel-drag-image-prewarm".to_string())
         .spawn(|| {
             if let Some(fonts) = font_cache().get_or_init(load_font_from_disk).as_ref() {
                 let _ = load_glyph_fallbacks_for_text(fonts, PREWARM_DRAG_ICONS);

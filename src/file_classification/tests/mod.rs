@@ -14,7 +14,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-file-classification-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-file-classification-{label}-{unique}"))
 }
 
 fn write_temp_file(label: &str, file_name: &str, contents: &str) -> (PathBuf, PathBuf) {

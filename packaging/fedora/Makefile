@@ -1,7 +1,7 @@
 SHELL := /usr/bin/bash
 .SHELLFLAGS := -eo pipefail -c
 
-NAME := elio
+NAME := filesquirrel
 FEDORA_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 REPO_ROOT := $(abspath $(FEDORA_DIR)/../..)
 
@@ -29,8 +29,8 @@ srpm:
 	cd "$(REPO_ROOT)" && cargo vendor --locked "$$workdir/vendor" >/dev/null; \
 	tar -C "$$workdir" -caf "$$outdir/vendor-$$version.tar.zst" vendor; \
 	rpmbuild -bs "$$workdir/$(NAME).spec" \
-		--define "elio_version $$version" \
-		--define "elio_release $$release" \
+		--define "filesquirrel_version $$version" \
+		--define "filesquirrel_release $$release" \
 		--define "_sourcedir $$outdir" \
 		--define "_srcrpmdir $$outdir" \
 		--define "_builddir $$workdir/build" \

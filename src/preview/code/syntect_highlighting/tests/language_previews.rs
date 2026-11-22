@@ -141,7 +141,7 @@ fn nix_preview_uses_curated_syntect_support() {
     let path = root.join("flake.nix");
     fs::write(
             &path,
-            "{ description = \"elio\"; outputs = { self }: { packages.x86_64-linux.default = self; }; }\n",
+            "{ description = \"filesquirrel\"; outputs = { self }: { packages.x86_64-linux.default = self; }; }\n",
         )
         .expect("failed to write nix source");
 
@@ -173,7 +173,7 @@ fn cmake_preview_uses_curated_syntect_support() {
     let path = root.join("CMakeLists.txt");
     fs::write(
         &path,
-        "cmake_minimum_required(VERSION 3.28)\nproject(elio)\nadd_executable(elio main.cpp)\n",
+        "cmake_minimum_required(VERSION 3.28)\nproject(filesquirrel)\nadd_executable(filesquirrel main.cpp)\n",
     )
     .expect("failed to write cmake source");
 
@@ -335,7 +335,7 @@ fn astro_preview_uses_curated_syntect_support() {
     let path = root.join("Card.astro");
     fs::write(
         &path,
-        "---\nconst title: string = \"Elio\";\nconst count = 2;\n---\n<Layout title={title} client:load>\n  <h1>{title}</h1>\n  <span>{count}</span>\n</Layout>\n",
+        "---\nconst title: string = \"Filesquirrel\";\nconst count = 2;\n---\n<Layout title={title} client:load>\n  <h1>{title}</h1>\n  <span>{count}</span>\n</Layout>\n",
     )
     .expect("failed to write astro source");
 
@@ -459,7 +459,7 @@ fn curated_syntect_languages_render_with_theme_colors() {
         ),
         (
             "Main.hs",
-            "module Main where\nmain = putStrLn \"elio\"\n",
+            "module Main where\nmain = putStrLn \"filesquirrel\"\n",
             "Haskell",
             "module",
         ),
@@ -471,7 +471,7 @@ fn curated_syntect_languages_render_with_theme_colors() {
         ),
         (
             "analysis.r",
-            "library(ggplot2)\nprint(\"elio\")\n",
+            "library(ggplot2)\nprint(\"filesquirrel\")\n",
             "R",
             "library",
         ),
@@ -508,13 +508,13 @@ fn curated_syntect_languages_render_with_theme_colors() {
         ),
         (
             "solver.f90",
-            "program elio\n  implicit none\n  print *, \"hello\"\nend program elio\n",
+            "program filesquirrel\n  implicit none\n  print *, \"hello\"\nend program filesquirrel\n",
             "Fortran",
             "program",
         ),
         (
             "ledger.cbl",
-            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ELIOTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSQTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n",
             "COBOL",
             "IDENTIFICATION",
         ),
@@ -544,7 +544,7 @@ fn curated_syntect_languages_render_with_theme_colors() {
         ),
         (
             "core.clj",
-            "(ns elio.core)\n(defn greet [name] (str \"hi \" name))\n",
+            "(ns filesquirrel.core)\n(defn greet [name] (str \"hi \" name))\n",
             "Clojure",
             "defn",
         ),

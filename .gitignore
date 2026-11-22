@@ -3,7 +3,7 @@
 /result-*
 /vendor
 /.codex
-/elio-*.tar.gz
+/filesquirrel-*.tar.gz
 /vendor-*.tar.zst
 *.rpm
 *.src.rpm

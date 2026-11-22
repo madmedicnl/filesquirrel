@@ -1,11 +1,11 @@
 mod support;
 
 use std::fs;
-use support::{elio, temp_path};
+use support::{filesquirrel, temp_path};
 
 #[test]
 fn save_as_cli_errors_do_not_write_output() {
-    let output = elio().arg("--save-as").output().unwrap();
+    let output = filesquirrel().arg("--save-as").output().unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("requires --chooser-file"));
     let root = temp_path("save-as-cli");
@@ -13,7 +13,7 @@ fn save_as_cli_errors_do_not_write_output() {
     let sink = root.join("selection");
     fs::write(&sink, "keep").unwrap();
     for path in [root.join("missing/file"), root.join("missing/")] {
-        let output = elio()
+        let output = filesquirrel()
             .arg("--save-as")
             .arg("--chooser-file")
             .arg(&sink)
@@ -29,29 +29,29 @@ fn save_as_cli_errors_do_not_write_output() {
 
 #[test]
 fn version_prints_package_version() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--version")
         .output()
-        .expect("failed to run elio --version");
+        .expect("failed to run filesquirrel --version");
 
     assert!(output.status.success());
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        format!("elio {}\n", env!("CARGO_PKG_VERSION"))
+        format!("fsq {}\n", env!("CARGO_PKG_VERSION"))
     );
     assert!(output.stderr.is_empty());
 }
 
 #[test]
 fn help_prints_usage() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--help")
         .output()
-        .expect("failed to run elio --help");
+        .expect("failed to run filesquirrel --help");
 
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("Usage: elio [OPTIONS] [PATH]"));
+    assert!(stdout.contains("Usage: fsq [OPTIONS] [PATH]"));
     assert!(stdout.contains("Arguments:"));
     assert!(
         stdout.contains("[PATH]  Start in a directory, or focus a file in its parent directory")
@@ -71,29 +71,29 @@ fn help_prints_usage() {
     assert!(stdout.contains("-h, --help                    Print help"));
     assert!(stdout.contains("-V, --version                 Print version"));
     assert!(stdout.contains("Shell integration:"));
-    assert!(stdout.contains("elio shell init <SHELL>       Print shell integration code"));
+    assert!(stdout.contains("fsq shell init <SHELL>       Print shell integration code"));
     assert!(
         stdout.contains(
-            "elio shell install [SHELL]    Install integration; detect shell when omitted"
+            "fsq shell install [SHELL]    Install integration; detect shell when omitted"
         )
     );
     assert!(
         stdout.contains(
-            "elio shell uninstall [SHELL]  Remove integration; detect shell when omitted"
+            "fsq shell uninstall [SHELL]  Remove integration; detect shell when omitted"
         )
     );
     assert!(stdout.contains("Supported shells: bash, zsh, fish, nu, pwsh"));
     assert!(stdout.contains("Portal integration:"));
     assert!(
         stdout
-            .contains("elio portal enable              Enable XDG FileChooser portal integration")
+            .contains("fsq portal enable              Enable XDG FileChooser portal integration")
     );
     assert!(stdout.contains(
-        "elio portal status              Show XDG FileChooser portal integration status"
+        "fsq portal status              Show XDG FileChooser portal integration status"
     ));
     assert!(
         stdout
-            .contains("elio portal disable             Disable XDG FileChooser portal integration")
+            .contains("fsq portal disable             Disable XDG FileChooser portal integration")
     );
     assert!(stdout.contains("CLI documentation: https://elio-fm.github.io/docs/cli/"));
     assert!(!stdout.contains(env!("CARGO_PKG_VERSION")));
@@ -106,7 +106,7 @@ fn shell_help_is_available_for_group_and_subcommands() {
     let cases: &[(&[&str], &str, &[&str])] = &[
         (
             &["shell"],
-            "Usage: elio shell <COMMAND>",
+            "Usage: fsq shell <COMMAND>",
             &[
                 "Commands:",
                 "init <SHELL>       Print shell integration code",
@@ -116,24 +116,24 @@ fn shell_help_is_available_for_group_and_subcommands() {
         ),
         (
             &["shell", "init"],
-            "Usage: elio shell init <SHELL>",
+            "Usage: fsq shell init <SHELL>",
             &["<SHELL>  Target shell: bash, zsh, fish, nu, or pwsh"],
         ),
         (
             &["shell", "install"],
-            "Usage: elio shell install [SHELL]",
+            "Usage: fsq shell install [SHELL]",
             &["[SHELL]  Target shell (bash, zsh, fish, nu, or pwsh); detected when omitted"],
         ),
         (
             &["shell", "uninstall"],
-            "Usage: elio shell uninstall [SHELL]",
+            "Usage: fsq shell uninstall [SHELL]",
             &["[SHELL]  Target shell (bash, zsh, fish, nu, or pwsh); detected when omitted"],
         ),
     ];
 
     for &(context, usage, expected_lines) in cases {
         for help_flag in ["-h", "--help"] {
-            let output = elio()
+            let output = filesquirrel()
                 .args(context)
                 .arg(help_flag)
                 .output()
@@ -141,7 +141,7 @@ fn shell_help_is_available_for_group_and_subcommands() {
 
             assert!(
                 output.status.success(),
-                "elio {} {help_flag} should succeed",
+                "filesquirrel {} {help_flag} should succeed",
                 context.join(" ")
             );
             let stdout = String::from_utf8_lossy(&output.stdout);
@@ -160,7 +160,7 @@ fn shell_help_is_available_for_group_and_subcommands() {
 
 #[test]
 fn mistyped_version_flag_exits_with_suggestion() {
-    let output = elio().arg("--v").output().expect("failed to run elio --v");
+    let output = filesquirrel().arg("--v").output().expect("failed to run filesquirrel --v");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -171,10 +171,10 @@ fn mistyped_version_flag_exits_with_suggestion() {
 
 #[test]
 fn mistyped_chooser_file_flag_exits_with_suggestion() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--chooser")
         .output()
-        .expect("failed to run elio --chooser");
+        .expect("failed to run filesquirrel --chooser");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -185,10 +185,10 @@ fn mistyped_chooser_file_flag_exits_with_suggestion() {
 
 #[test]
 fn mistyped_config_flag_exits_with_suggestion() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--conf")
         .output()
-        .expect("failed to run elio --conf");
+        .expect("failed to run filesquirrel --conf");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -199,10 +199,10 @@ fn mistyped_config_flag_exits_with_suggestion() {
 
 #[test]
 fn mistyped_theme_flag_exits_with_suggestion() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--them")
         .output()
-        .expect("failed to run elio --them");
+        .expect("failed to run filesquirrel --them");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -214,10 +214,10 @@ fn mistyped_theme_flag_exits_with_suggestion() {
 #[test]
 fn config_and_theme_do_not_have_short_flags() {
     for flag in ["-c", "-t"] {
-        let output = elio()
+        let output = filesquirrel()
             .arg(flag)
             .output()
-            .unwrap_or_else(|error| panic!("failed to run elio {flag}: {error}"));
+            .unwrap_or_else(|error| panic!("failed to run filesquirrel {flag}: {error}"));
 
         assert!(!output.status.success());
         assert!(output.stdout.is_empty());
@@ -230,10 +230,10 @@ fn config_and_theme_do_not_have_short_flags() {
 
 #[test]
 fn config_requires_value() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--config")
         .output()
-        .expect("failed to run elio --config");
+        .expect("failed to run filesquirrel --config");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -245,10 +245,10 @@ fn config_requires_value() {
 
 #[test]
 fn config_equals_requires_value() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--config=")
         .output()
-        .expect("failed to run elio --config=");
+        .expect("failed to run filesquirrel --config=");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -260,10 +260,10 @@ fn config_equals_requires_value() {
 
 #[test]
 fn theme_requires_value() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--theme")
         .output()
-        .expect("failed to run elio --theme");
+        .expect("failed to run filesquirrel --theme");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -275,10 +275,10 @@ fn theme_requires_value() {
 
 #[test]
 fn theme_equals_requires_value() {
-    let output = elio()
+    let output = filesquirrel()
         .arg("--theme=")
         .output()
-        .expect("failed to run elio --theme=");
+        .expect("failed to run filesquirrel --theme=");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -290,10 +290,10 @@ fn theme_equals_requires_value() {
 
 #[test]
 fn duplicate_config_is_rejected() {
-    let output = elio()
+    let output = filesquirrel()
         .args(["--config", "first.toml", "--config=second.toml"])
         .output()
-        .expect("failed to run elio with duplicate --config");
+        .expect("failed to run filesquirrel with duplicate --config");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -305,10 +305,10 @@ fn duplicate_config_is_rejected() {
 
 #[test]
 fn duplicate_theme_is_rejected() {
-    let output = elio()
+    let output = filesquirrel()
         .args(["--theme", "first.toml", "--theme=second.toml"])
         .output()
-        .expect("failed to run elio with duplicate --theme");
+        .expect("failed to run filesquirrel with duplicate --theme");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -321,15 +321,15 @@ fn duplicate_theme_is_rejected() {
 #[test]
 fn missing_explicit_config_fails_before_terminal_startup() {
     let path = temp_path("missing-explicit-config").join("config.toml");
-    let output = elio()
+    let output = filesquirrel()
         .arg(format!("--config={}", path.display()))
         .output()
-        .expect("failed to run elio with missing explicit config");
+        .expect("failed to run filesquirrel with missing explicit config");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).contains(&format!(
-        "elio: failed to read config from {}",
+        "filesquirrel: failed to read config from {}",
         path.display()
     )));
 }
@@ -337,26 +337,26 @@ fn missing_explicit_config_fails_before_terminal_startup() {
 #[test]
 fn missing_explicit_theme_fails_before_terminal_startup() {
     let path = temp_path("missing-explicit-theme").join("theme.toml");
-    let output = elio()
+    let output = filesquirrel()
         .arg("--theme")
         .arg(&path)
         .output()
-        .expect("failed to run elio with missing explicit theme");
+        .expect("failed to run filesquirrel with missing explicit theme");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).contains(&format!(
-        "elio: failed to read theme from {}",
+        "filesquirrel: failed to read theme from {}",
         path.display()
     )));
 }
 
 #[test]
 fn extra_argument_after_version_reports_the_extra_argument() {
-    let output = elio()
+    let output = filesquirrel()
         .args(["--version", "extra"])
         .output()
-        .expect("failed to run elio --version extra");
+        .expect("failed to run filesquirrel --version extra");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -369,10 +369,10 @@ fn extra_argument_after_version_reports_the_extra_argument() {
 fn missing_path_argument_exits_with_clear_error() {
     let missing = temp_path("missing");
 
-    let output = elio()
+    let output = filesquirrel()
         .arg(missing.to_str().expect("temp path should be valid utf-8"))
         .output()
-        .expect("failed to run elio with missing directory");
+        .expect("failed to run filesquirrel with missing directory");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -392,11 +392,11 @@ fn more_than_one_path_is_rejected() {
     fs::create_dir_all(&first).expect("first temp directory should be created");
     fs::create_dir_all(&second).expect("second temp directory should be created");
 
-    let output = elio()
+    let output = filesquirrel()
         .arg(&first)
         .arg(&second)
         .output()
-        .expect("failed to run elio with two directory arguments");
+        .expect("failed to run filesquirrel with two directory arguments");
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -448,7 +448,7 @@ fn chooser_stdout_pipe_receives_only_selection() {
     let mut stdout_reader = unsafe { File::from_raw_fd(stdout_pipe[0]) };
     let mut tty_master = unsafe { File::from_raw_fd(master) };
 
-    let mut command = elio();
+    let mut command = filesquirrel();
     command
         .arg("--chooser-file")
         .arg("-")
@@ -471,7 +471,7 @@ fn chooser_stdout_pipe_receives_only_selection() {
         });
     }
 
-    let mut child = command.spawn().expect("elio should spawn under a pty");
+    let mut child = command.spawn().expect("filesquirrel should spawn under a pty");
     unsafe {
         libc::close(tty_for_child);
     }
@@ -488,7 +488,7 @@ fn chooser_stdout_pipe_receives_only_selection() {
     {
         if Instant::now() > deadline {
             child.kill().expect("hung child should be killed");
-            panic!("elio did not exit after chooser confirmation");
+            panic!("filesquirrel did not exit after chooser confirmation");
         }
         thread::sleep(Duration::from_millis(20));
     }

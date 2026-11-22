@@ -335,7 +335,7 @@ pub(super) fn unique_staging_path(output_path: &Path) -> Result<PathBuf> {
         .ok_or_else(|| anyhow!("Archive name is not valid UTF-8"))?;
     let pid = std::process::id();
     for attempt in 0u32..1000 {
-        let candidate = parent.join(format!(".{name}.elio-creating-{pid}-{attempt}"));
+        let candidate = parent.join(format!(".{name}.filesquirrel-creating-{pid}-{attempt}"));
         if fs::symlink_metadata(&candidate).is_err() {
             return Ok(candidate);
         }

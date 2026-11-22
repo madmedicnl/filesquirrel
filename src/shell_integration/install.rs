@@ -24,8 +24,8 @@ pub(crate) struct UninstallReport {
     pub(crate) removed_file: bool,
 }
 
-pub(crate) const MANAGED_START: &str = "# >>> elio shell integration >>>";
-pub(crate) const MANAGED_END: &str = "# <<< elio shell integration <<<";
+pub(crate) const MANAGED_START: &str = "# >>> fsq shell integration >>>";
+pub(crate) const MANAGED_END: &str = "# <<< fsq shell integration <<<";
 
 /// Installs the integration for `shell`. `detected_executable` is the shell's own
 /// executable when the shell was detected from the parent process, so the
@@ -69,7 +69,7 @@ pub(super) fn install_at(shell: Shell, path: &Path, binary: &str) -> Result<()> 
                 && !has_managed_block(&existing)?
             {
                 anyhow::bail!(
-                    "error: refusing to overwrite {} because it is not managed by elio",
+                    "error: refusing to overwrite {} because it is not managed by filesquirrel",
                     path.display()
                 );
             }
@@ -105,8 +105,8 @@ pub(super) fn uninstall_at(shell: Shell, path: &Path) -> Result<bool> {
 
 pub(super) fn integration_path(shell: Shell) -> Result<PathBuf> {
     match shell {
-        Shell::Fish => Ok(config_home_for_shell("fish")?.join("fish/conf.d/elio.fish")),
-        Shell::Nu => Ok(config_home_for_shell("nu")?.join("nushell/autoload/elio.nu")),
+        Shell::Fish => Ok(config_home_for_shell("fish")?.join("fish/conf.d/filesquirrel.fish")),
+        Shell::Nu => Ok(config_home_for_shell("nu")?.join("nushell/autoload/filesquirrel.nu")),
         Shell::Bash => Ok(home_dir()?.join(".bashrc")),
         Shell::Zsh => Ok(zsh_config_dir()?.join(".zshrc")),
         Shell::Pwsh => pwsh_profile_path(),
@@ -168,11 +168,11 @@ fn reload_command(shell: Shell, path: &Path) -> String {
 
 pub(super) fn uninstall_reload_command(shell: Shell) -> String {
     match shell {
-        Shell::Bash => "unset -f elio".to_string(),
-        Shell::Zsh => "unfunction elio 2>/dev/null || true".to_string(),
-        Shell::Fish => "functions --erase elio".to_string(),
-        Shell::Nu => "hide elio".to_string(),
-        Shell::Pwsh => r"Remove-Item Function:\elio -ErrorAction SilentlyContinue".to_string(),
+        Shell::Bash => "unset -f filesquirrel".to_string(),
+        Shell::Zsh => "unfunction filesquirrel 2>/dev/null || true".to_string(),
+        Shell::Fish => "functions --erase filesquirrel".to_string(),
+        Shell::Nu => "hide filesquirrel".to_string(),
+        Shell::Pwsh => r"Remove-Item Function:\filesquirrel -ErrorAction SilentlyContinue".to_string(),
     }
 }
 
@@ -202,7 +202,7 @@ pub(super) fn upsert_managed_block(existing: &str, block: &str) -> Result<String
             return Ok(updated);
         }
 
-        anyhow::bail!("error: found elio shell integration start marker without end marker");
+        anyhow::bail!("error: found fsq shell integration start marker without end marker");
     }
 
     let mut updated = existing.trim_end_matches('\n').to_string();
@@ -234,7 +234,7 @@ fn uninstall_managed_file(path: &Path) -> Result<bool> {
 
     if !has_managed_block(&existing)? {
         anyhow::bail!(
-            "error: refusing to remove {} because it is not managed by elio",
+            "error: refusing to remove {} because it is not managed by filesquirrel",
             path.display()
         );
     }
@@ -342,7 +342,7 @@ fn create_atomic_temp(path: &Path, parent: &Path) -> Result<(PathBuf, fs::File)>
     let process_id = std::process::id();
 
     for attempt in 0..100 {
-        let temp_path = parent.join(format!(".{file_name}.elio-tmp-{process_id}-{attempt}"));
+        let temp_path = parent.join(format!(".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"));
         match fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -401,7 +401,7 @@ fn remove_first_managed_block(existing: &str) -> Result<Option<String>> {
         return Ok(None);
     };
     let Some(relative_end) = existing[start..].find(MANAGED_END) else {
-        anyhow::bail!("error: found elio shell integration start marker without end marker");
+        anyhow::bail!("error: found fsq shell integration start marker without end marker");
     };
 
     let end = start + relative_end + MANAGED_END.len();
@@ -424,7 +424,7 @@ fn has_managed_block(existing: &str) -> Result<bool> {
         return Ok(false);
     };
     if !existing[start..].contains(MANAGED_END) {
-        anyhow::bail!("error: found elio shell integration start marker without end marker");
+        anyhow::bail!("error: found fsq shell integration start marker without end marker");
     }
     Ok(true)
 }

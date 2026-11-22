@@ -86,7 +86,7 @@ fn root_text(style: HelpStyle) -> String {
     } = style;
     format!(
         concat!(
-            "{heading}Usage:{reset} {literal}elio{reset} [OPTIONS] [PATH]\n",
+            "{heading}Usage:{reset} {literal}fsq{reset} [OPTIONS] [PATH]\n",
             "\n",
             "{heading}Arguments:{reset}\n",
             "  [PATH]  Start in a directory, or focus a file in its parent directory\n",
@@ -101,16 +101,16 @@ fn root_text(style: HelpStyle) -> String {
             "  {literal}-V, --version{reset}                 Print version\n",
             "\n",
             "{heading}Shell integration:{reset}\n",
-            "  {literal}elio shell init{reset} <SHELL>       Print shell integration code\n",
-            "  {literal}elio shell install{reset} [SHELL]    Install integration; detect shell when omitted\n",
-            "  {literal}elio shell uninstall{reset} [SHELL]  Remove integration; detect shell when omitted\n",
+            "  {literal}fsq shell init{reset} <SHELL>       Print shell integration code\n",
+            "  {literal}fsq shell install{reset} [SHELL]    Install integration; detect shell when omitted\n",
+            "  {literal}fsq shell uninstall{reset} [SHELL]  Remove integration; detect shell when omitted\n",
             "\n",
             "  Supported shells: bash, zsh, fish, nu, pwsh\n",
             "\n",
             "{heading}Portal integration:{reset}\n",
-            "  {literal}elio portal enable{reset}              Enable XDG FileChooser portal integration\n",
-            "  {literal}elio portal status{reset}              Show XDG FileChooser portal integration status\n",
-            "  {literal}elio portal disable{reset}             Disable XDG FileChooser portal integration\n",
+            "  {literal}fsq portal enable{reset}              Enable XDG FileChooser portal integration\n",
+            "  {literal}fsq portal status{reset}              Show XDG FileChooser portal integration status\n",
+            "  {literal}fsq portal disable{reset}             Disable XDG FileChooser portal integration\n",
             "\n",
             "{heading}CLI documentation:{reset} {link}https://elio-fm.github.io/docs/cli/{reset}\n",
         ),
@@ -130,7 +130,7 @@ fn portal_text(style: HelpStyle) -> String {
     } = style;
     format!(
         concat!(
-            "{heading}Usage:{reset} {literal}elio portal{reset} <COMMAND>\n",
+            "{heading}Usage:{reset} {literal}fsq portal{reset} <COMMAND>\n",
             "\n",
             "{heading}Commands:{reset}\n",
             "  {literal}enable{reset}   Enable portal integration\n",
@@ -155,7 +155,7 @@ fn shell_text(style: HelpStyle) -> String {
     } = style;
     format!(
         concat!(
-            "{heading}Usage:{reset} {literal}elio shell{reset} <COMMAND>\n",
+            "{heading}Usage:{reset} {literal}fsq shell{reset} <COMMAND>\n",
             "\n",
             "{heading}Commands:{reset}\n",
             "  {literal}init{reset} <SHELL>       Print shell integration code\n",
@@ -189,7 +189,7 @@ fn shell_command_text(
     } = style;
     format!(
         concat!(
-            "{heading}Usage:{reset} {literal}elio shell {command}{reset} {shell_argument}\n",
+            "{heading}Usage:{reset} {literal}fsq shell {command}{reset} {shell_argument}\n",
             "\n",
             "{heading}Arguments:{reset}\n",
             "  {shell_argument}  {argument_description}\n",

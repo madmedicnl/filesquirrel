@@ -332,7 +332,7 @@ fn rejects_symlinked_intermediate_runtime_directory() {
     use std::os::unix::fs::symlink;
 
     let base = std::env::temp_dir().join(format!(
-        "elio-portal-root-{}-{}",
+        "filesquirrel-portal-root-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -343,7 +343,7 @@ fn rejects_symlinked_intermediate_runtime_directory() {
     fs::create_dir(&base).unwrap();
     fs::set_permissions(&base, fs::Permissions::from_mode(0o700)).unwrap();
     fs::create_dir(&target).unwrap();
-    symlink(&target, base.join("elio")).unwrap();
+    symlink(&target, base.join("filesquirrel")).unwrap();
     let result = prepare_private_root(&base, unsafe { libc::geteuid() });
     fs::remove_dir_all(&base).unwrap();
     fs::remove_dir_all(&target).unwrap();

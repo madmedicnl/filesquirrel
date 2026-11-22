@@ -10,7 +10,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-navigation-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-navigation-{label}-{unique}"))
 }
 
 #[cfg(windows)]
@@ -36,14 +36,14 @@ fn detached_open_rule_reports_command_launch_failure() {
     let mut app = App::new_at(root.clone()).expect("failed to create app");
 
     app.run_open_plans(vec![crate::opening::OpenPlan::Detached {
-        program: "definitely-not-real-elio-command".to_string(),
+        program: "definitely-not-real-filesquirrel-command".to_string(),
         args: Vec::new(),
     }])
     .expect("open plan should be handled");
 
     assert!(
         app.status_message()
-            .contains("definitely-not-real-elio-command"),
+            .contains("definitely-not-real-filesquirrel-command"),
         "status should report detached command failure, got: {}",
         app.status_message()
     );

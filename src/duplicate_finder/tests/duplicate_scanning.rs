@@ -6,7 +6,7 @@ use std::{
 
 fn temp_path(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "elio-duplicates-{label}-{}",
+        "filesquirrel-duplicates-{label}-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()

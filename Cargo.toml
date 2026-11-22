@@ -1,15 +1,20 @@
 [package]
-name = "elio"
-version = "1.15.0"
+name = "filesquirrel"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
-description = "Snappy, batteries-included terminal file manager with rich previews, inline images, bulk actions, and trash support."
+description = "A terminal file manager with a folder search that reaches the whole tree under your home, not just the pane you are in."
 license = "MIT"
-repository = "https://github.com/elio-fm/elio"
-documentation = "https://elio-fm.github.io/"
+repository = "https://github.com/madmedicnl/filesquirrel"
 readme = "README.md"
 keywords = ["terminal", "file-manager", "tui", "preview", "images"]
 categories = ["command-line-utilities", "filesystem"]
+
+# The program is filesquirrel; the command that runs it is `fsq`, short enough
+# to type and to alias.
+[[bin]]
+name = "fsq"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0"
@@ -67,18 +72,18 @@ section = "utils"
 priority = "optional"
 depends = "$auto, hicolor-icon-theme, desktop-file-utils"
 extended-description = """\
-elio is a snappy, batteries-included terminal file manager with rich previews, \
+filesquirrel is a snappy, batteries-included terminal file manager with rich previews, \
 inline images, bulk actions, and trash support.
 """
 assets = [
-    ["target/release/elio", "usr/bin/", "755"],
-    ["README.md", "usr/share/doc/elio/README.md", "644"],
-    ["CHANGELOG.md", "usr/share/doc/elio/CHANGELOG.md", "644"],
-    ["packaging/linux/elio.desktop", "usr/share/applications/elio.desktop", "644"],
-    ["packaging/linux/icons/hicolor/48x48/apps/elio.png", "usr/share/icons/hicolor/48x48/apps/elio.png", "644"],
-    ["packaging/linux/icons/hicolor/128x128/apps/elio.png", "usr/share/icons/hicolor/128x128/apps/elio.png", "644"],
-    ["packaging/linux/icons/hicolor/256x256/apps/elio.png", "usr/share/icons/hicolor/256x256/apps/elio.png", "644"],
-    ["packaging/linux/icons/hicolor/512x512/apps/elio.png", "usr/share/icons/hicolor/512x512/apps/elio.png", "644"],
+    ["target/release/filesquirrel", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/filesquirrel/README.md", "644"],
+    ["CHANGELOG.md", "usr/share/doc/filesquirrel/CHANGELOG.md", "644"],
+    ["packaging/linux/filesquirrel.desktop", "usr/share/applications/filesquirrel.desktop", "644"],
+    ["packaging/linux/icons/hicolor/48x48/apps/filesquirrel.png", "usr/share/icons/hicolor/48x48/apps/filesquirrel.png", "644"],
+    ["packaging/linux/icons/hicolor/128x128/apps/filesquirrel.png", "usr/share/icons/hicolor/128x128/apps/filesquirrel.png", "644"],
+    ["packaging/linux/icons/hicolor/256x256/apps/filesquirrel.png", "usr/share/icons/hicolor/256x256/apps/filesquirrel.png", "644"],
+    ["packaging/linux/icons/hicolor/512x512/apps/filesquirrel.png", "usr/share/icons/hicolor/512x512/apps/filesquirrel.png", "644"],
 ]
 
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -102,5 +107,5 @@ wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 # RustConnection speaks the X11 wire protocol directly. Do not enable x11rb's
 # libxcb-backed unsafe transport: minimal Linux installs may not provide libxcb's
-# development linker name, and elio does not use that implementation.
+# development linker name, and filesquirrel does not use that implementation.
 x11rb = { version = "0.14", default-features = false }

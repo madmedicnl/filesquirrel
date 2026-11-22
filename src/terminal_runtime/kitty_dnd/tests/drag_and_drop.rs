@@ -93,7 +93,7 @@ fn drag_icon_label_uses_multi_item_icon_for_mixed_selection() {
 #[test]
 fn drag_icon_label_uses_multi_folder_icon_for_different_folder_icons() {
     let root = std::env::temp_dir().join(format!(
-        "elio-drag-icons-{}",
+        "filesquirrel-drag-icons-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()

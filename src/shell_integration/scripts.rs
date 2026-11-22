@@ -18,7 +18,7 @@ fn posix_binary_command(invocation: Option<&str>, executable: &Path) -> String {
     if invocation.contains('/') || invocation.contains('\\') || invocation.starts_with('.') {
         shell_quote(executable)
     } else {
-        "command elio".to_string()
+        "command fsq".to_string()
     }
 }
 
@@ -30,12 +30,12 @@ fn nu_binary_command(invocation: Option<&str>, executable: &Path) -> String {
     if invocation.contains('/') || invocation.contains('\\') || invocation.starts_with('.') {
         nu_string_literal(executable)
     } else {
-        r#""elio""#.to_string()
+        r#""filesquirrel""#.to_string()
     }
 }
 
 /// PowerShell resolves a bare command name through functions before applications,
-/// so the wrapper cannot call `elio` by name without recursing into itself. A bare
+/// so the wrapper cannot call `fsq` by name without recursing into itself. A bare
 /// invocation is looked up as an application instead. pwsh passes the resolved path
 /// as argv[0], so scripts generated from pwsh pin the executable path.
 fn pwsh_binary_command(invocation: Option<&str>, executable: &Path) -> String {
@@ -49,7 +49,7 @@ fn pwsh_binary_command(invocation: Option<&str>, executable: &Path) -> String {
         let name = executable
             .file_name()
             .map(|name| pwsh_string_literal(Path::new(name)))
-            .unwrap_or_else(|| "'elio'".to_string());
+            .unwrap_or_else(|| "'filesquirrel'".to_string());
         format!(
             "(Get-Command -Name {name} -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)"
         )
@@ -66,7 +66,7 @@ pub(crate) fn init_script(shell: Shell, binary: &str) -> String {
 }
 fn posix_init_script(executable: &str) -> String {
     format!(
-        r#"elio() {{
+        r#"filesquirrel() {{
     case "${{1-}}" in
         shell|portal|-*)
             {executable} "$@"
@@ -84,7 +84,7 @@ fn posix_init_script(executable: &str) -> String {
         esac
     done
 
-    tmp="$(mktemp -t "elio-cwd.XXXXXX")" || return
+    tmp="$(mktemp -t "filesquirrel-cwd.XXXXXX")" || return
     {executable} --cwd-file "$tmp" "$@"
     status_code=$?
 
@@ -106,7 +106,7 @@ fn posix_init_script(executable: &str) -> String {
 
 fn fish_init_script(executable: &str) -> String {
     format!(
-        r#"function elio
+        r#"function filesquirrel
     switch "$argv[1]"
         case shell portal '-*'
             {executable} $argv
@@ -121,7 +121,7 @@ fn fish_init_script(executable: &str) -> String {
         end
     end
 
-    set -l tmp (mktemp -t "elio-cwd.XXXXXX")
+    set -l tmp (mktemp -t "filesquirrel-cwd.XXXXXX")
     or return
 
     {executable} --cwd-file "$tmp" $argv
@@ -145,7 +145,7 @@ end
 
 fn nu_init_script(executable: &str) -> String {
     format!(
-        r#"def --env --wrapped elio [...args] {{
+        r#"def --env --wrapped filesquirrel [...args] {{
   let has_chooser_file = ($args | any {{|arg|
     let value = ($arg | into string)
     ($value == '--chooser-file') or ($value | str starts-with '--chooser-file=')
@@ -190,7 +190,7 @@ fn nu_init_script(executable: &str) -> String {
     return $result.stdout
   }}
 
-  let tmp = (mktemp -t "elio-cwd.XXXXXX")
+  let tmp = (mktemp -t "filesquirrel-cwd.XXXXXX")
   let command_args = (["--cwd-file", $tmp] ++ $args)
 
   let status_code = (
@@ -215,18 +215,18 @@ fn nu_init_script(executable: &str) -> String {
 
 fn pwsh_init_script(executable: &str) -> String {
     format!(
-        r#"function elio {{
-    $elioExe = {executable}
-    if (-not $elioExe) {{
+        r#"function filesquirrel {{
+    $filesquirrelExe = {executable}
+    if (-not $filesquirrelExe) {{
         $global:LASTEXITCODE = 127
-        Write-Error 'elio: could not find the elio executable'
+        Write-Error 'filesquirrel: could not find the filesquirrel executable'
         return
     }}
 
     if ($args.Count -gt 0) {{
         $first = [string]$args[0]
         if ($first -ceq 'shell' -or $first -ceq 'portal' -or $first.StartsWith('-')) {{
-            & $elioExe @args
+            & $filesquirrelExe @args
             return
         }}
     }}
@@ -234,14 +234,14 @@ fn pwsh_init_script(executable: &str) -> String {
     foreach ($arg in $args) {{
         $value = [string]$arg
         if ($value -ceq '--chooser-file' -or $value.StartsWith('--chooser-file=')) {{
-            & $elioExe @args
+            & $filesquirrelExe @args
             return
         }}
     }}
 
     $tmp = [System.IO.Path]::GetTempFileName()
     try {{
-        & $elioExe --cwd-file $tmp @args
+        & $filesquirrelExe --cwd-file $tmp @args
         $statusCode = $LASTEXITCODE
         $cwd = (Get-Content -LiteralPath $tmp -Raw -ErrorAction SilentlyContinue)
         if ($cwd) {{

@@ -120,7 +120,7 @@ fn present_drag_icon_uses_text_payload_without_finish_marker() {
 #[test]
 fn uri_list_payload_appends_slash_for_directories() {
     let root = std::env::temp_dir().join(format!(
-        "elio-dnd-dir-{}",
+        "filesquirrel-dnd-dir-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()

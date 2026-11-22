@@ -88,7 +88,7 @@ pub(super) fn parse_key_override(
         let spec = parse_key_spec(name, value, default)?;
         if parsed.contains(&spec) {
             eprintln!(
-                "elio: keys.{name}: '{spec}' is listed more than once; using default '{default}'"
+                "filesquirrel: keys.{name}: '{spec}' is listed more than once; using default '{default}'"
             );
             return None;
         }
@@ -115,14 +115,14 @@ fn parse_key_spec(name: &str, value: &str, default: &KeyList) -> Option<KeySpec>
 
     if modifiers.shift && key_name.eq_ignore_ascii_case("backtab") {
         eprintln!(
-            "elio: keys.{name}: {value:?} uses shift with backtab; use \"shift+tab\" or \"backtab\" instead; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} uses shift with backtab; use \"shift+tab\" or \"backtab\" instead; using default '{default}'"
         );
         return None;
     }
 
     if modifiers.shift && key_name.eq_ignore_ascii_case("space") {
         eprintln!(
-            "elio: keys.{name}: {value:?} uses shift with space, which terminals do not report reliably; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} uses shift with space, which terminals do not report reliably; using default '{default}'"
         );
         return None;
     }
@@ -135,7 +135,7 @@ fn parse_key_spec(name: &str, value: &str, default: &KeyList) -> Option<KeySpec>
             String::new()
         };
         eprintln!(
-            "elio: keys.{name}: {value:?} uses shift with a character{suggestion}; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} uses shift with a character{suggestion}; using default '{default}'"
         );
         return None;
     }
@@ -145,7 +145,7 @@ fn parse_key_spec(name: &str, value: &str, default: &KeyList) -> Option<KeySpec>
         || key_name.eq_ignore_ascii_case("alt")
     {
         eprintln!(
-            "elio: keys.{name}: {value:?} is missing a key after modifiers; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} is missing a key after modifiers; using default '{default}'"
         );
         return None;
     }
@@ -161,25 +161,25 @@ fn parse_key_spec(name: &str, value: &str, default: &KeyList) -> Option<KeySpec>
     let mut chars = key_name.chars();
     let Some(mut c) = chars.next() else {
         eprintln!(
-            "elio: keys.{name}: empty strings cannot be used as key bindings; use [] to unbind this action; using default '{default}'"
+            "filesquirrel: keys.{name}: empty strings cannot be used as key bindings; use [] to unbind this action; using default '{default}'"
         );
         return None;
     };
     if chars.next().is_some() {
         eprintln!(
-            "elio: keys.{name}: {value:?} is not a single character, modifier binding, or supported named key; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} is not a single character, modifier binding, or supported named key; using default '{default}'"
         );
         return None;
     }
     if is_reserved_plain_char(c) && modifiers.is_empty() {
         eprintln!(
-            "elio: keys.{name}: '{c}' is reserved and cannot be rebound; using default '{default}'"
+            "filesquirrel: keys.{name}: '{c}' is reserved and cannot be rebound; using default '{default}'"
         );
         return None;
     }
     if c.is_control() {
         eprintln!(
-            "elio: keys.{name}: control characters cannot be used as key bindings; using default '{default}'"
+            "filesquirrel: keys.{name}: control characters cannot be used as key bindings; using default '{default}'"
         );
         return None;
     }
@@ -221,11 +221,11 @@ fn parse_key_modifiers<'a>(
         if part.is_empty() {
             if value.is_empty() {
                 eprintln!(
-                    "elio: keys.{name}: empty strings cannot be used as key bindings; use [] to unbind this action; using default '{default}'"
+                    "filesquirrel: keys.{name}: empty strings cannot be used as key bindings; use [] to unbind this action; using default '{default}'"
                 );
             } else {
                 eprintln!(
-                    "elio: keys.{name}: {value:?} contains an empty key component; using default '{default}'"
+                    "filesquirrel: keys.{name}: {value:?} contains an empty key component; using default '{default}'"
                 );
             }
             return None;
@@ -240,7 +240,7 @@ fn parse_key_modifiers<'a>(
             "ctrl" => {
                 if modifiers.ctrl {
                     eprintln!(
-                        "elio: keys.{name}: duplicate modifier 'ctrl' in {value:?}; using default '{default}'"
+                        "filesquirrel: keys.{name}: duplicate modifier 'ctrl' in {value:?}; using default '{default}'"
                     );
                     return None;
                 }
@@ -249,7 +249,7 @@ fn parse_key_modifiers<'a>(
             "alt" => {
                 if modifiers.alt {
                     eprintln!(
-                        "elio: keys.{name}: duplicate modifier 'alt' in {value:?}; using default '{default}'"
+                        "filesquirrel: keys.{name}: duplicate modifier 'alt' in {value:?}; using default '{default}'"
                     );
                     return None;
                 }
@@ -258,7 +258,7 @@ fn parse_key_modifiers<'a>(
             "shift" => {
                 if modifiers.shift {
                     eprintln!(
-                        "elio: keys.{name}: duplicate modifier 'shift' in {value:?}; using default '{default}'"
+                        "filesquirrel: keys.{name}: duplicate modifier 'shift' in {value:?}; using default '{default}'"
                     );
                     return None;
                 }
@@ -266,7 +266,7 @@ fn parse_key_modifiers<'a>(
             }
             _ => {
                 eprintln!(
-                    "elio: keys.{name}: unknown modifier {part:?} in {value:?}; supported modifiers are ctrl, alt, and shift; using default '{default}'"
+                    "filesquirrel: keys.{name}: unknown modifier {part:?} in {value:?}; supported modifiers are ctrl, alt, and shift; using default '{default}'"
                 );
                 return None;
             }
@@ -275,7 +275,7 @@ fn parse_key_modifiers<'a>(
 
     let Some(key) = key else {
         eprintln!(
-            "elio: keys.{name}: {value:?} is missing a key after modifiers; using default '{default}'"
+            "filesquirrel: keys.{name}: {value:?} is missing a key after modifiers; using default '{default}'"
         );
         return None;
     };

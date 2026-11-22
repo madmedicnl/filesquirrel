@@ -147,7 +147,7 @@ fn shebang_and_exact_name_detection_cover_new_languages() {
     let (perl_root, perl_path) = write_temp_file(
         "extensionless-perl-script",
         "tool",
-        "#!/usr/bin/env perl\nprint \"elio\\n\";\n",
+        "#!/usr/bin/env perl\nprint \"filesquirrel\\n\";\n",
     );
     let perl = inspect_path(&perl_path, EntryKind::File);
     assert_eq!(perl.preview.language_hint, Some("perl"));
@@ -157,7 +157,7 @@ fn shebang_and_exact_name_detection_cover_new_languages() {
     let (r_root, r_path) = write_temp_file(
         "extensionless-r-script",
         "analysis",
-        "#!/usr/bin/env Rscript\nprint('elio')\n",
+        "#!/usr/bin/env Rscript\nprint('filesquirrel')\n",
     );
     let r = inspect_path(&r_path, EntryKind::File);
     assert_eq!(r.preview.language_hint, Some("r"));

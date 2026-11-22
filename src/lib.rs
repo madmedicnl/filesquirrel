@@ -1,9 +1,9 @@
-//! elio is a snappy, batteries-included terminal file manager.
+//! filesquirrel is a snappy, batteries-included terminal file manager.
 //!
-//! This crate is published for installing elio through Cargo. Its library
+//! This crate is published for installing filesquirrel through Cargo. Its library
 //! interface is intended for internal use and may change without notice.
 //!
-//! See the [elio documentation](https://elio-fm.github.io/) for installation,
+//! See the [filesquirrel documentation](https://elio-fm.github.io/) for installation,
 //! configuration, and usage.
 
 mod app;
@@ -122,7 +122,7 @@ pub fn run_portal_service() -> Result<()> {
 pub fn ensure_portal_terminal(
     detect_terminal: impl FnOnce() -> Option<portal::terminal::TerminalAdapter>,
 ) -> Result<(bool, &'static str)> {
-    let path = config::config_path().context("error: could not determine the elio config path")?;
+    let path = config::config_path().context("error: could not determine the filesquirrel config path")?;
     match config::ensure_portal_terminal(&path, detect_terminal)? {
         config::ConfigurePortalTerminal::Existing(terminal) => Ok((false, terminal.name())),
         config::ConfigurePortalTerminal::Configured(terminal) => Ok((true, terminal.name())),
@@ -136,7 +136,7 @@ pub fn enable_portal_metadata() -> Result<portal::activation::EnableResult> {
     portal::activation::enable()
 }
 
-/// Selects elio only for the FileChooser portal interface.
+/// Selects filesquirrel only for the FileChooser portal interface.
 #[doc(hidden)]
 pub fn enable_portal_routing() -> Result<()> {
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -162,7 +162,7 @@ pub fn reactivate_portal_frontend() -> Result<()> {
     }
 }
 
-/// Restores every routing entry while elio still owns its FileChooser value.
+/// Restores every routing entry while filesquirrel still owns its FileChooser value.
 #[doc(hidden)]
 pub fn disable_portal_routing() -> Result<bool> {
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -175,12 +175,12 @@ pub fn disable_portal_routing() -> Result<bool> {
     }
 }
 
-/// Reports whether effective FileChooser routing still references elio.
+/// Reports whether effective FileChooser routing still references filesquirrel.
 #[doc(hidden)]
-pub fn portal_routing_references_elio() -> Result<bool> {
+pub fn portal_routing_references_filesquirrel() -> Result<bool> {
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     {
-        portal::routing::elio_referenced()
+        portal::routing::filesquirrel_referenced()
     }
     #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
     {
@@ -220,7 +220,7 @@ pub fn portal_routing_status() -> Result<PortalRoutingStatus> {
     }
 }
 
-/// Removes metadata that elio can prove it created and still owns.
+/// Removes metadata that filesquirrel can prove it created and still owns.
 #[doc(hidden)]
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 pub fn disable_portal_metadata() -> Result<portal::activation::DisableResult> {

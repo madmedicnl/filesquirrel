@@ -484,7 +484,7 @@ fn unique_temp_sibling_dir(path: &Path, index: usize) -> Result<PathBuf> {
             .unwrap_or_default()
             .as_nanos();
         let candidate = parent.join(format!(
-            ".elio-rename-{}-{now}-{index}-{attempt}",
+            ".filesquirrel-rename-{}-{now}-{index}-{attempt}",
             std::process::id()
         ));
         match fs::create_dir(&candidate) {
@@ -612,7 +612,7 @@ fn create_temp_file(
             .unwrap_or_default()
             .as_nanos();
         let path = base.join(format!(
-            "elio-bulk-rename-{}-{now}-{attempt}.txt",
+            "filesquirrel-bulk-rename-{}-{now}-{attempt}.txt",
             std::process::id()
         ));
         let mut options = fs::OpenOptions::new();

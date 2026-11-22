@@ -316,13 +316,13 @@ fn select_image_protocol_with_zellij(
         TerminalIdentity::Ghostty => ImageProtocol::KittyGraphics,
         TerminalIdentity::Rio => ImageProtocol::KittyGraphics,
         // Warp supports direct Kitty graphics, but not Unicode placeholders.
-        // Use Kitty direct placement instead of elio's `KittyGraphics` path.
+        // Use Kitty direct placement instead of filesquirrel's `KittyGraphics` path.
         TerminalIdentity::Warp => ImageProtocol::KittyDirectGraphics,
         TerminalIdentity::Konsole => ImageProtocol::KittyDirectGraphics,
         TerminalIdentity::WezTerm | TerminalIdentity::ITerm2 => ImageProtocol::ItermInline,
         // Foot and Windows Terminal ≥ 1.22 both support Sixel graphics.
         TerminalIdentity::Foot | TerminalIdentity::WindowsTerminal => ImageProtocol::Sixel,
-        // ELIO_IMAGE_PREVIEWS=1 force-enables KittyGraphics on unrecognised terminals
+        // FSQ_IMAGE_PREVIEWS=1 force-enables KittyGraphics on unrecognised terminals
         // for testing. Alacritty is excluded — it does not support image protocols.
         TerminalIdentity::Other if image_previews_override => ImageProtocol::KittyGraphics,
         TerminalIdentity::Alacritty | TerminalIdentity::Other => ImageProtocol::None,

@@ -20,11 +20,11 @@ fn iso_metadata_parser_reads_primary_volume_descriptor() {
     let metadata = archive_preview::parse_iso_metadata(&sample_iso_descriptors())
         .expect("sample descriptors should parse");
 
-    assert_eq!(metadata.system_id.as_deref(), Some("ELIO_SYS"));
-    assert_eq!(metadata.volume_id.as_deref(), Some("ELIO_INSTALL"));
-    assert_eq!(metadata.publisher_id.as_deref(), Some("Elio Publisher"));
-    assert_eq!(metadata.preparer_id.as_deref(), Some("Elio Builder"));
-    assert_eq!(metadata.application_id.as_deref(), Some("Elio Image Tool"));
+    assert_eq!(metadata.system_id.as_deref(), Some("FSQ_SYS"));
+    assert_eq!(metadata.volume_id.as_deref(), Some("FSQ_INSTALL"));
+    assert_eq!(metadata.publisher_id.as_deref(), Some("Filesquirrel Publisher"));
+    assert_eq!(metadata.preparer_id.as_deref(), Some("Filesquirrel Builder"));
+    assert_eq!(metadata.application_id.as_deref(), Some("Filesquirrel Image Tool"));
     assert_eq!(metadata.created_at.as_deref(), Some("2026-03-11 09:00:00"));
     assert_eq!(metadata.modified_at.as_deref(), Some("2026-03-11 10:15:00"));
     assert_eq!(
@@ -76,8 +76,8 @@ fn iso_entry_normalization_reconstructs_parents_and_strips_versions() {
 fn iso_preview_renders_metadata_and_tree() {
     let preview = archive_preview::render_iso_preview(
         archive_preview::IsoMetadata {
-            volume_id: Some("ELIO_INSTALL".to_string()),
-            system_id: Some("ELIO_SYS".to_string()),
+            volume_id: Some("FSQ_INSTALL".to_string()),
+            system_id: Some("FSQ_SYS".to_string()),
             total_size: Some(640 * archive_preview::ISO_SECTOR_SIZE as u64),
             bootable: true,
             created_at: Some("2026-03-11 09:00:00".to_string()),
@@ -100,7 +100,7 @@ fn iso_preview_renders_metadata_and_tree() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Volume") && text.contains("ELIO_INSTALL"))
+            .any(|text| text.contains("Volume") && text.contains("FSQ_INSTALL"))
     );
     assert!(
         line_texts

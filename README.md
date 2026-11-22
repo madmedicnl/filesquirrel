@@ -1,13 +1,35 @@
-<h1 align="left"><img src="assets/logo.png" width="64" alt="elio logo" align="absmiddle" />&nbsp;elio</h1>
+<h1 align="left"><img src="assets/logo.png" width="64" alt="filesquirrel logo" align="absmiddle" />&nbsp;filesquirrel</h1>
 
-Snappy, batteries-included terminal file manager.
+A terminal file manager with **a folder search that reaches the whole tree under
+your home**, not just the pane you are in: press the folder-find key, type part
+of a name nine levels down, press Enter — and you are there.
 
-![elio — default theme](examples/themes/default/screenshot.webp)
+Run it with **`fsq`**.
 
-## Documentation
+![filesquirrel — default theme](examples/themes/default/screenshot.webp)
 
-- Installation: https://elio-fm.github.io/install/
-- Docs: https://elio-fm.github.io/docs/
+## From elio
+
+filesquirrel is a fork of [elio](https://github.com/elio-fm/elio), MIT licensed,
+© 2026 Miguel Regueiro. The layout, previews, archive and image handling, trash,
+the file-chooser portal and the rest of this manual are his work. This fork
+renames the program to filesquirrel with the command `fsq`, and adds one thing
+of its own: **Find folder anywhere** (see [Search](#search)).
+
+The documentation links further down still point at **elio's** site. They
+describe the features this fork shares with it and apply unchanged, unless the
+section says otherwise.
+
+## Build and install
+
+```bash
+cargo build --release
+install -m755 target/release/fsq ~/.local/bin/fsq
+fsq shell install fish      # bash, zsh, fish, nu, pwsh
+```
+
+There is no apt, Fedora or Homebrew packaging for this fork: it is built from
+this tree.
 
 ## Features
 
@@ -23,85 +45,10 @@ Snappy, batteries-included terminal file manager.
 - **Archive management** — extract and create common archive formats
 - **Fuzzy find** — find folders and files quickly
 - **Zoxide jumps** — jump to frequent directories from your zoxide history
-- **Kitty drag and drop** — drop files into elio and drag them out in Kitty 0.47+
+- **Kitty drag and drop** — drop files into filesquirrel and drag them out in Kitty 0.47+
 - **Shell integration** — install cd-on-exit wrappers for bash, zsh, fish, Nushell, and PowerShell 7.4+
-- **File chooser** — use elio as the file chooser on Linux and FreeBSD
+- **File chooser** — use filesquirrel as the file chooser on Linux and FreeBSD
 - **Theming** — full palette and file-class control via `theme.toml`
-
-## Installation
-
-### Arch Linux
-
-Install from the AUR with your preferred AUR helper:
-
-```bash
-paru -S elio
-```
-
-### Fedora
-
-Enable the COPR repository and install with `dnf`:
-
-```bash
-sudo dnf copr enable miguelregueiro/elio
-sudo dnf install elio
-```
-
-### Debian and Ubuntu-based Linux
-
-Configure the official apt repository and install with `apt`:
-
-```bash
-curl -fsSL https://elio-fm.github.io/elio-apt/install.sh | sudo sh
-sudo apt install elio
-```
-
-Manual repository setup is available in [`elio-apt`](https://github.com/elio-fm/elio-apt). To install without adding a repository, download the `.deb` package from the [latest release](https://github.com/elio-fm/elio/releases/latest).
-
-The apt repository currently publishes `amd64` and `arm64` packages.
-
-### Homebrew
-
-Install from Homebrew:
-
-```bash
-brew install elio
-```
-
-### FreeBSD
-
-Install the FreeBSD package:
-
-```bash
-pkg install elio
-```
-
-### Nix
-
-Run from `main` with Nix flakes:
-
-```bash
-nix run github:elio-fm/elio/main
-```
-
-Or install from `main` in your Nix profile:
-
-```bash
-nix profile add github:elio-fm/elio/main
-```
-
-### Cargo
-
-Install from crates.io:
-
-```bash
-cargo install elio
-```
-
-`elio` starts in your current working directory by default. Pass a file or directory path to open it instead.
-
-> [!TIP]
-> Recommended: use a Nerd Font in your terminal so icons display correctly.
 
 ## Image Preview Compatibility
 
@@ -117,11 +64,11 @@ cargo install elio
 | [foot](https://codeberg.org/dnkl/foot) | Sixel | ✓ Auto-detected |
 | [Windows Terminal](https://github.com/microsoft/terminal) | Sixel | ✓ Auto-detected |
 | Alacritty | — | Not supported |
-| Other | Kitty Graphics Protocol | Set `ELIO_IMAGE_PREVIEWS=1` to enable |
+| Other | Kitty Graphics Protocol | Set `FSQ_IMAGE_PREVIEWS=1` to enable |
 
 ## Preview Coverage
 
-elio previews many file types:
+filesquirrel previews many file types:
 
 - Text, source code, Markdown, logs, and structured data such as JSON, YAML, TOML, CSV/TSV, and SQLite
 - Documents such as PDFs, ebooks, Office files, OpenDocument files, and Apple Pages
@@ -134,7 +81,7 @@ https://elio-fm.github.io/docs/previews/
 
 ## Optional Preview Tools
 
-elio works out of the box. Optional tools unlock richer previews:
+filesquirrel works out of the box. Optional tools unlock richer previews:
 
 - `poppler` for PDFs
 - `ffmpeg` / `ffprobe` for media metadata and thumbnails
@@ -144,64 +91,64 @@ elio works out of the box. Optional tools unlock richer previews:
 See the optional tools docs:
 https://elio-fm.github.io/docs/optional-tools/
 
-## Using elio over SSH
+## Using filesquirrel over SSH
 
-elio works over SSH. For the best experience, use a supported terminal and install optional tools on the remote host.
+filesquirrel works over SSH. For the best experience, use a supported terminal and install optional tools on the remote host.
 
 Opening files with terminal apps works normally inside SSH sessions. Desktop apps may open files on the remote host or do nothing useful.
 
 ## Shell Integration
 
-elio can leave your shell in the directory you were browsing when you quit:
+filesquirrel can leave your shell in the directory you were browsing when you quit:
 
 ```bash
-elio shell install
+fsq shell install
 ```
 
-Restart your shell, then run `elio` normally. Press `q` to quit and move your shell to elio's final directory, or `Q` to quit without changing directories.
+Restart your shell, then run `fsq` normally. Press `q` to quit and move your shell to filesquirrel's final directory, or `Q` to quit without changing directories.
 
 See the shell integration docs for uninstall steps, supported shells, and manual setup:
 https://elio-fm.github.io/docs/shell-integration/
 
 ## File Chooser
 
-You can make elio your file chooser on Linux and FreeBSD:
+You can make filesquirrel your file chooser on Linux and FreeBSD:
 
 ```bash
-elio portal enable
+fsq portal enable
 ```
 
-This sets elio as the file chooser for your current desktop environment or window manager. Use `elio portal disable` to restore the previous file chooser, or `elio portal status` to check the current configuration.
+This sets filesquirrel as the file chooser for your current desktop environment or window manager. Use `fsq portal disable` to restore the previous file chooser, or `fsq portal status` to check the current configuration.
 
 See the file chooser docs for setup details and supported behavior:
 https://elio-fm.github.io/docs/file-chooser/
 
 ## Configuration
 
-elio reads configuration from:
+filesquirrel reads configuration from:
 
 | Platform | Config file |
 |---|---|
-| Linux / BSD | `~/.config/elio/config.toml` or `$XDG_CONFIG_HOME/elio/config.toml` |
-| macOS | `~/.config/elio/config.toml` or `~/Library/Application Support/elio/config.toml` |
-| Windows | `%APPDATA%\elio\config.toml` |
+| Linux / BSD | `~/.config/filesquirrel/config.toml` or `$XDG_CONFIG_HOME/filesquirrel/config.toml` |
+| macOS | `~/.config/filesquirrel/config.toml` or `~/Library/Application Support/filesquirrel/config.toml` |
+| Windows | `%APPDATA%\filesquirrel\config.toml` |
 
-Use `elio --config FILE` to load configuration from a custom path instead of the default location.
+Use `filesquirrel --config FILE` to load configuration from a custom path instead of the default location.
 
 See [`examples/config.toml`](examples/config.toml) for an annotated example, or the configuration docs:
 https://elio-fm.github.io/docs/configuration/
 
 ## Theming
 
-Themes override elio’s defaults, so you only need to set what you want to change.
+Themes override filesquirrel’s defaults, so you only need to set what you want to change.
 
 | Platform | Theme file |
 |---|---|
-| Linux / BSD | `~/.config/elio/theme.toml` or `$XDG_CONFIG_HOME/elio/theme.toml` |
-| macOS | `~/.config/elio/theme.toml` or `~/Library/Application Support/elio/theme.toml` |
-| Windows | `%APPDATA%\elio\theme.toml` |
+| Linux / BSD | `~/.config/filesquirrel/theme.toml` or `$XDG_CONFIG_HOME/filesquirrel/theme.toml` |
+| macOS | `~/.config/filesquirrel/theme.toml` or `~/Library/Application Support/filesquirrel/theme.toml` |
+| Windows | `%APPDATA%\filesquirrel\theme.toml` |
 
-Use `elio --theme FILE` to load a theme from a custom path instead of the default location.
+Use `filesquirrel --theme FILE` to load a theme from a custom path instead of the default location.
 
 A few example themes:
 
@@ -221,7 +168,7 @@ https://elio-fm.github.io/docs/themes/
 ---
 
 <details>
-<summary><strong>Controls</strong> — press <code>?</code> in elio to see current bindings, including overrides</summary>
+<summary><strong>Controls</strong> — press <code>?</code> in filesquirrel to see current bindings, including overrides</summary>
 
 Keys marked with `*` are configurable in `[keys]` in `config.toml`. Configurable actions accept one key, a list, or an empty list to unbind the action. See the configuration docs for full key syntax:
 https://elio-fm.github.io/docs/configuration/

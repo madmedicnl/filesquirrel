@@ -362,7 +362,7 @@ fn staging_destination(dest_dir: &Path) -> Result<PathBuf> {
         .ok_or_else(|| anyhow!("Cannot determine extraction folder name"))?;
     for attempt in 0..1000 {
         let candidate = parent.join(format!(
-            ".{name}.elio-extracting-{}-{attempt}",
+            ".{name}.filesquirrel-extracting-{}-{attempt}",
             std::process::id()
         ));
         if !candidate.exists() {

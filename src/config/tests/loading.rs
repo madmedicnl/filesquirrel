@@ -25,7 +25,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-config-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-config-{label}-{unique}"))
 }
 
 #[cfg(unix)]
@@ -96,7 +96,7 @@ fn missing_explicit_config_path_is_an_error() {
         .expect("missing explicit config should fail");
 
     assert!(error.to_string().contains(&format!(
-        "elio: failed to read config from {}",
+        "filesquirrel: failed to read config from {}",
         path.display()
     )));
 }
@@ -113,7 +113,7 @@ fn unreadable_explicit_config_path_is_an_error() {
         .expect("unreadable explicit config should fail");
 
     assert!(error.to_string().contains(&format!(
-        "elio: failed to read config from {}",
+        "filesquirrel: failed to read config from {}",
         path.display()
     )));
     fs::remove_dir_all(root).expect("config directory should be removed");

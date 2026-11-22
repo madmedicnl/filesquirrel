@@ -9,7 +9,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-archive-extract-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-archive-extract-{label}-{unique}"))
 }
 
 fn archive_test_password(root: &Path) -> String {
@@ -259,7 +259,7 @@ fn keeps_empty_zip_in_archive_named_directory() {
             .unwrap()
             .file_name()
             .to_string_lossy()
-            .contains(".elio-extracting-")
+            .contains(".filesquirrel-extracting-")
     }));
     let _ = fs::remove_dir_all(root);
 }

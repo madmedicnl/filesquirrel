@@ -9,7 +9,7 @@ fn temp_dir(label: &str) -> std::path::PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("clock should be after epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-open-with-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-open-with-{label}-{unique}"))
 }
 
 #[test]

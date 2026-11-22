@@ -16,7 +16,7 @@ fn parses_a_single_absolute_directory_path() {
 
 #[test]
 fn rejects_invalid_command_output() {
-    let missing = std::env::temp_dir().join("elio-goto-command-missing-directory");
+    let missing = std::env::temp_dir().join("filesquirrel-goto-command-missing-directory");
     let missing_output = format!("{}\n", missing.display());
 
     assert_eq!(parse_command_output(b""), Err(INVALID_DIRECTORY));

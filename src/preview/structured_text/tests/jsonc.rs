@@ -5,7 +5,7 @@ fn jsonc_preview_uses_structured_renderer() {
     let root = temp_path("jsonc");
     fs::create_dir_all(&root).expect("failed to create temp root");
     let path = root.join("deno.jsonc");
-    fs::write(&path, "{\n  // comment\n  \"name\": \"elio\",\n}\n").expect("failed to write jsonc");
+    fs::write(&path, "{\n  // comment\n  \"name\": \"filesquirrel\",\n}\n").expect("failed to write jsonc");
 
     let preview = build_preview(&file_entry(path));
 

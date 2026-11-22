@@ -198,7 +198,7 @@ fn runtime_dir_must_be_absolute_existing_and_user_owned() {
     assert!(!valid_runtime_dir(Some(OsStr::new("relative")), 1000));
     assert!(!valid_runtime_dir(Some(OsStr::new("/missing")), 1000));
     let temp = std::env::temp_dir().join(format!(
-        "elio-runtime-dir-test-{}-{}",
+        "filesquirrel-runtime-dir-test-{}-{}",
         std::process::id(),
         std::thread::current().name().unwrap_or("unnamed")
     ));
@@ -211,7 +211,7 @@ fn runtime_dir_must_be_absolute_existing_and_user_owned() {
 #[test]
 fn owned_absolute_path_accepts_missing_leaf_under_user_directory() {
     let temp = std::env::temp_dir().join(format!(
-        "elio-user-env-test-{}-{}",
+        "filesquirrel-user-env-test-{}-{}",
         std::process::id(),
         std::thread::current().name().unwrap_or("unnamed")
     ));

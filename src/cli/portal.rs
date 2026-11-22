@@ -1,6 +1,6 @@
 use anyhow::Result;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-use elio::portal::terminal::{self, TerminalAdapter};
+use filesquirrel::portal::terminal::{self, TerminalAdapter};
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 use std::env;
 
@@ -22,51 +22,51 @@ pub(super) fn execute(command: PortalCommand) -> Result<()> {
     match command {
         PortalCommand::Enable => {
             let (configured, terminal) = enable_with(env::consts::OS, || {
-                elio::ensure_portal_terminal(detect_current_terminal)
+                filesquirrel::ensure_portal_terminal(detect_current_terminal)
             })?;
             if configured {
                 println!("Configured portal terminal: {terminal}");
             } else {
                 println!("Portal terminal is already configured: {terminal}");
             }
-            let result = elio::enable_portal_metadata()?;
-            elio::enable_portal_routing()?;
+            let result = filesquirrel::enable_portal_metadata()?;
+            filesquirrel::enable_portal_routing()?;
             // Retry frontend replacement even when routing was already set: a
             // prior invocation can have written it and then failed to refresh.
-            elio::reactivate_portal_frontend()?;
+            filesquirrel::reactivate_portal_frontend()?;
             println!("Portal descriptor: {}", result.portal_path.display());
             println!("D-Bus service: {}", result.service_path.display());
             println!("Portal launcher: {}", result.launcher.display());
-            println!("FileChooser routing: elio");
+            println!("FileChooser routing: filesquirrel");
             println!("Portal frontend reactivated.");
             if !result.created_portal || !result.created_service {
                 println!("Portal metadata was already present and verified.");
             }
         }
         PortalCommand::Disable => {
-            let restored = elio::disable_portal_routing()?;
-            if elio::portal_routing_references_elio()? {
+            let restored = filesquirrel::disable_portal_routing()?;
+            if filesquirrel::portal_routing_references_filesquirrel()? {
                 println!(
-                    "Kept Elio portal metadata: effective FileChooser routing still references elio."
+                    "Kept Filesquirrel portal metadata: effective FileChooser routing still references filesquirrel."
                 );
             } else {
-                let result = elio::disable_portal_metadata()?;
+                let result = filesquirrel::disable_portal_metadata()?;
                 if result.removed_portal || result.removed_service {
-                    println!("Removed Elio-owned portal metadata.");
+                    println!("Removed Filesquirrel-owned portal metadata.");
                 } else {
-                    println!("No Elio-owned portal metadata to remove.");
+                    println!("No Filesquirrel-owned portal metadata to remove.");
                 }
             }
-            elio::reactivate_portal_frontend()?;
+            filesquirrel::reactivate_portal_frontend()?;
             println!("Portal frontend reactivated.");
             if restored {
                 println!("Restored FileChooser routing.");
             }
         }
         PortalCommand::Status => {
-            let status = elio::portal_metadata_status()?;
-            let routing = elio::portal_routing_status()?;
-            println!("elio FileChooser portal metadata: {}", status.state);
+            let status = filesquirrel::portal_metadata_status()?;
+            let routing = filesquirrel::portal_routing_status()?;
+            println!("fsq (filesquirrel) FileChooser portal metadata: {}", status.state);
             println!("Portal descriptor: {}", status.portal_path.display());
             println!("D-Bus service: {}", status.service_path.display());
             for line in routing_summary(routing.state) {
@@ -85,17 +85,17 @@ pub(super) fn execute(command: PortalCommand) -> Result<()> {
 
 #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
 pub(super) fn execute(_: PortalCommand) -> Result<()> {
-    anyhow::bail!("error: `elio portal` is only supported on Linux and FreeBSD")
+    anyhow::bail!("error: `fsq portal` is only supported on Linux and FreeBSD")
 }
 
 #[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
-fn routing_summary(state: elio::PortalRoutingState) -> Vec<String> {
+fn routing_summary(state: filesquirrel::PortalRoutingState) -> Vec<String> {
     match state {
-        elio::PortalRoutingState::Disabled => vec!["Portal routing: disabled".to_string()],
-        elio::PortalRoutingState::RecoveryRequired => {
+        filesquirrel::PortalRoutingState::Disabled => vec!["Portal routing: disabled".to_string()],
+        filesquirrel::PortalRoutingState::RecoveryRequired => {
             vec!["Portal routing: recovery required".to_string()]
         }
-        elio::PortalRoutingState::Managed(desktops) => {
+        filesquirrel::PortalRoutingState::Managed(desktops) => {
             let desktop_specific = desktops.iter().all(|desktop| desktop.desktop_specific);
             let noun = if desktop_specific {
                 "desktop"
@@ -122,7 +122,7 @@ fn routing_summary(state: elio::PortalRoutingState) -> Vec<String> {
 #[cfg(any(test, target_os = "linux", target_os = "freebsd"))]
 fn enable_with<T>(platform: &str, enable: impl FnOnce() -> Result<T>) -> Result<T> {
     if !matches!(platform, "linux" | "freebsd") {
-        anyhow::bail!("error: `elio portal enable` is only supported on Linux and FreeBSD")
+        anyhow::bail!("error: `fsq portal enable` is only supported on Linux and FreeBSD")
     }
     enable()
 }

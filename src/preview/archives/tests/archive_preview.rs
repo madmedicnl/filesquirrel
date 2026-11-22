@@ -11,7 +11,7 @@ fn oversized_zip_skips_built_in_reader() {
         .expect("system clock before unix epoch")
         .as_nanos();
     let root = std::env::temp_dir().join(format!(
-        "elio-oversized-zip-reader-skip-{unique}-{}",
+        "filesquirrel-oversized-zip-reader-skip-{unique}-{}",
         std::process::id()
     ));
     fs::create_dir_all(&root).expect("failed to create temp root");

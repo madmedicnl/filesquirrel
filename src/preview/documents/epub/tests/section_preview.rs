@@ -28,7 +28,7 @@ fn epub_preview_uses_section_image_for_fixed_layout_pages() {
                 <package xmlns="http://www.idpf.org/2007/opf" version="3.0">
                   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
                     <dc:title>Fixed Layout Story</dc:title>
-                    <dc:creator>Elio</dc:creator>
+                    <dc:creator>Filesquirrel</dc:creator>
                   </metadata>
                   <manifest>
                     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
@@ -91,14 +91,14 @@ fn epub_preview_uses_section_image_for_fixed_layout_pages() {
     assert_eq!(visual.layout, PreviewVisualLayout::FullHeight);
     assert_eq!(
         line_texts,
-        vec!["Page   1", "Title  Fixed Layout Story", "Author Elio"]
+        vec!["Page   1", "Title  Fixed Layout Story", "Author Filesquirrel"]
     );
     assert!(visual.path.exists());
     assert!(
         visual
             .path
             .parent()
-            .is_some_and(|parent| parent.ends_with("elio-epub-asset-v2"))
+            .is_some_and(|parent| parent.ends_with("filesquirrel-epub-asset-v2"))
     );
 
     let _ = fs::remove_file(visual.path);

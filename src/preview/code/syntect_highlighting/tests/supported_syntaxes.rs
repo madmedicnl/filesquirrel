@@ -47,15 +47,15 @@ fn curated_bundle_supports_newly_vendored_languages() {
         ),
         (
             "astro",
-            "---\nconst title: string = \"Elio\";\n---\n<Layout title={title}><h1>{title}</h1></Layout>\n",
+            "---\nconst title: string = \"Filesquirrel\";\n---\n<Layout title={title}><h1>{title}</h1></Layout>\n",
         ),
         (
             "nix",
-            "{ description = \"elio\"; outputs = { self }: { packages.default = self; }; }\n",
+            "{ description = \"filesquirrel\"; outputs = { self }: { packages.default = self; }; }\n",
         ),
         (
             "cmake",
-            "cmake_minimum_required(VERSION 3.28)\nproject(elio)\nadd_executable(elio main.cpp)\n",
+            "cmake_minimum_required(VERSION 3.28)\nproject(filesquirrel)\nadd_executable(filesquirrel main.cpp)\n",
         ),
         (
             "scss",
@@ -89,11 +89,11 @@ fn curated_bundle_supports_newly_vendored_languages() {
         ),
         (
             "fortran",
-            "program elio\n  implicit none\n  print *, \"hello\"\nend program elio\n",
+            "program filesquirrel\n  implicit none\n  print *, \"hello\"\nend program filesquirrel\n",
         ),
         (
             "cobol",
-            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ELIOTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n           STOP RUN.\n",
+            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSQTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n           STOP RUN.\n",
         ),
         ("julia", "function greet(name)\n  return name\nend\n"),
         ("just", "build:\n  cargo test\n"),

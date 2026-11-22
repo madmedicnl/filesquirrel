@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 #[test]
 fn changing_directories_clears_git_status_before_refresh() {
-    let first = PathBuf::from("/tmp/elio-git-first");
-    let second = PathBuf::from("/tmp/elio-git-second");
+    let first = PathBuf::from("/tmp/filesquirrel-git-first");
+    let second = PathBuf::from("/tmp/filesquirrel-git-second");
     let mut browser = FileBrowserState::new(first.clone(), false, 0, false);
 
     let (token, cwd) = browser.begin_git_status_refresh();
@@ -22,7 +22,7 @@ fn changing_directories_clears_git_status_before_refresh() {
 
 #[test]
 fn stale_git_status_results_are_ignored() {
-    let cwd = PathBuf::from("/tmp/elio-git-status");
+    let cwd = PathBuf::from("/tmp/filesquirrel-git-status");
     let mut browser = FileBrowserState::new(cwd.clone(), false, 0, false);
 
     let (stale_token, _) = browser.begin_git_status_refresh();

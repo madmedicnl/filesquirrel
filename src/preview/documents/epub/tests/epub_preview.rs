@@ -22,7 +22,7 @@ fn epub_preview_shows_contents_and_excerpt() {
                 r#"<?xml version="1.0" encoding="UTF-8"?>
                     <package xmlns="http://www.idpf.org/2007/opf" version="3.0">
                       <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-                        <dc:title>Elio Story</dc:title>
+                        <dc:title>Filesquirrel Story</dc:title>
                         <dc:creator>Regueiro</dc:creator>
                       </metadata>
                       <manifest>
@@ -56,7 +56,7 @@ fn epub_preview_shows_contents_and_excerpt() {
                     <html xmlns="http://www.w3.org/1999/xhtml">
                       <body>
                         <h1>Opening</h1>
-                        <p>Elio begins with a small terminal window and a very opinionated file browser.</p>
+                        <p>Filesquirrel begins with a small terminal window and a very opinionated file browser.</p>
                       </body>
                     </html>"#,
             ),
@@ -84,7 +84,7 @@ fn epub_preview_shows_contents_and_excerpt() {
     assert_eq!(preview.ebook_section_title.as_deref(), Some("Opening"));
     assert!(line_texts.iter().any(|text| {
         text.contains(
-            "Elio begins with a small terminal window and a very opinionated file browser.",
+            "Filesquirrel begins with a small terminal window and a very opinionated file browser.",
         )
     }));
 

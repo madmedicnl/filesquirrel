@@ -144,7 +144,7 @@ fn markdown_preview_renders_links() {
     let root = temp_path("markdown-links");
     fs::create_dir_all(&root).expect("failed to create temp root");
     let path = root.join("README.md");
-    fs::write(&path, "open [elio](https://example.com)\n").expect("failed to write markdown");
+    fs::write(&path, "open [filesquirrel](https://example.com)\n").expect("failed to write markdown");
 
     let preview = build_preview(&file_entry(path));
     let line = &preview.lines[0];
@@ -153,7 +153,7 @@ fn markdown_preview_renders_links() {
     let link_span = line
         .spans
         .iter()
-        .find(|span| span.content == "elio")
+        .find(|span| span.content == "filesquirrel")
         .expect("link label should be rendered");
     assert!(link_span.style.add_modifier.contains(Modifier::UNDERLINED));
     assert!(line_text(line).contains("(https://example.com)"));

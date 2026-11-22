@@ -423,7 +423,7 @@ fn audio_artwork_cache_path(
     modified.and_then(system_time_key).hash(&mut hasher);
     artwork_stream_index.hash(&mut hasher);
     let cache_dir =
-        env::temp_dir().join(format!("elio-audio-cover-v{AUDIO_ARTWORK_CACHE_VERSION}"));
+        env::temp_dir().join(format!("filesquirrel-audio-cover-v{AUDIO_ARTWORK_CACHE_VERSION}"));
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir.join(format!("cover-{:016x}.{extension}", hasher.finish())))
 }

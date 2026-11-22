@@ -5,7 +5,7 @@ fn json_preview_formats_minified_content() {
     let root = temp_path("json");
     fs::create_dir_all(&root).expect("failed to create temp root");
     let path = root.join("package.json");
-    fs::write(&path, "{\"name\":\"elio\",\"nested\":{\"enabled\":true}}\n")
+    fs::write(&path, "{\"name\":\"filesquirrel\",\"nested\":{\"enabled\":true}}\n")
         .expect("failed to write json");
 
     let preview = build_preview(&file_entry(path));

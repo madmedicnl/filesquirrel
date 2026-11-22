@@ -19,24 +19,24 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-shell-integration-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-shell-integration-{label}-{unique}"))
 }
 
 #[test]
 fn uninstall_reload_command_removes_loaded_function() {
-    assert_eq!(uninstall_reload_command(Shell::Bash), "unset -f elio");
+    assert_eq!(uninstall_reload_command(Shell::Bash), "unset -f filesquirrel");
     assert_eq!(
         uninstall_reload_command(Shell::Zsh),
-        "unfunction elio 2>/dev/null || true"
+        "unfunction filesquirrel 2>/dev/null || true"
     );
     assert_eq!(
         uninstall_reload_command(Shell::Fish),
-        "functions --erase elio"
+        "functions --erase filesquirrel"
     );
-    assert_eq!(uninstall_reload_command(Shell::Nu), "hide elio");
+    assert_eq!(uninstall_reload_command(Shell::Nu), "hide filesquirrel");
     assert_eq!(
         uninstall_reload_command(Shell::Pwsh),
-        r"Remove-Item Function:\elio -ErrorAction SilentlyContinue"
+        r"Remove-Item Function:\filesquirrel -ErrorAction SilentlyContinue"
     );
 }
 
@@ -80,7 +80,7 @@ fn pwsh_integration_path_matches_the_profile_powershell_loads() {
 
     assert!(
         path.to_string_lossy().eq_ignore_ascii_case(reported.trim()),
-        "elio targets {} but PowerShell loads {}",
+        "filesquirrel targets {} but PowerShell loads {}",
         path.display(),
         reported.trim()
     );
@@ -95,15 +95,15 @@ fn pwsh_install_reinstall_and_uninstall_preserve_existing_profile_contents() {
         .expect("profile directory should be created");
     fs::write(&profile, existing).expect("existing profile should be written");
 
-    install_at(Shell::Pwsh, &profile, "'C:\\old\\elio.exe'").expect("install should succeed");
-    install_at(Shell::Pwsh, &profile, "'C:\\new\\elio.exe'").expect("reinstall should succeed");
+    install_at(Shell::Pwsh, &profile, "'C:\\old\\filesquirrel.exe'").expect("install should succeed");
+    install_at(Shell::Pwsh, &profile, "'C:\\new\\filesquirrel.exe'").expect("reinstall should succeed");
 
     let installed = fs::read_to_string(&profile).expect("profile should be readable");
     assert!(installed.starts_with(existing));
     assert_eq!(installed.matches(MANAGED_START).count(), 1);
     assert_eq!(installed.matches(MANAGED_END).count(), 1);
-    assert!(installed.contains("$elioExe = 'C:\\new\\elio.exe'"));
-    assert!(!installed.contains("C:\\old\\elio.exe"));
+    assert!(installed.contains("$filesquirrelExe = 'C:\\new\\filesquirrel.exe'"));
+    assert!(!installed.contains("C:\\old\\filesquirrel.exe"));
 
     assert!(uninstall_at(Shell::Pwsh, &profile).expect("uninstall should succeed"));
     assert_eq!(
@@ -124,11 +124,11 @@ fn pwsh_install_creates_a_missing_profile_and_uninstall_leaves_it_empty() {
     let root = temp_path("pwsh-new-profile");
     let profile = pwsh_profile_in(&root.join("Documents"));
 
-    install_at(Shell::Pwsh, &profile, "'elio.exe'").expect("install should succeed");
+    install_at(Shell::Pwsh, &profile, "'filesquirrel.exe'").expect("install should succeed");
 
     let installed = fs::read_to_string(&profile).expect("profile should be written");
     assert!(installed.starts_with(MANAGED_START));
-    assert!(installed.contains("function elio {"));
+    assert!(installed.contains("function filesquirrel {"));
 
     assert!(uninstall_at(Shell::Pwsh, &profile).expect("uninstall should succeed"));
     assert_eq!(
@@ -143,7 +143,7 @@ fn leftover_temp_files(root: &Path) -> usize {
     fs::read_dir(root)
         .expect("temp directory should be readable")
         .filter_map(|entry| entry.ok())
-        .filter(|entry| entry.file_name().to_string_lossy().contains(".elio-tmp-"))
+        .filter(|entry| entry.file_name().to_string_lossy().contains(".filesquirrel-tmp-"))
         .count()
 }
 
@@ -297,7 +297,7 @@ fn resolve_write_path_follows_relative_symlinks() {
 
 #[test]
 fn remove_managed_blocks_preserves_user_content() {
-    let block = managed_script(Shell::Bash, "command elio");
+    let block = managed_script(Shell::Bash, "command fsq");
     let existing = format!("alias ll='ls -la'\n\n{block}\nexport EDITOR=nvim\n");
 
     let updated = remove_managed_blocks(&existing)
@@ -309,7 +309,7 @@ fn remove_managed_blocks_preserves_user_content() {
 
 #[test]
 fn remove_managed_blocks_removes_duplicate_blocks() {
-    let block = managed_script(Shell::Bash, "command elio");
+    let block = managed_script(Shell::Bash, "command fsq");
     let existing = format!("{block}\nexport EDITOR=nvim\n\n{block}");
 
     let updated = remove_managed_blocks(&existing)
@@ -321,7 +321,7 @@ fn remove_managed_blocks_removes_duplicate_blocks() {
 
 #[test]
 fn remove_managed_blocks_rejects_unclosed_block() {
-    let existing = format!("before\n{MANAGED_START}\nfunction elio\n");
+    let existing = format!("before\n{MANAGED_START}\nfunction filesquirrel\n");
 
     let error = remove_managed_blocks(&existing)
         .expect_err("unclosed managed block should return an error");

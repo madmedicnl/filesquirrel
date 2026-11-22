@@ -12,7 +12,7 @@ pub(super) fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-pdf-preview-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-pdf-preview-{label}-{unique}"))
 }
 
 pub(super) fn configure_terminal_image_support(app: &mut App) {

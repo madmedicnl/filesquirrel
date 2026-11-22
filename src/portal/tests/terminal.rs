@@ -2,7 +2,7 @@ use super::*;
 
 fn child() -> Vec<OsString> {
     [
-        "/usr/bin/elio",
+        "/usr/bin/filesquirrel",
         "--portal-chooser",
         "--socket",
         "/tmp/request.sock",
@@ -18,31 +18,31 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
             TerminalAdapter::Kitty,
             &[
                 "--title",
-                "elio File Chooser",
+                "filesquirrel File Chooser",
                 "--app-id",
-                "io.github.elio_fm.elio.filechooser",
+                "io.github.filesquirrel_fm.filesquirrel.filechooser",
             ][..],
         ),
         (
             TerminalAdapter::Ghostty,
             &[
-                "--title=elio File Chooser",
-                "--class=io.github.elio_fm.elio.filechooser",
+                "--title=filesquirrel File Chooser",
+                "--class=io.github.filesquirrel_fm.filesquirrel.filechooser",
                 "-e",
             ][..],
         ),
         (
             TerminalAdapter::Foot,
             &[
-                "--title=elio File Chooser",
-                "--app-id=io.github.elio_fm.elio.filechooser",
+                "--title=filesquirrel File Chooser",
+                "--app-id=io.github.filesquirrel_fm.filesquirrel.filechooser",
             ][..],
         ),
         (
             TerminalAdapter::FootClient,
             &[
-                "--title=elio File Chooser",
-                "--app-id=io.github.elio_fm.elio.filechooser",
+                "--title=filesquirrel File Chooser",
+                "--app-id=io.github.filesquirrel_fm.filesquirrel.filechooser",
             ][..],
         ),
         (
@@ -50,7 +50,7 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
             &[
                 "start",
                 "--class",
-                "io.github.elio_fm.elio.filechooser",
+                "io.github.filesquirrel_fm.filesquirrel.filechooser",
                 "--",
             ][..],
         ),
@@ -58,26 +58,26 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
             TerminalAdapter::Alacritty,
             &[
                 "--title",
-                "elio File Chooser",
+                "filesquirrel File Chooser",
                 "--class",
-                "io.github.elio_fm.elio.filechooser",
+                "io.github.filesquirrel_fm.filesquirrel.filechooser",
                 "--command",
             ][..],
         ),
         (
             TerminalAdapter::Rio,
-            &["--title-placeholder", "elio File Chooser", "--command"][..],
+            &["--title-placeholder", "filesquirrel File Chooser", "--command"][..],
         ),
         (
             TerminalAdapter::Konsole,
-            &["-p", "tabtitle=elio File Chooser", "-e"][..],
+            &["-p", "tabtitle=filesquirrel File Chooser", "-e"][..],
         ),
         (
             TerminalAdapter::Gnome,
             &[
                 "--title",
-                "elio File Chooser",
-                "--class=io.github.elio_fm.elio.filechooser",
+                "filesquirrel File Chooser",
+                "--class=io.github.filesquirrel_fm.filesquirrel.filechooser",
                 "--",
             ][..],
         ),
@@ -85,9 +85,9 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
             TerminalAdapter::Xterm,
             &[
                 "-T",
-                "elio File Chooser",
+                "filesquirrel File Chooser",
                 "-class",
-                "io.github.elio_fm.elio.filechooser",
+                "io.github.filesquirrel_fm.filesquirrel.filechooser",
                 "-e",
             ][..],
         ),
@@ -100,7 +100,7 @@ fn chooser_args_give_portal_windows_a_stable_identity() {
                 .iter()
                 .copied()
                 .chain([
-                    "/usr/bin/elio",
+                    "/usr/bin/filesquirrel",
                     "--portal-chooser",
                     "--socket",
                     "/tmp/request.sock"

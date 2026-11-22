@@ -28,7 +28,7 @@ impl CommandOutputFiles {
         let pid = std::process::id();
         for _ in 0..16 {
             let id = OUTPUT_COUNTER.fetch_add(1, Ordering::Relaxed);
-            let base = temp_dir.join(format!("elio-7z-output-{pid}-{id}"));
+            let base = temp_dir.join(format!("filesquirrel-7z-output-{pid}-{id}"));
             let stdout_path = base.with_extension("stdout");
             let stderr_path = base.with_extension("stderr");
             let stdout = match create_command_capture(&stdout_path) {

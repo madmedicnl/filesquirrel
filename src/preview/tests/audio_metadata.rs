@@ -31,7 +31,7 @@ fn artwork_detection_requires_attached_pic_disposition() {
                     "duration": "123.456",
                     "bit_rate": "256000",
                     "tags": {
-                        "artist": "Elio",
+                        "artist": "Filesquirrel",
                         "album": "Preview Suite"
                     }
                 }
@@ -73,7 +73,7 @@ fn artwork_detection_requires_attached_pic_disposition() {
     );
     assert_eq!(
         without_attached_pic.metadata.artist.as_deref(),
-        Some("Elio")
+        Some("Filesquirrel")
     );
     assert_eq!(
         without_attached_pic.metadata.album.as_deref(),

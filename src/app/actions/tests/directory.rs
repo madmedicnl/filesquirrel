@@ -14,7 +14,7 @@ use std::{
 fn configured_folders_first_applies_to_browser_and_directory_previews() {
     use crate::filesystem::SortMode;
 
-    const SETTING_ENV: &str = "ELIO_TEST_FOLDERS_FIRST";
+    const SETTING_ENV: &str = "FSQ_TEST_FOLDERS_FIRST";
     let Ok(setting) = std::env::var(SETTING_ENV) else {
         // Config is process-wide and immutable; isolate each setting from other tests.
         for setting in ["default", "true", "false"] {
@@ -25,7 +25,7 @@ fn configured_folders_first_applies_to_browser_and_directory_previews() {
                         module_path!(),
                         "::configured_folders_first_applies_to_browser_and_directory_previews"
                     )
-                    .trim_start_matches("elio::"),
+                    .trim_start_matches("filesquirrel::"),
                 ])
                 .env(SETTING_ENV, setting)
                 .output()
@@ -141,7 +141,7 @@ fn configured_folders_first_applies_to_browser_and_directory_previews() {
 fn configured_default_sort_initializes_browser_and_retains_runtime_sort() {
     use crate::filesystem::SortMode;
 
-    const SETTING_ENV: &str = "ELIO_TEST_DEFAULT_SORT";
+    const SETTING_ENV: &str = "FSQ_TEST_DEFAULT_SORT";
     let Ok(setting) = std::env::var(SETTING_ENV) else {
         for setting in ["default", "name", "modified", "size"] {
             for grid in [false, true] {
@@ -153,11 +153,11 @@ fn configured_default_sort_initializes_browser_and_retains_runtime_sort() {
                                 module_path!(),
                                 "::configured_default_sort_initializes_browser_and_retains_runtime_sort"
                             )
-                            .trim_start_matches("elio::"),
+                            .trim_start_matches("filesquirrel::"),
                         ])
                         .env(SETTING_ENV, setting)
-                        .env("ELIO_TEST_SORT_GRID", grid.to_string())
-                        .env("ELIO_TEST_SORT_FOLDERS_FIRST", folders_first.to_string())
+                        .env("FSQ_TEST_SORT_GRID", grid.to_string())
+                        .env("FSQ_TEST_SORT_FOLDERS_FIRST", folders_first.to_string())
                         .output()
                         .unwrap();
                     assert!(
@@ -173,8 +173,8 @@ fn configured_default_sort_initializes_browser_and_retains_runtime_sort() {
         return;
     };
 
-    let grid = std::env::var("ELIO_TEST_SORT_GRID").unwrap() == "true";
-    let folders_first = std::env::var("ELIO_TEST_SORT_FOLDERS_FIRST").unwrap() == "true";
+    let grid = std::env::var("FSQ_TEST_SORT_GRID").unwrap() == "true";
+    let folders_first = std::env::var("FSQ_TEST_SORT_FOLDERS_FIRST").unwrap() == "true";
     let root = temp_path("sort-by");
     let cwd = root.join("browser");
     let folder = cwd.join("z-folder");

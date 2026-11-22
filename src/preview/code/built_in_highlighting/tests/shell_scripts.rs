@@ -7,7 +7,7 @@ fn pkgbuild_preview_uses_shell_renderer() {
     let path = root.join("PKGBUILD");
     fs::write(
         &path,
-        "pkgname=elio\nbuild() {\n  cargo build --release\n}\n",
+        "pkgname=filesquirrel\nbuild() {\n  cargo build --release\n}\n",
     )
     .expect("failed to write pkgbuild");
 
@@ -26,7 +26,7 @@ fn shell_script_preview_uses_code_renderer() {
     let path = root.join("deploy.sh");
     fs::write(
             &path,
-            "#!/usr/bin/env bash\nNAME=elio\nif [ -n \"$NAME\" ]; then\n  printf '%s\\n' \"$(whoami)\"\nfi\n",
+            "#!/usr/bin/env bash\nNAME=filesquirrel\nif [ -n \"$NAME\" ]; then\n  printf '%s\\n' \"$(whoami)\"\nfi\n",
         )
         .expect("failed to write shell script");
 
@@ -63,7 +63,7 @@ fn sh_file_preview_keeps_core_shell_tokens_non_gray() {
     let path = root.join("deploy.sh");
     fs::write(
         &path,
-        "NAME=elio\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n",
+        "NAME=filesquirrel\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n",
     )
     .expect("failed to write sh script");
 
@@ -207,7 +207,7 @@ fn zsh_preview_uses_shell_specific_support() {
     let path = root.join("prompt.zsh");
     fs::write(
         &path,
-        "autoload -U colors && colors\nprompt_elio() {\n  print -P '%F{blue}%~%f'\n}\n",
+        "autoload -U colors && colors\nprompt_filesquirrel() {\n  print -P '%F{blue}%~%f'\n}\n",
     )
     .expect("failed to write zsh script");
 
@@ -217,7 +217,7 @@ fn zsh_preview_uses_shell_specific_support() {
     assert_eq!(preview.kind, PreviewKind::Code);
     assert!(preview.detail.is_some());
     assert!(line_texts.iter().any(|text| text.contains("autoload")));
-    assert!(line_texts.iter().any(|text| text.contains("prompt_elio")));
+    assert!(line_texts.iter().any(|text| text.contains("prompt_filesquirrel")));
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
 }

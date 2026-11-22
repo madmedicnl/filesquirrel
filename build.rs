@@ -23,7 +23,7 @@ fn generate_curated_syntax_bundle() -> Result<(), Box<dyn Error>> {
     let manifest_dir = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR")?);
     let out_dir = PathBuf::from(std::env::var("OUT_DIR")?);
     let syntax_dir = manifest_dir.join("assets/syntaxes");
-    let bundle_path = out_dir.join("elio-curated-syntaxes.packdump");
+    let bundle_path = out_dir.join("filesquirrel-curated-syntaxes.packdump");
 
     for entry in std::fs::read_dir(&syntax_dir)? {
         let path = entry?.path();

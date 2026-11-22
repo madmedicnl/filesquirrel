@@ -13,13 +13,13 @@ pub(crate) fn run() -> Result<ExitCode> {
 
 fn dispatch(action: Action) -> Result<ExitCode> {
     match action {
-        Action::Run(options) => execute_elio(options),
+        Action::Run(options) => execute_filesquirrel(options),
         Action::Help(topic) => {
             help_output::print_help(topic);
             Ok(ExitCode::SUCCESS)
         }
         Action::Version => {
-            println!("elio {}", env!("CARGO_PKG_VERSION"));
+            println!("fsq {}", env!("CARGO_PKG_VERSION"));
             Ok(ExitCode::SUCCESS)
         }
         Action::ShellIntegration(command) => {
@@ -28,14 +28,14 @@ fn dispatch(action: Action) -> Result<ExitCode> {
         }
         Action::Portal(command) => portal::execute(command).map(|()| ExitCode::SUCCESS),
         Action::PortalChooser(socket) => {
-            elio::run_portal_chooser(socket).map(|()| ExitCode::SUCCESS)
+            filesquirrel::run_portal_chooser(socket).map(|()| ExitCode::SUCCESS)
         }
-        Action::PortalService => elio::run_portal_service().map(|()| ExitCode::SUCCESS),
-        Action::UserFsHelper => elio::run_user_fs_helper().map(|()| ExitCode::SUCCESS),
+        Action::PortalService => filesquirrel::run_portal_service().map(|()| ExitCode::SUCCESS),
+        Action::UserFsHelper => filesquirrel::run_user_fs_helper().map(|()| ExitCode::SUCCESS),
     }
 }
 
-fn execute_elio(options: Options) -> Result<ExitCode> {
+fn execute_filesquirrel(options: Options) -> Result<ExitCode> {
     let Options {
         start_dir,
         start_focus,
@@ -48,8 +48,8 @@ fn execute_elio(options: Options) -> Result<ExitCode> {
         theme_file,
     } = options;
 
-    elio::run_with_startup_options(
-        elio::RunOptions {
+    filesquirrel::run_with_startup_options(
+        filesquirrel::RunOptions {
             start_dir,
             cwd_file,
         },
@@ -63,9 +63,9 @@ fn execute_elio(options: Options) -> Result<ExitCode> {
     .map(exit_code)
 }
 
-fn exit_code(outcome: elio::RunOutcome) -> ExitCode {
+fn exit_code(outcome: filesquirrel::RunOutcome) -> ExitCode {
     match outcome {
-        elio::RunOutcome::Success => ExitCode::SUCCESS,
-        elio::RunOutcome::Cancelled => ExitCode::FAILURE,
+        filesquirrel::RunOutcome::Success => ExitCode::SUCCESS,
+        filesquirrel::RunOutcome::Cancelled => ExitCode::FAILURE,
     }
 }

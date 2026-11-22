@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are provided for the latest released version of `elio`.
+Security fixes are provided for the latest released version of `fsq`.
 
 If possible, test suspected vulnerabilities against the newest release before
 reporting. If you can only reproduce the issue on an older version, include that
@@ -16,11 +16,11 @@ vulnerabilities.
 Report vulnerabilities through GitHub private vulnerability reporting for this
 repository:
 
-<https://github.com/elio-fm/elio/security/advisories/new>
+<https://github.com/elio-fm/filesquirrel/security/advisories/new>
 
 When reporting, please include:
 
-- the affected `elio` version or commit
+- the affected `fsq` version or commit
 - your operating system and terminal
 - a clear description of the issue
 - reproduction steps or a proof of concept, when possible
@@ -34,7 +34,7 @@ and disclosures coordinated as appropriate.
 
 ## Project Security Scope
 
-`elio` is a local terminal file manager. It does not run a server, accept remote
+`fsq` is a local terminal file manager. It does not run a server, accept remote
 logins, or intentionally process untrusted network requests.
 
 Security-sensitive areas include:
@@ -55,4 +55,4 @@ If you are unsure whether a behavior is security-sensitive, report it privately.
 
 Rust dependency advisories are reviewed during maintenance and release work. If
 your report concerns a dependency advisory, include the advisory ID, affected
-versions, and any known impact on `elio`.
+versions, and any known impact on `fsq`.

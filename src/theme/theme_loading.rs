@@ -145,13 +145,13 @@ pub(super) fn load_theme_from_disk(override_path: Option<&Path>) -> anyhow::Resu
         }
         Err(error) if is_override => {
             anyhow::bail!(
-                "elio: failed to read theme from {}: {error}",
+                "filesquirrel: failed to read theme from {}: {error}",
                 path.display()
             );
         }
         Err(error) => {
             eprintln!(
-                "elio: failed to read theme from {}: {error}",
+                "filesquirrel: failed to read theme from {}: {error}",
                 path.display()
             );
             return Ok(Theme::default_theme());
@@ -162,7 +162,7 @@ pub(super) fn load_theme_from_disk(override_path: Option<&Path>) -> anyhow::Resu
         Ok(theme) => theme,
         Err(error) => {
             eprintln!(
-                "elio: failed to load theme from {}: {error}",
+                "filesquirrel: failed to load theme from {}: {error}",
                 path.display()
             );
             Theme::default_theme()
@@ -273,7 +273,7 @@ enum RuleOverrideDef {
 impl Theme {
     pub(super) fn default_theme() -> Self {
         Self::from_default_config_str(DEFAULT_THEME_TOML)
-            .unwrap_or_else(|error| panic!("elio: failed to load built-in default theme: {error}"))
+            .unwrap_or_else(|error| panic!("filesquirrel: failed to load built-in default theme: {error}"))
     }
 
     pub(super) fn from_default_config_str(config: &str) -> anyhow::Result<Self> {

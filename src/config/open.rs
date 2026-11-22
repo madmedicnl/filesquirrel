@@ -49,7 +49,7 @@ pub(super) struct OpenConfigOverride {
 impl OpenConfig {
     pub(super) fn from_override(overrides: OpenConfigOverride, defaults: &Self) -> Self {
         for key in overrides.unknown.keys() {
-            eprintln!("elio: open.{key}: unknown open config key; ignoring");
+            eprintln!("filesquirrel: open.{key}: unknown open config key; ignoring");
         }
 
         let mut resolved = defaults.clone();
@@ -71,14 +71,14 @@ impl OpenRule {
         const FIELDS: &[&str] = &["type", "ext", "platform", "command", "terminal"];
 
         let toml::Value::Table(table) = value else {
-            eprintln!("elio: {field_name}: expected an open rule object; skipping rule");
+            eprintln!("filesquirrel: {field_name}: expected an open rule object; skipping rule");
             return None;
         };
 
         for key in table.keys() {
             if !FIELDS.contains(&key.as_str()) {
                 eprintln!(
-                    "elio: {field_name}: unknown field {key:?}; expected type, ext, platform, command, terminal; skipping rule"
+                    "filesquirrel: {field_name}: unknown field {key:?}; expected type, ext, platform, command, terminal; skipping rule"
                 );
                 return None;
             }
@@ -91,7 +91,7 @@ impl OpenRule {
 
         if types.is_empty() && exts.is_empty() {
             eprintln!(
-                "elio: {field_name}: open rules require at least one type or ext matcher; skipping rule"
+                "filesquirrel: {field_name}: open rules require at least one type or ext matcher; skipping rule"
             );
             return None;
         }
@@ -103,7 +103,7 @@ impl OpenRule {
             .filter(|command| !command.is_empty());
         let Some(command) = command else {
             eprintln!(
-                "elio: {field_name}: open rules require a non-empty string command; skipping rule"
+                "filesquirrel: {field_name}: open rules require a non-empty string command; skipping rule"
             );
             return None;
         };
@@ -151,7 +151,7 @@ fn parse_string_or_list<T>(
             let mut parsed = Vec::new();
             for item in items {
                 let Some(item) = item.as_str() else {
-                    eprintln!("elio: {field_name}: {key} entries must be strings; skipping rule");
+                    eprintln!("filesquirrel: {field_name}: {key} entries must be strings; skipping rule");
                     return None;
                 };
                 parsed.push(parse_one(item, field_name, key, &mut parse)?);
@@ -160,7 +160,7 @@ fn parse_string_or_list<T>(
         }
         _ => {
             eprintln!(
-                "elio: {field_name}: {key} must be a string or list of strings; skipping rule"
+                "filesquirrel: {field_name}: {key} must be a string or list of strings; skipping rule"
             );
             None
         }
@@ -174,7 +174,7 @@ fn parse_one<T>(
     parse: &mut impl FnMut(&str) -> Option<T>,
 ) -> Option<T> {
     let Some(parsed) = parse(item) else {
-        eprintln!("elio: {field_name}: unknown {key} value {item:?}; skipping rule");
+        eprintln!("filesquirrel: {field_name}: unknown {key} value {item:?}; skipping rule");
         return None;
     };
     Some(parsed)
@@ -187,7 +187,7 @@ fn parse_bool(value: Option<&toml::Value>, field_name: &str, key: &str) -> Optio
     match value {
         toml::Value::Boolean(value) => Some(*value),
         _ => {
-            eprintln!("elio: {field_name}: {key} must be true or false; skipping rule");
+            eprintln!("filesquirrel: {field_name}: {key} must be true or false; skipping rule");
             None
         }
     }

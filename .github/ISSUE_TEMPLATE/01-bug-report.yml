@@ -1,5 +1,5 @@
 name: 🐛 Bug Report
-description: Report broken behavior in elio.
+description: Report broken behavior in filesquirrel.
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -21,16 +21,16 @@ body:
   - type: input
     id: version
     attributes:
-      label: elio Version
-      description: Run `elio --version`, or include the commit if building from source.
-      placeholder: "elio 1.0.1"
+      label: filesquirrel Version
+      description: Run `filesquirrel --version`, or include the commit if building from source.
+      placeholder: "filesquirrel 1.0.1"
     validations:
       required: true
   - type: dropdown
     id: install-source
     attributes:
       label: Installation Source
-      description: How did you install elio?
+      description: How did you install filesquirrel?
       options:
         - AUR
         - Fedora COPR
@@ -69,7 +69,7 @@ body:
       label: Steps to Reproduce
       description: Describe how to reproduce the issue (commands, key presses, file layout, etc.).
       placeholder: |
-        1. Open `elio` in ...
+        1. Open `fsq` in ...
         2. Select ...
         3. Press ...
         4. Observe ...

@@ -20,11 +20,11 @@ type Filter = (String, Vec<(u32, String)>);
 fn invocation_launcher_keeps_an_absolute_wrapper_path() {
     use std::{fs, os::unix::fs::PermissionsExt, process};
 
-    let directory = std::env::temp_dir().join(format!("elio-portal-service-{}", process::id()));
+    let directory = std::env::temp_dir().join(format!("filesquirrel-portal-service-{}", process::id()));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir(&directory).expect("create test directory");
-    let launcher = directory.join("elio");
-    fs::write(&launcher, "#!/bin/sh\nexec elio \"$@\"\n").expect("create wrapper-style launcher");
+    let launcher = directory.join("filesquirrel");
+    fs::write(&launcher, "#!/bin/sh\nexec filesquirrel \"$@\"\n").expect("create wrapper-style launcher");
     let mut permissions = fs::metadata(&launcher)
         .expect("read wrapper permissions")
         .permissions();
@@ -46,16 +46,16 @@ fn invocation_launcher_keeps_an_absolute_wrapper_path() {
         fs::canonicalize(&launcher).expect("canonicalize launcher"),
         std::env::current_exe().expect("find test executable")
     );
-    assert_eq!(invocation_launcher(Some("elio".into())), None);
+    assert_eq!(invocation_launcher(Some("filesquirrel".into())), None);
     assert_eq!(
         invocation_launcher(Some(
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).into_os_string()
         )),
         None
     );
-    let fallback = std::path::PathBuf::from("/fallback/elio");
+    let fallback = std::path::PathBuf::from("/fallback/filesquirrel");
     assert_eq!(
-        chooser_executable_with_fallback(Some("elio".into()), || Ok(fallback.clone()))
+        chooser_executable_with_fallback(Some("filesquirrel".into()), || Ok(fallback.clone()))
             .expect("fall back from relative launcher"),
         fallback
     );
@@ -259,7 +259,7 @@ fn current_folder_requires_an_absolute_nonempty_byte_path() {
 
 fn temporary_directory(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "elio-portal-{label}-{}-{}",
+        "filesquirrel-portal-{label}-{}-{}",
         process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

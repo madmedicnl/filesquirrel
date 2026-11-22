@@ -32,7 +32,7 @@ pub(super) fn write_text(text: &str) -> Result<(), ClipboardError> {
 }
 
 fn with_appkit<T>(operation: impl FnOnce() -> T) -> Option<T> {
-    // elio runs as a terminal process, so it must initialize AppKit itself
+    // filesquirrel runs as a terminal process, so it must initialize AppKit itself
     // before accessing the pasteboard.
     autoreleasepool(|_| NSApplication::load().then(operation))
 }

@@ -4,7 +4,7 @@ use super::{fzf_default_options, fzf_options_with};
 fn fzf_options_use_invoking_user_values() {
     let options = fzf_options_with(|name| match name {
         "FZF_DEFAULT_OPTS" => Some("--height=40%".to_string()),
-        "ELIO_ZOXIDE_OPTS" => Some("--no-mouse".to_string()),
+        "FSQ_ZOXIDE_OPTS" => Some("--no-mouse".to_string()),
         _ => None,
     });
 

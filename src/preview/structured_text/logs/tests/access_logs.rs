@@ -25,14 +25,14 @@ fn access_logs_are_detected_and_summarized() {
 #[test]
 fn access_logs_keep_optional_referer_and_user_agent_fields() {
     let rendered = rendered_preview(
-        "127.0.0.1 app elio [10/Mar/2026:12:00:00 +0000] \"GET /login HTTP/1.1\" 404 321 \"https://elio.dev/docs\" \"Mozilla/5.0\"\n",
+        "127.0.0.1 app filesquirrel [10/Mar/2026:12:00:00 +0000] \"GET /login HTTP/1.1\" 404 321 \"https://filesquirrel.dev/docs\" \"Mozilla/5.0\"\n",
     );
 
     assert!(rendered.contains("WARN"));
     assert!(rendered.contains("ident"));
-    assert!(rendered.contains("elio"));
+    assert!(rendered.contains("filesquirrel"));
     assert!(rendered.contains("referer"));
-    assert!(rendered.contains("https://elio.dev/docs"));
+    assert!(rendered.contains("https://filesquirrel.dev/docs"));
     assert!(rendered.contains("user-agent"));
     assert!(rendered.contains("Mozilla/5.0"));
 }

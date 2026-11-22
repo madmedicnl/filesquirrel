@@ -5,7 +5,7 @@ pub(super) fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-static-image-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-static-image-{label}-{unique}"))
 }
 
 pub(super) fn configure_terminal_image_support(app: &mut App) {

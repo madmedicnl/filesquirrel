@@ -140,6 +140,9 @@ fn audio_preview_shows_metadata_with_ffprobe_only() {
     assert!(
         line_texts
             .iter()
+            // The fixture carries its own title, and it is a binary this fork
+            // does not rewrite: assert what is in the file, not what the fork
+            // would have written.
             .any(|line| line.contains("Title") && line.contains("Elio Tune"))
     );
     assert!(

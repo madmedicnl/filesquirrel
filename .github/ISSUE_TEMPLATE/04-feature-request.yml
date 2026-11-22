@@ -11,7 +11,7 @@ body:
     id: request
     attributes:
       label: Request
-      description: What should elio do, and what problem would it solve?
+      description: What should filesquirrel do, and what problem would it solve?
     validations:
       required: true
   - type: textarea

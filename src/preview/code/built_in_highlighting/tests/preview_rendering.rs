@@ -7,7 +7,7 @@ fn desktop_preview_uses_code_renderer() {
     let path = root.join("app.desktop");
     fs::write(
         &path,
-        "[Desktop Entry]\nName=エリオ\nName[ja]=エリオ\nExec=elio\nTerminal=false\n",
+        "[Desktop Entry]\nName=エリオ\nName[ja]=エリオ\nExec=fsq\nTerminal=false\n",
     )
     .expect("failed to write desktop entry");
 

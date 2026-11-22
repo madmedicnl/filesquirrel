@@ -49,10 +49,10 @@ pub(crate) fn run_as_invoking_user(
         .env("HOME", &user.home)
         .env("USER", &user.name)
         .env("LOGNAME", &user.name)
-        .env("ELIO_HELPER_UID", user.uid.to_string())
-        .env("ELIO_HELPER_GID", user.gid.to_string())
+        .env("FSQ_HELPER_UID", user.uid.to_string())
+        .env("FSQ_HELPER_GID", user.gid.to_string())
         .env(
-            "ELIO_HELPER_GROUPS",
+            "FSQ_HELPER_GROUPS",
             user.groups
                 .iter()
                 .map(ToString::to_string)
@@ -423,9 +423,9 @@ fn checked_restore_response(result: anyhow::Result<Option<anyhow::Error>>) -> Re
 
 #[cfg(unix)]
 fn validate_credentials() -> anyhow::Result<()> {
-    let expected_uid = std::env::var("ELIO_HELPER_UID")?.parse::<libc::uid_t>()?;
-    let expected_gid = std::env::var("ELIO_HELPER_GID")?.parse::<libc::gid_t>()?;
-    let mut expected_groups = std::env::var("ELIO_HELPER_GROUPS")?
+    let expected_uid = std::env::var("FSQ_HELPER_UID")?.parse::<libc::uid_t>()?;
+    let expected_gid = std::env::var("FSQ_HELPER_GID")?.parse::<libc::gid_t>()?;
+    let mut expected_groups = std::env::var("FSQ_HELPER_GROUPS")?
         .split(',')
         .map(str::parse::<libc::gid_t>)
         .collect::<Result<Vec<_>, _>>()?;

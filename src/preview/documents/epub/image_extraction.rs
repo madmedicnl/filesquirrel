@@ -164,7 +164,7 @@ fn epub_asset_cache_path(source_path: &Path, asset_path: &str, extension: &str) 
         .map(|metadata| metadata.len())
         .hash(&mut hasher);
     modified.hash(&mut hasher);
-    let cache_dir = env::temp_dir().join(format!("elio-epub-asset-v{EPUB_ASSET_CACHE_VERSION}"));
+    let cache_dir = env::temp_dir().join(format!("filesquirrel-epub-asset-v{EPUB_ASSET_CACHE_VERSION}"));
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir.join(format!("{:016x}.{extension}", hasher.finish())))
 }

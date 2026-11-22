@@ -84,7 +84,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system clock before unix epoch")
         .as_nanos();
-    let path = std::env::temp_dir().join(format!("elio-{label}-{unique}"));
+    let path = std::env::temp_dir().join(format!("filesquirrel-{label}-{unique}"));
     fs::create_dir_all(&path).unwrap();
     path
 }

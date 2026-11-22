@@ -33,11 +33,11 @@ impl InputReader {
         let resize_paused = Arc::clone(&paused);
         let resize_sender = sender.clone();
         thread::Builder::new()
-            .name("elio-runtime-input".to_string())
+            .name("filesquirrel-runtime-input".to_string())
             .spawn(move || read_loop(tty, sender, thread_paused))
             .map_err(io::Error::other)?;
         thread::Builder::new()
-            .name("elio-runtime-resize".to_string())
+            .name("filesquirrel-runtime-resize".to_string())
             .spawn(move || resize_loop(resize_sender, resize_paused))
             .map_err(io::Error::other)?;
         Ok(Self { receiver, paused })

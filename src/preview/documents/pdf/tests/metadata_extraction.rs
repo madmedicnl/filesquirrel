@@ -40,7 +40,7 @@ fn pdf_preview_shows_pdfinfo_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Application") && text.contains("Elio"))
+            .any(|text| text.contains("Application") && text.contains("Filesquirrel"))
     );
     assert!(
         line_texts
@@ -50,7 +50,7 @@ fn pdf_preview_shows_pdfinfo_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Producer") && text.contains("Elio Test Suite"))
+            .any(|text| text.contains("Producer") && text.contains("Filesquirrel Test Suite"))
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
@@ -61,7 +61,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-preview-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-preview-{label}-{unique}"))
 }
 
 fn file_entry(path: PathBuf) -> Entry {
@@ -91,7 +91,7 @@ fn sample_pdf_bytes() -> Vec<u8> {
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Resources << >> /Contents 4 0 R >>"
             .to_string(),
         "<< /Length 0 >>\nstream\n\nendstream".to_string(),
-        "<< /Title (Quarterly Report) /Author (Regueiro) /Creator (Elio) /Producer (Elio Test Suite) /CreationDate (D:20260311120000Z) /ModDate (D:20260311123000Z) >>".to_string(),
+        "<< /Title (Quarterly Report) /Author (Regueiro) /Creator (Filesquirrel) /Producer (Filesquirrel Test Suite) /CreationDate (D:20260311120000Z) /ModDate (D:20260311123000Z) >>".to_string(),
     ];
 
     let mut bytes = b"%PDF-1.4\n".to_vec();

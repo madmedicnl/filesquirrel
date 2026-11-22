@@ -9,7 +9,7 @@ pub(super) fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-actions-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-actions-{label}-{unique}"))
 }
 
 pub(super) fn make_auto_reload_ready(app: &mut App) {

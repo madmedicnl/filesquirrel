@@ -43,7 +43,7 @@ Current boundary rules:
   filesystem primitives, including trash metadata and restoration, belong to `filesystem`.
   `file_operations` returns explicit outcomes instead of depending on `app`; `input_handling`
   supplies browser context and coordinates navigation or job submission. Background workers remain
-  centralized in `background_jobs` with elio's other workers.
+  centralized in `background_jobs` with filesquirrel's other workers.
 - The internal clipboard (the `y`/`x`/`p` file-operation selection) belongs to
   `file_operations`. Native system clipboard reads and writes belong to `system_clipboard`;
   it returns platform-neutral text or file-item values and must not depend on input handling,
@@ -72,7 +72,7 @@ Current boundary rules:
 - Top-level startup orchestration initializes `config` and `theme` before handing control to
   `terminal_runtime`.
 - Raw Crossterm and Kitty input acquisition belongs to `terminal_runtime`; mapping those events to
-  elio behavior belongs to `input_handling`.
+  filesquirrel behavior belongs to `input_handling`.
 - `filesystem` and `file_classification` should not depend on `app`.
 - Code-language recognition belongs to `file_classification`, not to a preview renderer.
 - Preview construction and media processing in `preview` should not depend on `app` or

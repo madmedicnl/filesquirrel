@@ -125,7 +125,7 @@ fn fzf_options_with(mut environment_value: impl FnMut(&str) -> Option<String>) -
 
     match (
         environment_value("FZF_DEFAULT_OPTS"),
-        environment_value("ELIO_ZOXIDE_OPTS"),
+        environment_value("FSQ_ZOXIDE_OPTS"),
     ) {
         (Some(base), Some(extra)) => format!("{base} {defaults} {extra}"),
         (Some(base), None) => format!("{base} {defaults}"),

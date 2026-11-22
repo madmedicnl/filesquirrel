@@ -86,15 +86,15 @@ pub(crate) struct RenderedImageDimensions {
     pub(crate) height_px: u32,
 }
 
-/// Write a line to `<temp>/elio-preview.log` when `ELIO_DEBUG_PREVIEW` is set.
+/// Write a line to `<temp>/filesquirrel-preview.log` when `FSQ_DEBUG_PREVIEW` is set.
 pub(crate) fn preview_log(msg: impl std::fmt::Display) {
-    if env::var_os("ELIO_DEBUG_PREVIEW").is_none() {
+    if env::var_os("FSQ_DEBUG_PREVIEW").is_none() {
         return;
     }
     let _ = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(std::env::temp_dir().join("elio-preview.log"))
+        .open(std::env::temp_dir().join("filesquirrel-preview.log"))
         .and_then(|mut file| writeln!(file, "{msg}"));
 }
 

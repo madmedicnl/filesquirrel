@@ -38,7 +38,7 @@ pub(in crate::terminal_runtime) enum DropFinish {
     Reject,
 }
 
-/// Enable the local Kitty DND slice elio currently supports: accepting file URI
+/// Enable the local Kitty DND slice filesquirrel currently supports: accepting file URI
 /// drops and offering local file URI drags.
 pub(in crate::terminal_runtime) fn startup_sequence(machine_id: Option<&str>) -> String {
     format!(

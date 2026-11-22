@@ -199,7 +199,7 @@ fn roundtrips_a_real_file_through_the_recycle_bin() {
     // `std::env::temp_dir()` yields the 8.3 short path while Windows records
     // the long path in the sidecar, so match on the base name and take the
     // most recently deleted candidate rather than comparing full paths.
-    let dir = std::env::temp_dir().join("elio-recycle-roundtrip");
+    let dir = std::env::temp_dir().join("filesquirrel-recycle-roundtrip");
     let _ = fs::create_dir_all(&dir);
     let name = "round trip \u{2014} caf\u{e9}.txt";
     let file = dir.join(name);

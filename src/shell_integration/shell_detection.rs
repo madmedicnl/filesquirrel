@@ -71,7 +71,7 @@ pub(super) enum ShellDetection {
     Unknown,
 }
 
-/// The shell `elio shell install`/`uninstall` targets when none is named.
+/// The shell `fsq shell install`/`uninstall` targets when none is named.
 pub(crate) struct DetectedShell {
     pub(crate) shell: Shell,
     /// Executable of the parent process the shell was detected from, when the
@@ -116,7 +116,7 @@ pub(super) fn ensure_detected_pwsh_path(
 ) -> Result<()> {
     if shell == Shell::Pwsh && platform_reports_path && executable.is_none() {
         anyhow::bail!(
-            "error: could not determine which PowerShell launched elio\n\nWindows did not report the path of the parent pwsh.exe, so its version cannot be checked.\nRun this explicitly to install for the pwsh on your PATH:\n  elio shell install pwsh"
+            "error: could not determine which PowerShell launched filesquirrel\n\nWindows did not report the path of the parent pwsh.exe, so its version cannot be checked.\nRun this explicitly to install for the pwsh on your PATH:\n  fsq shell install pwsh"
         );
     }
     Ok(())
@@ -186,7 +186,7 @@ fn detect_parent_shell() -> ParentShell {
     }
 }
 
-/// The process that launched elio. A launcher shim carrying elio's own name
+/// The process that launched filesquirrel. A launcher shim carrying filesquirrel's own name
 /// (Scoop installs one) is stepped over so the shell behind it is reported
 /// instead.
 #[cfg(windows)]
@@ -368,7 +368,7 @@ fn unsupported_active_shell_message(action: ShellIntegrationAction, shell: &str)
         ""
     };
     format!(
-        "error: unsupported active shell '{shell}'\n\n`elio shell {}` {} the active shell.\nsupported shells: {SUPPORTED_SHELLS}{note}\n\n{}",
+        "error: unsupported active shell '{shell}'\n\n`fsq shell {}` {} the active shell.\nsupported shells: {SUPPORTED_SHELLS}{note}\n\n{}",
         action.command(),
         action.active_shell_description(),
         explicit_shell_guidance(action)
@@ -378,7 +378,7 @@ fn unsupported_active_shell_message(action: ShellIntegrationAction, shell: &str)
 fn explicit_shell_guidance(action: ShellIntegrationAction) -> String {
     let command = action.command();
     format!(
-        "Run one of these explicitly if you want to target another shell:\n  elio shell {command} fish\n  elio shell {command} bash\n  elio shell {command} zsh\n  elio shell {command} nu\n  elio shell {command} pwsh"
+        "Run one of these explicitly if you want to target another shell:\n  fsq shell {command} fish\n  fsq shell {command} bash\n  fsq shell {command} zsh\n  fsq shell {command} nu\n  fsq shell {command} pwsh"
     )
 }
 

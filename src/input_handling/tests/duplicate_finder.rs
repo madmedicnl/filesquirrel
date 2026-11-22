@@ -36,7 +36,7 @@ fn fake_open_with_app(display_name: &str) -> crate::opening::open_with::OpenWith
 
 fn temp_path(label: &str) -> PathBuf {
     std::env::temp_dir().join(format!(
-        "elio-duplicates-overlay-{label}-{}",
+        "filesquirrel-duplicates-overlay-{label}-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .expect("system time should be after unix epoch")

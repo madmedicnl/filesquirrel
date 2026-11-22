@@ -156,7 +156,7 @@ fn shell_level_increments_existing_level() {
 #[test]
 fn cwd_check_reports_deleted_folder() {
     let missing = std::env::temp_dir().join(format!(
-        "elio-missing-shell-cwd-{}-{}",
+        "filesquirrel-missing-shell-cwd-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

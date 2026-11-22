@@ -1,4 +1,4 @@
-# Copy to ~/.config/elio/theme.toml to use Elio's built-in default theme.
+# Copy to ~/.config/filesquirrel/theme.toml to use Filesquirrel's built-in default theme.
 
 [palette]
 bg = "#050505"

@@ -11,7 +11,7 @@ fn make_tmp_dir(tag: &str) -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_nanos();
-    let dir = std::env::temp_dir().join(format!("elio-test-{tag}-{pid}-{nanos}"));
+    let dir = std::env::temp_dir().join(format!("filesquirrel-test-{tag}-{pid}-{nanos}"));
     fs::create_dir_all(&dir).unwrap();
     dir
 }
@@ -32,7 +32,7 @@ fn normal_permanent_delete_keeps_existing_staging_root() {
     let data_dir = PathBuf::from("/home/paco/.local/share");
     assert_eq!(
         staging_root_for(Some(data_dir.clone()), 1000),
-        Some(data_dir.join("elio/cleanup"))
+        Some(data_dir.join("filesquirrel/cleanup"))
     );
 }
 

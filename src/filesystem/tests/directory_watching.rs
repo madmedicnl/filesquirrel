@@ -10,7 +10,7 @@ fn coarse_head_events_compare_contents_not_reported_paths() {
         .unwrap()
         .as_nanos();
     let dir =
-        std::env::temp_dir().join(format!("elio-coarse-head-{}-{unique}", std::process::id()));
+        std::env::temp_dir().join(format!("filesquirrel-coarse-head-{}-{unique}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let head = dir.join("HEAD");
     fs::write(&head, "ref: refs/heads/main\n").unwrap();

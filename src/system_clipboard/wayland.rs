@@ -38,8 +38,8 @@ use wayland_protocols_wlr::data_control::v1::client::{
 };
 
 /// Owns a multi-MIME Wayland clipboard offer until another application replaces
-/// it or elio exits. This does not require, or integrate with, a clipboard
-/// manager. A manager may persist the offer after elio exits, but must retain
+/// it or filesquirrel exits. This does not require, or integrate with, a clipboard
+/// manager. A manager may persist the offer after filesquirrel exits, but must retain
 /// all offered MIME types for a later paste to remain a file operation.
 pub(super) fn offer(payloads: Vec<(String, Vec<u8>)>) -> Result<()> {
     match offer_ext(payloads.clone()) {
@@ -54,7 +54,7 @@ pub(super) fn offer(payloads: Vec<(String, Vec<u8>)>) -> Result<()> {
 fn offer_wlr(payloads: Vec<(String, Vec<u8>)>) -> Result<()> {
     let (ready_tx, ready_rx) = mpsc::sync_channel(1);
     thread::Builder::new()
-        .name("elio-file-clipboard".to_string())
+        .name("filesquirrel-file-clipboard".to_string())
         .spawn(move || run_offer(payloads, ready_tx))
         .context("start Wayland clipboard worker")?;
 
@@ -355,8 +355,8 @@ impl ClipboardReader for Reader {
 
 fn debug(message: std::fmt::Arguments<'_>) {
     // Developer-only transport trace for compositor-specific clipboard reports.
-    if std::env::var_os("ELIO_DEBUG_WAYLAND_CLIPBOARD").is_some() {
-        eprintln!("elio Wayland clipboard: {message}");
+    if std::env::var_os("FSQ_DEBUG_WAYLAND_CLIPBOARD").is_some() {
+        eprintln!("filesquirrel Wayland clipboard: {message}");
     }
 }
 
@@ -660,7 +660,7 @@ impl ClipboardReader for ExtReader {
 fn offer_ext(payloads: Vec<(String, Vec<u8>)>) -> Result<()> {
     let (ready_tx, ready_rx) = mpsc::sync_channel(1);
     thread::Builder::new()
-        .name("elio-ext-file-clipboard".to_string())
+        .name("filesquirrel-ext-file-clipboard".to_string())
         .spawn(move || run_ext_offer(payloads, ready_tx))
         .context("start ext Wayland clipboard worker")?;
     ready_rx

@@ -76,7 +76,7 @@ fn config_home() -> Option<PathBuf> {
 }
 
 pub(crate) fn config_dir() -> Option<PathBuf> {
-    config_home().map(|home| home.join("elio"))
+    config_home().map(|home| home.join("filesquirrel"))
 }
 
 #[cfg(unix)]
@@ -105,11 +105,11 @@ fn platform_config_home(xdg_home: Option<&Path>, home: Option<&Path>) -> Option<
 
     #[cfg(target_os = "macos")]
     {
-        // Prefer XDG-style config on macOS only when it contains Elio config
-        // files, avoiding empty ~/.config/elio directories shadowing the native
+        // Prefer XDG-style config on macOS only when it contains Filesquirrel config
+        // files, avoiding empty ~/.config/filesquirrel directories shadowing the native
         // Application Support location.
         let xdg_home = home.join(".config");
-        let xdg_dir = xdg_home.join("elio");
+        let xdg_dir = xdg_home.join("filesquirrel");
         if xdg_dir.join("config.toml").is_file() || xdg_dir.join("theme.toml").is_file() {
             return Some(xdg_home);
         }
@@ -132,13 +132,13 @@ fn load_config_from_disk(override_path: Option<&Path>) -> anyhow::Result<Config>
         }
         Err(error) if is_override => {
             anyhow::bail!(
-                "elio: failed to read config from {}: {error}",
+                "filesquirrel: failed to read config from {}: {error}",
                 path.display()
             );
         }
         Err(error) => {
             eprintln!(
-                "elio: failed to read config from {}: {error}",
+                "filesquirrel: failed to read config from {}: {error}",
                 path.display()
             );
             return Ok(Config::default_config());
@@ -149,7 +149,7 @@ fn load_config_from_disk(override_path: Option<&Path>) -> anyhow::Result<Config>
         Ok(config) => config,
         Err(error) => {
             eprintln!(
-                "elio: failed to load config from {}: {error}",
+                "filesquirrel: failed to load config from {}: {error}",
                 path.display()
             );
             Config::default_config()
@@ -193,7 +193,7 @@ impl Config {
         if let Some(layout) = parsed.layout {
             match LayoutConfig::from_override(layout) {
                 Ok(layout) => resolved.layout = layout,
-                Err(error) => eprintln!("elio: invalid [layout.panes] config: {error}"),
+                Err(error) => eprintln!("filesquirrel: invalid [layout.panes] config: {error}"),
             }
         }
         if let Some(keys) = parsed.keys {

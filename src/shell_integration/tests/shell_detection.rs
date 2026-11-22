@@ -98,7 +98,7 @@ fn detected_pwsh_without_a_reported_path_is_refused_where_paths_are_reported() {
     let error = ensure_detected_pwsh_path(Shell::Pwsh, None, true)
         .expect_err("an unreported pwsh path should be refused")
         .to_string();
-    assert!(error.contains("elio shell install pwsh"), "{error}");
+    assert!(error.contains("fsq shell install pwsh"), "{error}");
 
     let detected = std::path::Path::new(r"C:\Program Files\PowerShell\7\pwsh.exe");
     assert!(ensure_detected_pwsh_path(Shell::Pwsh, Some(detected), true).is_ok());

@@ -10,7 +10,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-{label}-{unique}"))
 }
 
 fn shell_quote(value: &str) -> String {
@@ -32,7 +32,7 @@ fn uses_first_available_unix_backend() {
         &capture,
         &[
             ("/bin/sh", &["-c", &command][..]),
-            ("this-program-does-not-exist-elio", &[][..]),
+            ("this-program-does-not-exist-filesquirrel", &[][..]),
         ],
     );
 
@@ -65,7 +65,7 @@ fn skips_missing_unix_backend_and_tries_next() {
     let result = open_with_unix_backends(
         &capture,
         &[
-            ("this-program-does-not-exist-elio", &[][..]),
+            ("this-program-does-not-exist-filesquirrel", &[][..]),
             ("/bin/sh", &["-c", &command][..]),
         ],
     );
@@ -94,8 +94,8 @@ fn reports_when_all_unix_backends_are_missing() {
     let result = open_with_unix_backends(
         Path::new("/tmp/anything"),
         &[
-            ("this-program-does-not-exist-elio-a", &[][..]),
-            ("this-program-does-not-exist-elio-b", &[][..]),
+            ("this-program-does-not-exist-filesquirrel-a", &[][..]),
+            ("this-program-does-not-exist-filesquirrel-b", &[][..]),
         ],
     );
 

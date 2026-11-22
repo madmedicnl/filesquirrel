@@ -425,7 +425,7 @@ fn remove_deleted_restore_origins(names: &[String]) -> Result<(), String> {
 /// Returns the path used as a staging area for rename-first directory deletion.
 ///
 /// Uses a PID-scoped subdirectory of the XDG data dir:
-/// `~/.local/share/elio/cleanup/{pid}/` on Linux.  Scoping by PID means the
+/// `~/.local/share/filesquirrel/cleanup/{pid}/` on Linux.  Scoping by PID means the
 /// startup sweep can identify and reclaim entries from *previous* sessions by
 /// checking whether the subdirectory name matches the current PID, with no
 /// risk of a false positive from a file whose base name happens to embed the
@@ -435,7 +435,7 @@ fn staging_root_for(data_dir: Option<PathBuf>, effective_uid: u32) -> Option<Pat
     if effective_uid == 0 {
         return None;
     }
-    data_dir.map(|dir| dir.join("elio").join("cleanup"))
+    data_dir.map(|dir| dir.join("filesquirrel").join("cleanup"))
 }
 
 fn staging_root() -> Option<PathBuf> {
@@ -603,13 +603,13 @@ fn pid_is_alive(_pid: u32) -> bool {
 
 /// Move all targets to the OS trash in a single batched operation.
 ///
-/// On Linux, prefer `gio trash` so Elio uses the same Freedesktop/GVfs trash
+/// On Linux, prefer `gio trash` so Filesquirrel uses the same Freedesktop/GVfs trash
 /// backend as GNOME Files and other desktop-aware tools.  The Rust `trash`
 /// crate remains the fallback for systems without GIO, unsupported mounts, or
 /// command failures that leave sources untouched.
 ///
 /// Cancellation is checked once before the batch starts.  The batch itself
-/// is treated as atomic from Elio's perspective: once the OS call is in
+/// is treated as atomic from Filesquirrel's perspective: once the OS call is in
 /// flight it cannot be interrupted mid-way.  No intermediate progress
 /// results are sent; the UI chip stays at 0/N until the call returns.
 fn run_trash_batch(

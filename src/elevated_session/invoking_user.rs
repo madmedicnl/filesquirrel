@@ -18,7 +18,7 @@ pub(crate) const SESSION_ENVIRONMENT_KEYS: &[&str] = &[
     "DESKTOP_SESSION",
     "DISPLAY",
     "EDITOR",
-    "ELIO_ZOXIDE_OPTS",
+    "FSQ_ZOXIDE_OPTS",
     "FZF_DEFAULT_OPTS",
     "PATH",
     "VISUAL",
@@ -364,7 +364,7 @@ pub(crate) fn user_environment_value<'a>(user: &'a InvokingUser, name: &str) -> 
 fn invoking_user_environment(uid: libc::uid_t) -> Vec<(OsString, OsString)> {
     #[cfg(target_os = "linux")]
     {
-        // Do not fall back to root Elio's environment: if the trusted
+        // Do not fall back to root Filesquirrel's environment: if the trusted
         // same-user ancestor cannot be verified, omit session values.
         linux_ancestor_environment(uid).unwrap_or_default()
     }
@@ -381,7 +381,7 @@ fn invoking_user_environment(uid: libc::uid_t) -> Vec<(OsString, OsString)> {
 
 #[cfg(target_os = "linux")]
 fn linux_ancestor_environment(uid: libc::uid_t) -> Option<Vec<(OsString, OsString)>> {
-    // sudo/doas may strip desktop-session variables before Elio starts. Walk
+    // sudo/doas may strip desktop-session variables before Filesquirrel starts. Walk
     // only through privileged ancestors to the first process wholly owned by
     // the already-resolved invoking UID, then recover only the fixed allowlist.
     let mut pid = unsafe { libc::getppid() };

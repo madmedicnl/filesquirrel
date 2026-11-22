@@ -33,7 +33,7 @@ fn comic_zip_preview_uses_comic_info_without_archive_noise() {
               <Number>4</Number>
               <Year>2026</Year>
               <Writer>Regueiro</Writer>
-              <Publisher>Elio Press</Publisher>
+              <Publisher>Filesquirrel Press</Publisher>
               <Genre>Science Fiction</Genre>
             </ComicInfo>"#,
     )
@@ -83,7 +83,7 @@ fn comic_zip_preview_uses_comic_info_without_archive_noise() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts
@@ -125,7 +125,7 @@ fn comic_zip_preview_reads_comic_book_info_zip_comment() {
         .expect("failed to start page entry");
     zip.write_all(b"page").expect("failed to write page entry");
     zip.set_comment(
-        r#"{"appID":"FixtureReader/1","ComicBookInfo/1.0":{"series":"Aurora Riders","title":"First Light","issue":"1","publisher":"Elio Press","publicationYear":1958,"genre":"Sci-Fi","credits":[{"role":"Writer","person":"Lee Maven"}]}}"#,
+        r#"{"appID":"FixtureReader/1","ComicBookInfo/1.0":{"series":"Aurora Riders","title":"First Light","issue":"1","publisher":"Filesquirrel Press","publicationYear":1958,"genre":"Sci-Fi","credits":[{"role":"Writer","person":"Lee Maven"}]}}"#,
     )
     .expect("failed to set comic zip comment");
     zip.finish().expect("failed to finish comic zip");
@@ -161,7 +161,7 @@ fn comic_zip_preview_reads_comic_book_info_zip_comment() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts
@@ -198,7 +198,7 @@ fn comic_zip_preview_reads_comet_xml_metadata() {
               <series>Orbital Stories</series>
               <issue>5</issue>
               <volume>2</volume>
-              <publisher>Elio Press</publisher>
+              <publisher>Filesquirrel Press</publisher>
               <date>1994-11-05</date>
               <genre>Science Fiction</genre>
             </comet>"#,
@@ -261,7 +261,7 @@ fn comic_zip_preview_reads_metron_info_metadata() {
         br#"<?xml version="1.0" encoding="utf-8"?>
             <MetronInfo>
               <Publisher>
-                <Name>Elio Press</Name>
+                <Name>Filesquirrel Press</Name>
               </Publisher>
               <Series>
                 <Name>Signal Hammer</Name>
@@ -330,7 +330,7 @@ fn comic_zip_preview_reads_metron_info_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts
@@ -382,7 +382,7 @@ fn comic_zip_preview_reads_acbf_metadata() {
                   <sequence title="Futuristic Tales" volume="1">3</sequence>
                 </book-info>
                 <publish-info>
-                  <publisher>Elio Press</publisher>
+                  <publisher>Filesquirrel Press</publisher>
                   <publish-date value="2007-02-01">February 2007</publish-date>
                 </publish-info>
               </meta-data>
@@ -427,7 +427,7 @@ fn comic_zip_preview_reads_acbf_metadata() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts

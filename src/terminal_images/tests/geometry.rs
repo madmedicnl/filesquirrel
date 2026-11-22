@@ -52,7 +52,7 @@ fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-terminal-image-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-terminal-image-{label}-{unique}"))
 }
 
 fn write_test_png(path: &std::path::Path, width_px: u32, height_px: u32) {

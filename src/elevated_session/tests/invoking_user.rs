@@ -54,7 +54,7 @@ fn invoking_user_xdg_home_accepts_user_owned_absolute_path() {
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system time should follow the Unix epoch")
         .as_nanos();
-    let base = std::env::temp_dir().join(format!("elio-xdg-home-{}-{unique}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("filesquirrel-xdg-home-{}-{unique}", std::process::id()));
     std::fs::create_dir(&base).expect("failed to create user-owned XDG test directory");
     let candidate = base.join("config");
 
@@ -162,7 +162,7 @@ fn doas_claim_resolves_users_by_uid() {
     assert_eq!(doas_identity_claim(Some(&root.name)), IdentityClaim::Root);
     assert_eq!(doas_identity_claim(None), IdentityClaim::Absent);
     assert_eq!(
-        doas_identity_claim(Some(OsStr::new("elio-user-that-does-not-exist"))),
+        doas_identity_claim(Some(OsStr::new("filesquirrel-user-that-does-not-exist"))),
         IdentityClaim::Invalid
     );
 }
@@ -227,7 +227,7 @@ fn normal_environment_remains_unchanged() {
 #[test]
 fn linux_environment_parser_keeps_only_allowlisted_values() {
     let environment = parse_allowlisted_environment(
-        b"HOME=/root\0DISPLAY=:0\0EDITOR=nvim --clean\0ELIO_ZOXIDE_OPTS=--no-mouse\0FZF_DEFAULT_OPTS=--height=40%\0SUDO_UID=1000\0",
+        b"HOME=/root\0DISPLAY=:0\0EDITOR=nvim --clean\0FSQ_ZOXIDE_OPTS=--no-mouse\0FZF_DEFAULT_OPTS=--height=40%\0SUDO_UID=1000\0",
     );
 
     assert_eq!(
@@ -236,7 +236,7 @@ fn linux_environment_parser_keeps_only_allowlisted_values() {
             (OsString::from("DISPLAY"), OsString::from(":0")),
             (OsString::from("EDITOR"), OsString::from("nvim --clean")),
             (
-                OsString::from("ELIO_ZOXIDE_OPTS"),
+                OsString::from("FSQ_ZOXIDE_OPTS"),
                 OsString::from("--no-mouse"),
             ),
             (

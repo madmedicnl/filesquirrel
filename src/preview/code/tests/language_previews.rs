@@ -5,7 +5,7 @@ fn generic_lockfile_uses_code_renderer() {
     let root = temp_path("lock");
     fs::create_dir_all(&root).expect("failed to create temp root");
     let path = root.join("deps.lock");
-    fs::write(&path, "[packages]\nelio=1.0.0\n").expect("failed to write lockfile");
+    fs::write(&path, "[packages]\nfilesquirrel=1.0.0\n").expect("failed to write lockfile");
 
     let preview = build_preview(&file_entry(path));
 
@@ -16,7 +16,7 @@ fn generic_lockfile_uses_code_renderer() {
             .lines
             .iter()
             .flat_map(|line| line.spans.iter())
-            .any(|span| span.content.contains("elio"))
+            .any(|span| span.content.contains("filesquirrel"))
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
@@ -56,7 +56,7 @@ fn html_preview_uses_code_renderer() {
     let path = root.join("index.html");
     fs::write(
         &path,
-        "<!DOCTYPE html>\n<div class=\"app\" data-id=\"42\">elio</div>\n",
+        "<!DOCTYPE html>\n<div class=\"app\" data-id=\"42\">filesquirrel</div>\n",
     )
     .expect("failed to write html");
 

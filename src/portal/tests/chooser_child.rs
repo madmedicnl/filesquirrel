@@ -33,6 +33,6 @@ fn unsupported_platform_does_not_start_the_chooser_runtime() {
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]
 #[test]
 fn preserves_non_utf8_initial_path_bytes() {
-    let path = path_from_bytes(b"/tmp/elio-\xff".to_vec());
-    assert_eq!(path_bytes(path), b"/tmp/elio-\xff");
+    let path = path_from_bytes(b"/tmp/filesquirrel-\xff".to_vec());
+    assert_eq!(path_bytes(path), b"/tmp/filesquirrel-\xff");
 }

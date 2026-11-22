@@ -10,7 +10,7 @@ fn unique_dir(label: &str) -> PathBuf {
         .unwrap_or_default()
         .subsec_nanos();
     std::env::temp_dir().join(format!(
-        "elio-mime-test-{label}-{}-{nanos}",
+        "filesquirrel-mime-test-{label}-{}-{nanos}",
         std::process::id()
     ))
 }
@@ -107,7 +107,7 @@ fn returns_none_for_unknown_extension() {
     write_globs2(&dir, "50:text/plain:*.txt\n");
 
     let result = mime_from_data_dirs(
-        Path::new("/tmp/file.xyzzy_elio_test"),
+        Path::new("/tmp/file.xyzzy_filesquirrel_test"),
         std::slice::from_ref(&dir),
     );
     let _ = fs::remove_dir_all(&dir);

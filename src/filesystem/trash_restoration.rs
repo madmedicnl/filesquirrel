@@ -26,7 +26,7 @@ static RESTORE_ORIGINS_PROCESS_LOCK: std::sync::Mutex<()> = std::sync::Mutex::ne
 ///   sibling `Trash/info/<name>.trashinfo` file must exist.  The original path
 ///   is read from that file and the item is moved back.
 ///
-/// - **macOS `~/.Trash`**: Elio reads the original location from its own
+/// - **macOS `~/.Trash`**: Filesquirrel reads the original location from its own
 ///   restore-origins store, falling back to Finder's `.DS_Store` metadata,
 ///   then moves the item back directly.
 ///
@@ -41,7 +41,7 @@ pub(crate) fn restore_trash_item(entry_path: &Path) -> anyhow::Result<()> {
         return restore_trash_item_freedesktop(entry_path, info_dir);
     }
 
-    // macOS: no .trashinfo metadata; use Elio's restore-origins store or
+    // macOS: no .trashinfo metadata; use Filesquirrel's restore-origins store or
     // Finder's .DS_Store metadata.
     #[cfg(target_os = "macos")]
     {
@@ -175,11 +175,11 @@ fn move_to_original_path(entry_path: &Path, original: &Path) -> anyhow::Result<(
 // ---------------------------------------------------------------------------
 // trash 5.2.6 defaults to asking Finder to move files to Trash through
 // `osascript`. Finder's Put Back metadata is private and `.DS_Store` ptbL/ptbN
-// records are not reliable enough for Elio's direct restore implementation.
+// records are not reliable enough for Filesquirrel's direct restore implementation.
 //
-// To work around this, whenever Elio trashes a file it immediately records
+// To work around this, whenever Filesquirrel trashes a file it immediately records
 // the original path in its own JSON store at
-//   ~/Library/Application Support/elio/trash-origins.json
+//   ~/Library/Application Support/filesquirrel/trash-origins.json
 // keyed by the actual filename assigned in ~/.Trash.  Restore checks this store
 // first.  The DS_Store parser is kept as a fallback for files trashed
 // directly by Finder (which does write ptbL).
@@ -187,7 +187,7 @@ fn move_to_original_path(entry_path: &Path, original: &Path) -> anyhow::Result<(
 /// Returns the path to the restore-origins metadata store.
 #[cfg(target_os = "macos")]
 fn restore_origins_path() -> Option<PathBuf> {
-    dirs::data_dir().map(|d| d.join("elio").join("trash-origins.json"))
+    dirs::data_dir().map(|d| d.join("filesquirrel").join("trash-origins.json"))
 }
 
 /// Records `(actual_trash_name, original_path)` pairs in the restore-origins
@@ -207,7 +207,7 @@ pub(crate) fn save_restore_origins_checked(
 
 #[cfg(target_os = "macos")]
 fn restore_trash_times_path() -> Option<PathBuf> {
-    dirs::data_dir().map(|d| d.join("elio").join("trash-times.json"))
+    dirs::data_dir().map(|d| d.join("filesquirrel").join("trash-times.json"))
 }
 
 #[cfg(target_os = "macos")]
@@ -438,7 +438,7 @@ fn restore_origin_from_map(
 
 #[cfg(any(test, target_os = "macos"))]
 /// Holds the complete metadata transaction under both a process-wide mutex
-/// and a stable sidecar file lock shared by independent Elio/helper processes.
+/// and a stable sidecar file lock shared by independent Filesquirrel/helper processes.
 fn with_restore_origins_transaction<T>(
     path: &Path,
     operation: impl FnOnce() -> anyhow::Result<T>,
@@ -508,7 +508,7 @@ fn write_restore_origins_atomically(path: &Path, contents: &[u8]) -> std::io::Re
     let process_id = std::process::id();
 
     for attempt in 0..100 {
-        let temp_path = parent.join(format!(".{file_name}.elio-tmp-{process_id}-{attempt}"));
+        let temp_path = parent.join(format!(".{file_name}.filesquirrel-tmp-{process_id}-{attempt}"));
         let mut options = fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]
@@ -566,8 +566,8 @@ fn perform_restore(entry_path: &Path, original_path: &Path) -> anyhow::Result<()
         .with_context(|| format!("cannot move {:?} to {:?}", entry_path, original_path))
 }
 
-/// macOS-specific restore.  Checks the Elio restore-origins store first
-/// (populated whenever Elio trashes a file), then falls back to parsing
+/// macOS-specific restore.  Checks the Filesquirrel restore-origins store first
+/// (populated whenever Filesquirrel trashes a file), then falls back to parsing
 /// `.DS_Store` for files trashed directly by Finder.
 #[cfg(target_os = "macos")]
 fn restore_trash_item_macos(entry_path: &Path) -> anyhow::Result<String> {
@@ -595,7 +595,7 @@ fn restore_trash_item_macos(entry_path: &Path) -> anyhow::Result<String> {
     if !ds_store_path.exists() {
         anyhow::bail!(
             "no Put Back metadata found for \"{file_name}\" \
-             (the file was not trashed via Finder or Elio)"
+             (the file was not trashed via Finder or Filesquirrel)"
         );
     }
 
@@ -606,7 +606,7 @@ fn restore_trash_item_macos(entry_path: &Path) -> anyhow::Result<String> {
         macos_ds_store_find_ptb(&data, file_name).ok_or_else(|| {
             anyhow::anyhow!(
                 "no Put Back metadata found for \"{file_name}\" \
-                 (the file was not trashed via Finder or Elio)"
+                 (the file was not trashed via Finder or Filesquirrel)"
             )
         })?;
 

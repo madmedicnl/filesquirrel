@@ -9,7 +9,7 @@ only a shim; the real packaging logic stays here.
 ## Local SRPM test
 
 ```bash
-make -f .copr/Makefile srpm outdir=/tmp/elio-copr-srpm spec=packaging/fedora/elio.spec release=1
+make -f .copr/Makefile srpm outdir=/tmp/filesquirrel-copr-srpm spec=packaging/fedora/filesquirrel.spec release=1
 ```
 
 ## Manual COPR test build
@@ -17,8 +17,8 @@ make -f .copr/Makefile srpm outdir=/tmp/elio-copr-srpm spec=packaging/fedora/eli
 Build an SRPM locally from the current checkout, then submit that SRPM to COPR:
 
 ```bash
-make -f .copr/Makefile srpm outdir=/tmp/elio-copr-srpm spec=packaging/fedora/elio.spec release=1
-copr-cli build elio /tmp/elio-copr-srpm/elio-*.src.rpm
+make -f .copr/Makefile srpm outdir=/tmp/filesquirrel-copr-srpm spec=packaging/fedora/filesquirrel.spec release=1
+copr-cli build filesquirrel /tmp/filesquirrel-copr-srpm/filesquirrel-*.src.rpm
 ```
 
 Use a higher `release=` value for same-version packaging-only rebuilds that

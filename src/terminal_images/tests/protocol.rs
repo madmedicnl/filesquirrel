@@ -17,7 +17,7 @@ fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-inline-image-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-inline-image-{label}-{unique}"))
 }
 
 fn terminal_env_lock() -> std::sync::MutexGuard<'static, ()> {

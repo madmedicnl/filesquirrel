@@ -101,10 +101,10 @@ fn enabled_generic_source_preview_specs_use_syntect() {
         ),
         ("python", "class Greeter:\n    pass\n"),
         ("ruby", "class Greeter\nend\n"),
-        ("lua", "local name = \"elio\"\n"),
+        ("lua", "local name = \"filesquirrel\"\n"),
         ("make", "build:\n\tcc main.c\n"),
         ("bash", "export PATH=\"$HOME/bin:$PATH\"\n"),
-        ("html", "<div class=\"app\">elio</div>\n"),
+        ("html", "<div class=\"app\">filesquirrel</div>\n"),
         ("xml", "<layout id=\"main\" />\n"),
         ("css", ".app { color: #fff; }\n"),
         ("scss", "$fg: #fff;\n.button { color: $fg; }\n"),
@@ -112,15 +112,15 @@ fn enabled_generic_source_preview_specs_use_syntect() {
         ("less", "@fg: #fff;\n.button { color: @fg; }\n"),
         (
             "astro",
-            "---\nconst title = \"Elio\";\n---\n<h1>{title}</h1>\n",
+            "---\nconst title = \"Filesquirrel\";\n---\n<h1>{title}</h1>\n",
         ),
         (
             "nix",
-            "{ description = \"elio\"; outputs = { self }: { packages.default = self; }; }\n",
+            "{ description = \"filesquirrel\"; outputs = { self }: { packages.default = self; }; }\n",
         ),
         (
             "cmake",
-            "cmake_minimum_required(VERSION 3.28)\nproject(elio)\n",
+            "cmake_minimum_required(VERSION 3.28)\nproject(filesquirrel)\n",
         ),
         (
             "qml",
@@ -253,7 +253,7 @@ fn golden_code_previews_keep_expected_text_layout_across_backends() {
 
     let custom_preview = render_code_preview(
         PreviewSpec::code("jsonc", CodeBackend::Custom(CustomCodeKind::Jsonc), None),
-        "{\n  // keep me\n  \"name\": \"elio\"\n}\n",
+        "{\n  // keep me\n  \"name\": \"filesquirrel\"\n}\n",
         true,
         20,
         &|| false,
@@ -263,7 +263,7 @@ fn golden_code_previews_keep_expected_text_layout_across_backends() {
         vec![
             "  1 {".to_string(),
             "  2   // keep me".to_string(),
-            "  3   \"name\": \"elio\"".to_string(),
+            "  3   \"name\": \"filesquirrel\"".to_string(),
             "  4 }".to_string(),
         ]
     );

@@ -36,9 +36,9 @@ fn head_watch_refreshes_same_commit_switches_in_root_nested_and_linked_worktree(
         &root,
         &[
             "-c",
-            "user.name=elio tests",
+            "user.name=filesquirrel tests",
             "-c",
-            "user.email=elio@example.invalid",
+            "user.email=filesquirrel@example.invalid",
             "commit",
             "--allow-empty",
             "-m",
@@ -107,7 +107,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-git-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-git-{label}-{unique}"))
 }
 
 fn git_available() -> bool {
@@ -148,9 +148,9 @@ fn current_status_marks_untracked_files_dirty() {
         &root,
         &[
             "-c",
-            "user.name=elio tests",
+            "user.name=filesquirrel tests",
             "-c",
-            "user.email=elio@example.invalid",
+            "user.email=filesquirrel@example.invalid",
             "commit",
             "-m",
             "initial",

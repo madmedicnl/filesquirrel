@@ -175,7 +175,7 @@ fn archive_asset_cache_path(
         .map(|metadata| metadata.len())
         .hash(&mut hasher);
     modified.hash(&mut hasher);
-    let cache_dir = env::temp_dir().join("elio-archive-asset");
+    let cache_dir = env::temp_dir().join("filesquirrel-archive-asset");
     fs::create_dir_all(&cache_dir).ok()?;
     Some(cache_dir.join(format!("comic-{:016x}.{extension}", hasher.finish())))
 }

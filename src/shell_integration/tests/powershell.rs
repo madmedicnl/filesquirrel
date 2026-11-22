@@ -13,7 +13,7 @@ fn fake_pwsh(reported: &str) -> Command {
 
     static NEXT_SCRIPT: AtomicUsize = AtomicUsize::new(0);
     let script = std::env::temp_dir().join(format!(
-        "elio-fake-pwsh-{}-{}.sh",
+        "filesquirrel-fake-pwsh-{}-{}.sh",
         std::process::id(),
         NEXT_SCRIPT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -87,7 +87,7 @@ fn ensure_supported_version_rejects_unreadable_versions() {
 
 #[test]
 fn ensure_supported_version_reports_a_missing_powershell() {
-    let error = ensure_supported_version(Command::new("elio-test-missing-pwsh"))
+    let error = ensure_supported_version(Command::new("filesquirrel-test-missing-pwsh"))
         .expect_err("a missing pwsh should be rejected")
         .to_string();
 

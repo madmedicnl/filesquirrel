@@ -22,7 +22,7 @@ pub(super) fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-preview-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-preview-{label}-{unique}"))
 }
 
 pub(super) fn file_entry(path: PathBuf) -> Entry {
@@ -150,13 +150,13 @@ pub(super) fn sample_iso_descriptors() -> Vec<u8> {
     primary[0] = 1;
     primary[1..6].copy_from_slice(b"CD001");
     primary[6] = 1;
-    write_iso_field(primary, 8, 40, "ELIO_SYS");
-    write_iso_field(primary, 40, 72, "ELIO_INSTALL");
+    write_iso_field(primary, 8, 40, "FSQ_SYS");
+    write_iso_field(primary, 40, 72, "FSQ_INSTALL");
     put_iso_u32_le(primary, 80, 640);
     put_iso_u16_le(primary, 128, archive_preview::ISO_SECTOR_SIZE as u16);
-    write_iso_field(primary, 318, 446, "Elio Publisher");
-    write_iso_field(primary, 446, 574, "Elio Builder");
-    write_iso_field(primary, 574, 702, "Elio Image Tool");
+    write_iso_field(primary, 318, 446, "Filesquirrel Publisher");
+    write_iso_field(primary, 446, 574, "Filesquirrel Builder");
+    write_iso_field(primary, 574, 702, "Filesquirrel Image Tool");
     write_iso_field(primary, 813, 830, "20260311090000000");
     write_iso_field(primary, 830, 847, "20260311101500000");
     write_iso_field(primary, 864, 881, "20260312000000000");

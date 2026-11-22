@@ -39,8 +39,8 @@ const IDLE_POLL_INTERVAL: Duration = Duration::from_millis(100);
 const ACTIVE_SCROLL_POLL_INTERVAL: Duration = Duration::from_millis(12);
 const WINDOWS_TERMINAL_ACTIVE_POLL_INTERVAL: Duration = Duration::from_millis(24);
 const RELATIVE_TIME_REFRESH_INTERVAL: Duration = Duration::from_secs(1);
-const KITTY_ELIO_ACTIVE: &str = "\x1b]1337;SetUserVar=elio=MQ==\x07";
-const KITTY_ELIO_INACTIVE: &str = "\x1b]1337;SetUserVar=elio\x07";
+const KITTY_FSQ_ACTIVE: &str = "\x1b]1337;SetUserVar=filesquirrel=MQ==\x07";
+const KITTY_FSQ_INACTIVE: &str = "\x1b]1337;SetUserVar=filesquirrel\x07";
 
 #[derive(Debug)]
 struct AppExit {
@@ -87,7 +87,7 @@ fn try_init_terminal() -> Result<(AppTerminal, Drainer, kitty_dnd::KittyDndRunti
         "\x1b[?1000h\x1b[?1002h\x1b[?1003h\x1b[?1006h"
     )?;
     write!(terminal_output, "\x1b[>4;1m")?;
-    set_kitty_elio_active(&mut terminal_output, true)?;
+    set_kitty_filesquirrel_active(&mut terminal_output, true)?;
 
     if kitty_dnd.is_enabled() {
         write!(
@@ -120,15 +120,15 @@ fn terminal_output_handles() -> io::Result<(Box<dyn Write + Send>, Box<dyn Write
     Ok((Box::new(io::stdout()), Box::new(io::stdout())))
 }
 
-fn set_kitty_elio_active<W: Write>(writer: &mut W, active: bool) -> io::Result<()> {
+fn set_kitty_filesquirrel_active<W: Write>(writer: &mut W, active: bool) -> io::Result<()> {
     if std::env::var_os("KITTY_WINDOW_ID").is_none() {
         return Ok(());
     }
 
     writer.write_all(if active {
-        KITTY_ELIO_ACTIVE.as_bytes()
+        KITTY_FSQ_ACTIVE.as_bytes()
     } else {
-        KITTY_ELIO_INACTIVE.as_bytes()
+        KITTY_FSQ_INACTIVE.as_bytes()
     })
 }
 
@@ -144,7 +144,7 @@ fn suspend_terminal(
     kitty_dnd: &kitty_dnd::KittyDndRuntime,
 ) -> Result<()> {
     let backend = terminal.backend_mut();
-    set_kitty_elio_active(backend, false)?;
+    set_kitty_filesquirrel_active(backend, false)?;
     if kitty_dnd.is_enabled() {
         write!(backend, "{}", kitty_dnd::disable_sequence())?;
     }
@@ -188,7 +188,7 @@ fn resume_terminal(
         )?;
         write!(backend, "\x1b[?1000h\x1b[?1002h\x1b[?1003h\x1b[?1006h")?;
         write!(backend, "\x1b[>4;1m")?;
-        set_kitty_elio_active(backend, true)?;
+        set_kitty_filesquirrel_active(backend, true)?;
         if kitty_dnd.is_enabled() {
             write!(
                 backend,
@@ -211,7 +211,7 @@ fn restore_terminal(
     kitty_dnd: &kitty_dnd::KittyDndRuntime,
 ) -> Result<()> {
     let backend = terminal.backend_mut();
-    set_kitty_elio_active(backend, false)?;
+    set_kitty_filesquirrel_active(backend, false)?;
     if kitty_dnd.is_enabled() {
         write!(backend, "{}", kitty_dnd::disable_sequence())?;
     }
@@ -236,7 +236,7 @@ fn restore_terminal(
 
 fn cleanup_terminal_state() -> io::Result<()> {
     if let Ok((mut terminal_output, _)) = terminal_output_handles() {
-        let _ = set_kitty_elio_active(&mut terminal_output, false);
+        let _ = set_kitty_filesquirrel_active(&mut terminal_output, false);
         let _ = write!(terminal_output, "\x1b[>4;0m");
         let _ = write!(terminal_output, "{}", kitty_dnd::disable_sequence());
         let _ = write!(
@@ -484,7 +484,7 @@ fn run_app(
     // Enable terminal image previews. Detection handles the current policy:
     // Kitty, Ghostty, Warp, WezTerm, iTerm2, and Konsole auto-enable supported
     // image protocols;
-    // ELIO_IMAGE_PREVIEWS=1 force-enables Kitty graphics on otherwise unrecognized terminals.
+    // FSQ_IMAGE_PREVIEWS=1 force-enables Kitty graphics on otherwise unrecognized terminals.
     // All image bytes are routed through terminal.backend_mut() so they never bypass
     // crossterm and cannot corrupt mouse reporting.
     app.enable_terminal_image_previews();
@@ -532,7 +532,7 @@ fn run_app(
         // being the active pane (verified: switching panes — not just windows —
         // sends \e[O), and again when another GUI app steals the outer terminal's
         // focus. In a tiled tmux layout that is most of the time, so gating these on
-        // focus made elio appear frozen — in-flight previews, directory loads, and
+        // focus made filesquirrel appear frozen — in-flight previews, directory loads, and
         // filesystem changes never landed until focus returned. Drawing stays cheap
         // when idle because it only runs when `dirty`, which is set solely by real
         // state changes; an unfocused, idle pane sets nothing dirty and never draws.
@@ -685,13 +685,13 @@ fn run_app(
                     next_input = input_reader.try_read()?;
                     continue;
                 };
-                if std::env::var_os("ELIO_LOG_MOUSE").is_some()
+                if std::env::var_os("FSQ_LOG_MOUSE").is_some()
                     && let Event::Mouse(m) = &event
                 {
                     let _ = std::fs::OpenOptions::new()
                         .create(true)
                         .append(true)
-                        .open(std::env::temp_dir().join("elio-mouse.log"))
+                        .open(std::env::temp_dir().join("filesquirrel-mouse.log"))
                         .and_then(|mut f| {
                             writeln!(f, "{:?} col={} row={}", m.kind, m.column, m.row)
                         });

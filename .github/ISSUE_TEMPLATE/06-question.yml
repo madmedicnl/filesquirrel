@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this when you are not sure whether the behavior is a bug or when you need help understanding an `elio` workflow.
+        Use this when you are not sure whether the behavior is a bug or when you need help understanding an `fsq` workflow.
 
         For suspected vulnerabilities, use private vulnerability reporting instead.
   - type: textarea
@@ -20,6 +20,6 @@ body:
     id: context
     attributes:
       label: Additional Context
-      description: Include commands, config, docs, workarounds, elio version, OS, terminal, or install source if relevant.
+      description: Include commands, config, docs, workarounds, filesquirrel version, OS, terminal, or install source if relevant.
     validations:
       required: false

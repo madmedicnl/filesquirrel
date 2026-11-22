@@ -68,7 +68,7 @@ fn empty_xdg_data_home_uses_its_default() {
 
 fn temporary_root(label: &str) -> PathBuf {
     let path = env::temp_dir().join(format!(
-        "elio-portal-frontend-{label}-{}-{}",
+        "filesquirrel-portal-frontend-{label}-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

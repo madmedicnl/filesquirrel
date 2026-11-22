@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn rendered_syntect_colors_only_use_elio_code_palette() {
+fn rendered_syntect_colors_only_use_filesquirrel_code_palette() {
     let allowed = palette_colors();
     let rendered = render_syntect_code_preview(
         "rust",
@@ -17,7 +17,7 @@ fn rendered_syntect_colors_only_use_elio_code_palette() {
             if let Some(color) = span.style.fg {
                 assert!(
                     allowed.contains(&color),
-                    "found non-Elio syntect color {color:?} in span {:?}",
+                    "found non-Filesquirrel syntect color {color:?} in span {:?}",
                     span.content
                 );
             }
@@ -26,7 +26,7 @@ fn rendered_syntect_colors_only_use_elio_code_palette() {
 }
 
 #[test]
-fn rendered_syntect_tokens_map_to_elio_semantic_roles() {
+fn rendered_syntect_tokens_map_to_filesquirrel_semantic_roles() {
     let palette = theme::code_preview_palette();
     let rust = render_syntect_code_preview(
         "rust",
@@ -56,7 +56,7 @@ fn rendered_syntect_tokens_map_to_elio_semantic_roles() {
     );
 
     let html =
-        render_syntect_code_preview("html", "<div class=\"app\">elio</div>\n", true, 20, &|| {
+        render_syntect_code_preview("html", "<div class=\"app\">filesquirrel</div>\n", true, 20, &|| {
             false
         })
         .expect("html syntax should render through syntect");
@@ -106,7 +106,7 @@ fn qml_tokens_map_to_semantic_roles() {
 #[test]
 fn sh_tokens_map_to_semantic_roles() {
     let palette = theme::code_preview_palette();
-    let sample = "NAME=elio\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n";
+    let sample = "NAME=filesquirrel\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n";
     let rendered = render_syntect_code_preview("sh", sample, true, 20, &|| false)
         .expect("sh syntax should render through syntect");
     let scopes = token_scopes("sh", sample);
@@ -172,7 +172,7 @@ fn diff_tokens_map_to_theme_palette_roles() {
 #[test]
 fn bash_tokens_map_to_semantic_roles() {
     let palette = theme::code_preview_palette();
-    let sample = "NAME=elio\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n";
+    let sample = "NAME=filesquirrel\nif [ -n \"$HOME\" ]; then\n  echo \"$NAME\"\nfi # done\n";
     let rendered = render_syntect_code_preview("bash", sample, true, 20, &|| false)
         .expect("bash syntax should render through syntect");
     let scopes = token_scopes("bash", sample);
@@ -286,7 +286,7 @@ fn sh_heredoc_markers_and_pipeline_commands_map_to_semantic_roles() {
 #[test]
 fn sh_export_like_builtins_keep_assignment_context_for_following_names() {
     let palette = theme::code_preview_palette();
-    let sample = "export PATH=\"$HOME/bin\"\nreadonly NAME=elio\nlocal count=1\n";
+    let sample = "export PATH=\"$HOME/bin\"\nreadonly NAME=filesquirrel\nlocal count=1\n";
     let rendered = render_syntect_code_preview("sh", sample, true, 20, &|| false)
         .expect("sh syntax should render through shell-aware renderer");
 

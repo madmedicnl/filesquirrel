@@ -21,7 +21,7 @@ fn direct_syntect_rendering_supports_registry_canonical_ids() {
 fn clojure_support_renders_through_curated_syntect_bundle() {
     let rendered = render_syntect_code_preview(
         "clojure",
-        "(ns elio.core)\n(defn greet [name] (str \"hi \" name))\n",
+        "(ns filesquirrel.core)\n(defn greet [name] (str \"hi \" name))\n",
         true,
         20,
         &|| false,
@@ -38,7 +38,7 @@ fn clojure_support_renders_through_curated_syntect_bundle() {
 fn fortran_support_renders_through_curated_syntect_bundle() {
     let rendered = render_syntect_code_preview(
         "fortran",
-        "program elio\n  implicit none\n  print *, \"hello\"\nend program elio\n",
+        "program filesquirrel\n  implicit none\n  print *, \"hello\"\nend program filesquirrel\n",
         true,
         20,
         &|| false,
@@ -55,7 +55,7 @@ fn fortran_support_renders_through_curated_syntect_bundle() {
 fn cobol_support_renders_through_curated_syntect_bundle() {
     let rendered = render_syntect_code_preview(
         "cobol",
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ELIOTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n           STOP RUN.\n",
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FSQTEST.\n       PROCEDURE DIVISION.\n           DISPLAY \"HELLO\".\n           STOP RUN.\n",
         true,
         20,
         &|| false,

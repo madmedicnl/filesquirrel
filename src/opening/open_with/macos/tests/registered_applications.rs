@@ -4,7 +4,7 @@ use super::*;
 fn discover_returns_apps_for_plain_text_file() {
     // Every macOS system has at least one app registered for .txt
     // (TextEdit ships with the OS and handles plain text).
-    let tmp = std::env::temp_dir().join("elio-macos-open-with-test.txt");
+    let tmp = std::env::temp_dir().join("filesquirrel-macos-open-with-test.txt");
     std::fs::write(&tmp, "hello").expect("write temp file");
 
     let apps = applications_for(&tmp);
@@ -38,7 +38,7 @@ fn discover_returns_apps_for_plain_text_file() {
 
 #[test]
 fn default_app_is_sorted_first_when_present() {
-    let tmp = std::env::temp_dir().join("elio-macos-sort-test.txt");
+    let tmp = std::env::temp_dir().join("filesquirrel-macos-sort-test.txt");
     std::fs::write(&tmp, "hello").expect("write temp file");
     let apps = applications_for(&tmp);
     let _ = std::fs::remove_file(&tmp);

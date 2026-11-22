@@ -5,7 +5,7 @@ use std::{
 };
 fn root(label: &str) -> PathBuf {
     let path = env::temp_dir().join(format!(
-        "elio-routing-{label}-{}",
+        "filesquirrel-routing-{label}-{}",
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
@@ -18,7 +18,7 @@ fn paths(root: &Path, desktops: &[&str]) -> Paths {
     let config_home = root.join("config");
     Paths {
         config_home: config_home.clone(),
-        state: root.join("state/elio/portal-routing.json"),
+        state: root.join("state/filesquirrel/portal-routing.json"),
         search: vec![config_home, root.join("etc"), root.join("share")],
         desktops: desktops
             .iter()
@@ -67,7 +67,7 @@ fn system_source_becomes_complete_user_override() {
     let target = target(&paths).unwrap();
     assert!(target.created);
     assert_eq!(target.source, Some(source_path));
-    let (changed, _) = replace(&source(target.source.as_ref().unwrap()).unwrap(), "elio").unwrap();
+    let (changed, _) = replace(&source(target.source.as_ref().unwrap()).unwrap(), "filesquirrel").unwrap();
     assert!(changed.contains("default=gtk"));
     assert!(changed.contains("Settings=gtk"));
     fs::remove_dir_all(root).unwrap();
@@ -118,7 +118,7 @@ fn readonly_user_link_is_not_replaced() {
 #[test]
 fn preserves_comments_and_restores_absent_key() {
     let before = "[preferred] # keep\ndefault = gtk # keep\n[other]\nkey=value\n";
-    let (enabled, previous) = replace(before, "elio").unwrap();
+    let (enabled, previous) = replace(before, "filesquirrel").unwrap();
     assert_eq!(previous, None);
     assert!(enabled.contains("default = gtk # keep"));
     assert_eq!(restore(&enabled, None).unwrap(), before);
@@ -134,7 +134,7 @@ fn enable_then_disable_restores_only_filechooser_after_unrelated_drift() {
         "[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.FileChooser=gtk\n",
     );
     enable_at(&paths).unwrap();
-    assert!(source(&file).unwrap().contains("FileChooser=elio"));
+    assert!(source(&file).unwrap().contains("FileChooser=filesquirrel"));
     fs::write(&file, format!("{}# user change\n", source(&file).unwrap())).unwrap();
     assert!(disable_at(&paths).unwrap());
     let restored = source(&file).unwrap();
@@ -200,7 +200,7 @@ fn enabling_hyprland_does_not_change_gnome_routing() {
     enable_at(&hyprland).unwrap();
 
     assert_eq!(source(&gnome_file).unwrap(), gnome_before);
-    assert!(source(&hyprland_file).unwrap().contains("FileChooser=elio"));
+    assert!(source(&hyprland_file).unwrap().contains("FileChooser=filesquirrel"));
     assert_eq!(state(&gnome.state).unwrap().unwrap().records.len(), 1);
     fs::remove_dir_all(root).unwrap();
 }
@@ -222,7 +222,7 @@ fn enabling_gnome_does_not_change_hyprland_routing() {
 
     enable_at(&gnome).unwrap();
 
-    assert!(source(&gnome_file).unwrap().contains("FileChooser=elio"));
+    assert!(source(&gnome_file).unwrap().contains("FileChooser=filesquirrel"));
     assert_eq!(source(&hyprland_file).unwrap(), hyprland_before);
     assert_eq!(state(&hyprland.state).unwrap().unwrap().records.len(), 1);
     fs::remove_dir_all(root).unwrap();
@@ -253,7 +253,7 @@ fn enabling_multiple_desktops_keeps_each_owned_route() {
 
     let state = state(&gnome.state).unwrap().unwrap();
     assert_eq!(source(&gnome_file).unwrap(), enabled_gnome);
-    assert!(source(&hyprland_file).unwrap().contains("FileChooser=elio"));
+    assert!(source(&hyprland_file).unwrap().contains("FileChooser=filesquirrel"));
     assert_eq!(state.records.len(), 2);
     let saved_gnome = state
         .records
@@ -340,7 +340,7 @@ fn prepared_created_target_missing_is_discarded() {
                 previous: None,
                 before: hash(""),
                 after: hash(
-                    "[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.FileChooser=elio\n",
+                    "[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.FileChooser=filesquirrel\n",
                 ),
             }],
         },
@@ -392,12 +392,12 @@ fn checked_mutations_refuse_stale_or_new_targets() {
     fs::write(&existing, "before").unwrap();
     let expected = hash("before");
     fs::write(&existing, "user change").unwrap();
-    assert!(atomic_checked(&existing, b"elio", MODE, Expected::Hash(&expected),).is_err());
+    assert!(atomic_checked(&existing, b"filesquirrel", MODE, Expected::Hash(&expected),).is_err());
     assert_eq!(source(&existing).unwrap(), "user change");
 
     let new = root.join("new.conf");
     fs::write(&new, "user config").unwrap();
-    assert!(atomic_checked(&new, b"elio", MODE, Expected::Missing).is_err());
+    assert!(atomic_checked(&new, b"filesquirrel", MODE, Expected::Missing).is_err());
     assert_eq!(source(&new).unwrap(), "user config");
     fs::remove_dir_all(root).unwrap();
 }
@@ -405,12 +405,12 @@ fn checked_mutations_refuse_stale_or_new_targets() {
 #[test]
 fn semicolon_values_are_preserved_for_metadata_decision() {
     assert_eq!(
-        value("[preferred]\norg.freedesktop.impl.portal.FileChooser=gtk;elio\n").unwrap(),
-        Some("gtk;elio".to_string())
+        value("[preferred]\norg.freedesktop.impl.portal.FileChooser=gtk;filesquirrel\n").unwrap(),
+        Some("gtk;filesquirrel".to_string())
     );
     assert_eq!(
-        default("[preferred]\ndefault=gtk;elio\n").unwrap(),
-        Some("gtk;elio".to_string())
+        default("[preferred]\ndefault=gtk;filesquirrel\n").unwrap(),
+        Some("gtk;filesquirrel".to_string())
     );
 }
 

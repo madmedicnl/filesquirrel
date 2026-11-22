@@ -131,7 +131,7 @@ fn extensionless_elixir_scripts_are_classified_as_code() {
 fn extensionless_powershell_scripts_are_classified_as_code() {
     let (root, path) = write_temp_file(
         "extensionless-powershell-script",
-        "elio-tool",
+        "filesquirrel-tool",
         "#!/usr/bin/env pwsh\nWrite-Host \"hello\"\n",
     );
 

@@ -20,7 +20,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-status-bar-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-status-bar-{label}-{unique}"))
 }
 
 fn row_text(buffer: &Buffer, y: u16) -> String {

@@ -1,5 +1,5 @@
 {
-  description = "elio terminal file manager";
+  description = "filesquirrel terminal file manager";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -19,16 +19,16 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          elio = pkgs.callPackage ./nix/package.nix { };
+          filesquirrel = pkgs.callPackage ./nix/package.nix { };
         in
         {
-          inherit elio;
-          default = elio;
+          inherit filesquirrel;
+          default = filesquirrel;
         }
       );
 
       checks = forAllSystems (system: {
-        elio-tests = self.packages.${system}.elio.overrideAttrs (_: {
+        filesquirrel-tests = self.packages.${system}.filesquirrel.overrideAttrs (_: {
           # Tests mutate process-wide environment variables across several modules.
           doCheck = true;
         });

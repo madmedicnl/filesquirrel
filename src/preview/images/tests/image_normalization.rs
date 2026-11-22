@@ -12,7 +12,7 @@ fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-image-preview-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-image-preview-{label}-{unique}"))
 }
 
 fn write_test_raster_image(path: &Path, format: ImageFormat, width_px: u32, height_px: u32) {

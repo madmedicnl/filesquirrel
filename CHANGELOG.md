@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added native cross-platform item clipboard support through the Copy to Clipboard overlay (i → Item), allowing files and folders to be copied between elio and other desktop applications.
+- Added native cross-platform item clipboard support through the Copy to Clipboard overlay (i → Item), allowing files and folders to be copied between filesquirrel and other desktop applications.
 - Added item pasting from the system clipboard via the terminal's paste shortcut and the configurable `paste_item` action (`Ctrl+v` by default).
 - Added clipboard text pasting to text-entry overlays via `paste_item`.
 - Added Trash support on Windows through the system drive's Recycle Bin. ([#355])
@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed text input fields ignoring Caps Lock. ([#321])
 - Fixed Ghostty showing configuration errors when opening the FileChooser portal. ([#324])
-- Fixed the FileChooser portal failing after elio is updated or otherwise replaced while its portal service is running. ([#342])
+- Fixed the FileChooser portal failing after filesquirrel is updated or otherwise replaced while its portal service is running. ([#342])
 - Fixed Save As not closing when clicking outside its popup.
 - Fixed overlays not blocking drag and drop.
 - Fixed UI lag in Duplicate Finder when navigating past large image previews.
@@ -67,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added XDG Desktop Portal FileChooser integration on Linux and FreeBSD, allowing elio to serve as the file chooser for desktop applications via `elio portal enable`, with independent routing for different desktop environments or window managers.
+- Added XDG Desktop Portal FileChooser integration on Linux and FreeBSD, allowing filesquirrel to serve as the file chooser for desktop applications via `fsq portal enable`, with independent routing for different desktop environments or window managers.
 - Added a Nix flake.
 - Added `Tab` as a keybinding to switch between files and folders in Fuzzy Find without clearing the query. ([#296])
 - Added `[preview] tab_width` to configure tab width in text and code previews (1–16 columns, default 4). ([#292])
@@ -87,7 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed Nushell integration not changing directory to symlinked folders on quit.
 - Fixed Sixel previews disappearing in tmux.
 - Fixed `-h` and `--help` for shell integration commands.
-- Fixed terminal applications using elio's startup folder as their working directory instead of the current folder. ([#293])
+- Fixed terminal applications using filesquirrel's startup folder as their working directory instead of the current folder. ([#293])
 - Fixed Git branch names truncating when space is available in the status bar.
 - Fixed the Git branch indicator staying stale after external branch switches, including in subfolders and linked worktrees.
 - Fixed name sorting by making it aware of the system locale, including accented characters and numeric names. ([#314])
@@ -103,7 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added bulk archive extraction for selected archives. ([#241])
 - Added image preview support inside Zellij 0.45+ when using Kitty, Ghostty, or WezTerm. ([#85])
 - Added a Nord example theme. ([#270])
-- Added invoking-user-aware `sudo` and `doas` sessions on Unix: elio retains elevated filesystem access while using the invoking user's config, Places, shell, applications, editor, zoxide, and Trash/Restore; direct-root sessions continue using root's state.
+- Added invoking-user-aware `sudo` and `doas` sessions on Unix: filesquirrel retains elevated filesystem access while using the invoking user's config, Places, shell, applications, editor, zoxide, and Trash/Restore; direct-root sessions continue using root's state.
 - Added `--config FILE` and `--theme FILE` to override the default configuration and theme paths. ([#274])
 
 ### Changed
@@ -146,7 +146,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added file type labels and icons for subtitle files and Coccinelle semantic patches, including diff-style previews for `.cocci` files.
 - Added Jupyter notebook JSON previews and notebook icons.
 - Added default theme icons for Angular project files, CSV/TSV tables, object files, libraries, and WebAssembly modules.
-- Added Kitty 0.47+ drag-and-drop support for dropping items into elio and dragging items out, with themed drag previews.
+- Added Kitty 0.47+ drag-and-drop support for dropping items into filesquirrel and dragging items out, with themed drag previews.
 - Added configurable open rules for choosing preferred openers by file type, extension, and platform, including terminal apps such as `$EDITOR` without changing system defaults. ([#232])
 - Added `R` / `Shift+F2` to rename selected files in your editor ([#235]).
 
@@ -156,7 +156,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dimmed help overlay key separators (`/`) and removed the bottom close hint.
 - Improved default and example theme icons for `.gitkeep`, Makefile variants, `Kyuafile`, `config` directories, subtitle files, and diff/patch previews.
 - Improved Blush Light and Default Light focus contrast and refreshed the bundled theme screenshots.
-- Support `~/.config/elio` for config and theme files on macOS. ([#240])
+- Support `~/.config/filesquirrel` for config and theme files on macOS. ([#240])
 
 ### Fixed
 
@@ -185,7 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed `--chooser-file -` and `/dev/stdout` output when piped to tools such as `sed` or `awk`, keeping terminal UI escape sequences out of machine-readable chooser output. ([#186])
-- Fixed video thumbnails not appearing for the first file when starting elio inside a video folder. ([#195])
+- Fixed video thumbnails not appearing for the first file when starting filesquirrel inside a video folder. ([#195])
 - Fixed inline video preview redraws that could leave only partial metadata visible after navigating between videos.
 - Fixed the Help overlay in small windows and with large terminal fonts so overflowing controls remain readable and scrollable.
 - Fixed editing very long names in rename, create, bulk rename, fuzzy find, and `/` filters.
@@ -197,15 +197,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added highlighted previews and icons for LaTeX, TeX, and BibTeX files (`.tex`, `.ltx`, `.sty`, `.cls`, `.bib`).
 - Show the current git branch in the footer while browsing repositories, with a `*` marker for local changes. ([#157])
 - Made Open With work on directories too, using the same app picker and system directory handlers. ([#157])
-- Added `--chooser-file FILE [PATH]` to run elio as a file chooser, writing the confirmed selection as absolute paths, one per line, to `FILE` or stdout with `-`; cancel exits silently with a nonzero status. ([#153])
+- Added `--chooser-file FILE [PATH]` to run filesquirrel as a file chooser, writing the confirmed selection as absolute paths, one per line, to `FILE` or stdout with `-`; cancel exits silently with a nonzero status. ([#153])
 - Added persistent multi-path selection across directories, allowing chooser confirmation and bulk actions to use selected paths from multiple folders.
-- `elio <path>` now accepts file paths as well as directories, opening the parent directory and focusing the file entry, including hidden files, file symlinks, and broken symlinks.
+- `filesquirrel <path>` now accepts file paths as well as directories, opening the parent directory and focusing the file entry, including hidden files, file symlinks, and broken symlinks.
 - Added configurable `symlink_absolute` (`-`) and `symlink_relative` (`_`) shortcuts for creating absolute or relative symlinks from yanked items in the current directory. ([#159])
 - Added `Del` as a default trash shortcut and `Shift+Del` as a default permanent-delete shortcut; `[keys]` now accepts `delete` / `del` as named key values. ([#162])
 
 ### Changed
 
-- Updated shell integration scripts to pass `--chooser-file` invocations directly to `elio`, so chooser mode does not change the parent shell directory. Re-run `elio shell install` after upgrading to refresh existing shell integration.
+- Updated shell integration scripts to pass `--chooser-file` invocations directly to `fsq`, so chooser mode does not change the parent shell directory. Re-run `fsq shell install` after upgrading to refresh existing shell integration.
 - Improved the Open With menu with keyboard navigation, scrolling, and an overflow scrollbar for long app lists.
 - Improved narrow browser pane resizing so Places gives up space sooner, preview remains useful longer, and stacked preview layouts behave more consistently.
 - Simplified Create and Help overlay hints.
@@ -248,7 +248,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Added a `terminal-ansi` theme example and support for terminal ANSI colors in `theme.toml`. ([#84])
-- Added `--cwd-file` and installable bash, zsh, fish, and Nushell integration for changing the parent shell directory to elio's final directory on quit, including quit-without-cd, current-shell detection, zsh `ZDOTDIR` support, symlink-aware config updates, and a matching uninstall command. ([#69], [#129])
+- Added `--cwd-file` and installable bash, zsh, fish, and Nushell integration for changing the parent shell directory to filesquirrel's final directory on quit, including quit-without-cd, current-shell detection, zsh `ZDOTDIR` support, symlink-aware config updates, and a matching uninstall command. ([#69], [#129])
 
 ### Changed
 
@@ -267,7 +267,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added `!` to open the user's shell in the current folder and return to elio when the shell exits. ([#112])
+- Added `!` to open the user's shell in the current folder and return to filesquirrel when the shell exits. ([#112])
 - Added bulk opening for selected items: `Enter` and `o` now open the current selection instead of only the focused row. ([#111])
 - Added symlink-aware rendering in the file browser, directory previews, and Places, with inline `-> target` details, dedicated icons for symlinked folders and broken links, and a broken-link preview. Symlinked files keep their normal file-type appearance.
 - Added themable `symlink_directory` and `broken_symlink` classes, whose default colors track the `directory` class color and `preview.code.invalid` unless explicitly overridden.
@@ -283,7 +283,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added Linux desktop entry metadata and hicolor application icons for packaged installs, allowing desktop launchers to discover elio as a terminal file manager. ([#67])
+- Added Linux desktop entry metadata and hicolor application icons for packaged installs, allowing desktop launchers to discover filesquirrel as a terminal file manager. ([#67])
 - Added `amd64` Debian package assets and official apt repository publishing for Debian/Ubuntu installs, including the Linux desktop entry and hicolor application icons in the package.
 
 ## [1.5.0] - 2026-05-14
@@ -311,7 +311,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added an optional startup directory argument, so `elio <directory>` opens that directory and invalid or non-directory paths return a clear error.
+- Added an optional startup directory argument, so `filesquirrel <directory>` opens that directory and invalid or non-directory paths return a clear error.
 - Added keyboard-driven preview scrolling that mirrors `[` / `]`: `Shift+K` / `Shift+J` (configurable) step pages on PDF, comic, and EPUB previews and otherwise scroll the preview up / down. `[` / `]` now also scrolls text/code/log previews while keeping its page-step behavior on paged previews. ([#79])
 - Added a dedicated Preview section to the help overlay (`?`) listing the new vertical scroll keys, `[` / `]` page-stepping, and the horizontal scroll keys, and rebalanced the overlay columns so both sides end at the same height.
 
@@ -323,7 +323,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed Linux/BSD default-app dispatch and Open With MIME detection to prefer GLib's MIME resolution before falling back to `xdg-open` or `xdg-mime`, keeping system default launches aligned with desktop MIME associations. ([#77])
 - Fixed Warp inline image and PDF previews by using Kitty direct placement instead of Kitty Unicode placeholders. ([#75])
-- Fixed tmux relaying of Kitty Graphics preview sequences so inline image and PDF previews can render inside tmux when `KittyGraphics` is selected and `allow-passthrough` is enabled. Some tmux setups may still require preserved terminal markers or `ELIO_IMAGE_PREVIEWS=1`. ([#74], [#70])
+- Fixed tmux relaying of Kitty Graphics preview sequences so inline image and PDF previews can render inside tmux when `KittyGraphics` is selected and `allow-passthrough` is enabled. Some tmux setups may still require preserved terminal markers or `FSQ_IMAGE_PREVIEWS=1`. ([#74], [#70])
 
 ## [1.3.0] - 2026-04-28
 
@@ -333,7 +333,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed `cargo install elio` from crates.io by upgrading `lofty` from the yanked `0.23` series to `0.24`. Thanks @jprobichaud for catching this in [#66].
+- Fixed `cargo install filesquirrel` from crates.io by upgrading `lofty` from the yanked `0.23` series to `0.24`. Thanks @jprobichaud for catching this in [#66].
 
 ## [1.2.0] - 2026-04-25
 
@@ -395,7 +395,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Initial public release of `elio`.
+- Initial public release of `fsq`.
 - Three-pane interface with dedicated Places, Files, and Preview columns.
 - Rich preview support for text, code, structured data, documents, archives, media, directories, and binary metadata.
 - Inline image previews for supported terminals through Kitty Graphics, iTerm2 Inline, and Sixel backends.
@@ -405,90 +405,90 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trash and restore support for safer file management workflows.
 - Optional external-tool integrations such as Poppler, ffmpeg, ffprobe, resvg, and 7-Zip for richer previews and metadata.
 
-[Unreleased]: https://github.com/elio-fm/elio/compare/v1.15.0...HEAD
-[1.15.0]: https://github.com/elio-fm/elio/compare/v1.14.0...v1.15.0
-[1.14.0]: https://github.com/elio-fm/elio/compare/v1.13.0...v1.14.0
-[1.13.0]: https://github.com/elio-fm/elio/compare/v1.12.0...v1.13.0
-[1.12.0]: https://github.com/elio-fm/elio/compare/v1.11.2...v1.12.0
-[1.11.2]: https://github.com/elio-fm/elio/compare/v1.11.1...v1.11.2
-[1.11.1]: https://github.com/elio-fm/elio/compare/v1.11.0...v1.11.1
-[1.11.0]: https://github.com/elio-fm/elio/compare/v1.10.0...v1.11.0
-[1.10.0]: https://github.com/elio-fm/elio/compare/v1.9.0...v1.10.0
-[1.9.0]: https://github.com/elio-fm/elio/compare/v1.8.0...v1.9.0
-[1.8.0]: https://github.com/elio-fm/elio/compare/v1.7.0...v1.8.0
-[1.7.0]: https://github.com/elio-fm/elio/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/elio-fm/elio/compare/v1.5.1...v1.6.0
-[1.5.1]: https://github.com/elio-fm/elio/compare/v1.5.0...v1.5.1
-[1.5.0]: https://github.com/elio-fm/elio/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/elio-fm/elio/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/elio-fm/elio/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/elio-fm/elio/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/elio-fm/elio/compare/v1.0.1...v1.1.0
-[1.0.1]: https://github.com/elio-fm/elio/compare/v1.0.0...v1.0.1
-[1.0.0]: https://github.com/elio-fm/elio/releases/tag/v1.0.0
-[#375]: https://github.com/elio-fm/elio/issues/375
-[#355]: https://github.com/elio-fm/elio/issues/355
-[#352]: https://github.com/elio-fm/elio/issues/352
-[#351]: https://github.com/elio-fm/elio/issues/351
-[#349]: https://github.com/elio-fm/elio/issues/349
-[#342]: https://github.com/elio-fm/elio/issues/342
-[#338]: https://github.com/elio-fm/elio/issues/338
-[#328]: https://github.com/elio-fm/elio/issues/328
-[#327]: https://github.com/elio-fm/elio/issues/327
-[#324]: https://github.com/elio-fm/elio/issues/324
-[#322]: https://github.com/elio-fm/elio/issues/322
-[#321]: https://github.com/elio-fm/elio/issues/321
-[#315]: https://github.com/elio-fm/elio/issues/315
-[#314]: https://github.com/elio-fm/elio/issues/314
-[#303]: https://github.com/elio-fm/elio/issues/303
-[#296]: https://github.com/elio-fm/elio/issues/296
-[#293]: https://github.com/elio-fm/elio/issues/293
-[#292]: https://github.com/elio-fm/elio/issues/292
-[#278]: https://github.com/elio-fm/elio/issues/278
-[#274]: https://github.com/elio-fm/elio/issues/274
-[#273]: https://github.com/elio-fm/elio/issues/273
-[#270]: https://github.com/elio-fm/elio/issues/270
-[#267]: https://github.com/elio-fm/elio/issues/267
-[#258]: https://github.com/elio-fm/elio/issues/258
-[#251]: https://github.com/elio-fm/elio/issues/251
-[#241]: https://github.com/elio-fm/elio/issues/241
-[#240]: https://github.com/elio-fm/elio/issues/240
-[#235]: https://github.com/elio-fm/elio/issues/235
-[#232]: https://github.com/elio-fm/elio/issues/232
-[#223]: https://github.com/elio-fm/elio/issues/223
-[#215]: https://github.com/elio-fm/elio/issues/215
-[#201]: https://github.com/elio-fm/elio/issues/201
-[#199]: https://github.com/elio-fm/elio/issues/199
-[#195]: https://github.com/elio-fm/elio/issues/195
-[#186]: https://github.com/elio-fm/elio/issues/186
-[#184]: https://github.com/elio-fm/elio/issues/184
-[#174]: https://github.com/elio-fm/elio/issues/174
-[#168]: https://github.com/elio-fm/elio/issues/168
-[#166]: https://github.com/elio-fm/elio/issues/166
-[#162]: https://github.com/elio-fm/elio/issues/162
-[#159]: https://github.com/elio-fm/elio/issues/159
-[#157]: https://github.com/elio-fm/elio/issues/157
-[#153]: https://github.com/elio-fm/elio/issues/153
-[#141]: https://github.com/elio-fm/elio/issues/141
-[#140]: https://github.com/elio-fm/elio/issues/140
-[#138]: https://github.com/elio-fm/elio/pull/138
-[#134]: https://github.com/elio-fm/elio/issues/134
-[#129]: https://github.com/elio-fm/elio/issues/129
-[#125]: https://github.com/elio-fm/elio/issues/125
-[#121]: https://github.com/elio-fm/elio/issues/121
-[#112]: https://github.com/elio-fm/elio/issues/112
-[#111]: https://github.com/elio-fm/elio/issues/111
-[#109]: https://github.com/elio-fm/elio/issues/109
-[#103]: https://github.com/elio-fm/elio/issues/103
-[#90]: https://github.com/elio-fm/elio/issues/90
-[#86]: https://github.com/elio-fm/elio/issues/86
-[#85]: https://github.com/elio-fm/elio/issues/85
-[#84]: https://github.com/elio-fm/elio/issues/84
-[#79]: https://github.com/elio-fm/elio/issues/79
-[#77]: https://github.com/elio-fm/elio/pull/77
-[#75]: https://github.com/elio-fm/elio/issues/75
-[#74]: https://github.com/elio-fm/elio/pull/74
-[#70]: https://github.com/elio-fm/elio/issues/70
-[#69]: https://github.com/elio-fm/elio/issues/69
-[#67]: https://github.com/elio-fm/elio/issues/67
-[#66]: https://github.com/elio-fm/elio/pull/66
+[Unreleased]: https://github.com/elio-fm/filesquirrel/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/elio-fm/filesquirrel/compare/v1.14.0...v1.15.0
+[1.14.0]: https://github.com/elio-fm/filesquirrel/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/elio-fm/filesquirrel/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/elio-fm/filesquirrel/compare/v1.11.2...v1.12.0
+[1.11.2]: https://github.com/elio-fm/filesquirrel/compare/v1.11.1...v1.11.2
+[1.11.1]: https://github.com/elio-fm/filesquirrel/compare/v1.11.0...v1.11.1
+[1.11.0]: https://github.com/elio-fm/filesquirrel/compare/v1.10.0...v1.11.0
+[1.10.0]: https://github.com/elio-fm/filesquirrel/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/elio-fm/filesquirrel/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/elio-fm/filesquirrel/compare/v1.7.0...v1.8.0
+[1.7.0]: https://github.com/elio-fm/filesquirrel/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/elio-fm/filesquirrel/compare/v1.5.1...v1.6.0
+[1.5.1]: https://github.com/elio-fm/filesquirrel/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/elio-fm/filesquirrel/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/elio-fm/filesquirrel/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/elio-fm/filesquirrel/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/elio-fm/filesquirrel/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/elio-fm/filesquirrel/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/elio-fm/filesquirrel/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/elio-fm/filesquirrel/releases/tag/v1.0.0
+[#375]: https://github.com/elio-fm/filesquirrel/issues/375
+[#355]: https://github.com/elio-fm/filesquirrel/issues/355
+[#352]: https://github.com/elio-fm/filesquirrel/issues/352
+[#351]: https://github.com/elio-fm/filesquirrel/issues/351
+[#349]: https://github.com/elio-fm/filesquirrel/issues/349
+[#342]: https://github.com/elio-fm/filesquirrel/issues/342
+[#338]: https://github.com/elio-fm/filesquirrel/issues/338
+[#328]: https://github.com/elio-fm/filesquirrel/issues/328
+[#327]: https://github.com/elio-fm/filesquirrel/issues/327
+[#324]: https://github.com/elio-fm/filesquirrel/issues/324
+[#322]: https://github.com/elio-fm/filesquirrel/issues/322
+[#321]: https://github.com/elio-fm/filesquirrel/issues/321
+[#315]: https://github.com/elio-fm/filesquirrel/issues/315
+[#314]: https://github.com/elio-fm/filesquirrel/issues/314
+[#303]: https://github.com/elio-fm/filesquirrel/issues/303
+[#296]: https://github.com/elio-fm/filesquirrel/issues/296
+[#293]: https://github.com/elio-fm/filesquirrel/issues/293
+[#292]: https://github.com/elio-fm/filesquirrel/issues/292
+[#278]: https://github.com/elio-fm/filesquirrel/issues/278
+[#274]: https://github.com/elio-fm/filesquirrel/issues/274
+[#273]: https://github.com/elio-fm/filesquirrel/issues/273
+[#270]: https://github.com/elio-fm/filesquirrel/issues/270
+[#267]: https://github.com/elio-fm/filesquirrel/issues/267
+[#258]: https://github.com/elio-fm/filesquirrel/issues/258
+[#251]: https://github.com/elio-fm/filesquirrel/issues/251
+[#241]: https://github.com/elio-fm/filesquirrel/issues/241
+[#240]: https://github.com/elio-fm/filesquirrel/issues/240
+[#235]: https://github.com/elio-fm/filesquirrel/issues/235
+[#232]: https://github.com/elio-fm/filesquirrel/issues/232
+[#223]: https://github.com/elio-fm/filesquirrel/issues/223
+[#215]: https://github.com/elio-fm/filesquirrel/issues/215
+[#201]: https://github.com/elio-fm/filesquirrel/issues/201
+[#199]: https://github.com/elio-fm/filesquirrel/issues/199
+[#195]: https://github.com/elio-fm/filesquirrel/issues/195
+[#186]: https://github.com/elio-fm/filesquirrel/issues/186
+[#184]: https://github.com/elio-fm/filesquirrel/issues/184
+[#174]: https://github.com/elio-fm/filesquirrel/issues/174
+[#168]: https://github.com/elio-fm/filesquirrel/issues/168
+[#166]: https://github.com/elio-fm/filesquirrel/issues/166
+[#162]: https://github.com/elio-fm/filesquirrel/issues/162
+[#159]: https://github.com/elio-fm/filesquirrel/issues/159
+[#157]: https://github.com/elio-fm/filesquirrel/issues/157
+[#153]: https://github.com/elio-fm/filesquirrel/issues/153
+[#141]: https://github.com/elio-fm/filesquirrel/issues/141
+[#140]: https://github.com/elio-fm/filesquirrel/issues/140
+[#138]: https://github.com/elio-fm/filesquirrel/pull/138
+[#134]: https://github.com/elio-fm/filesquirrel/issues/134
+[#129]: https://github.com/elio-fm/filesquirrel/issues/129
+[#125]: https://github.com/elio-fm/filesquirrel/issues/125
+[#121]: https://github.com/elio-fm/filesquirrel/issues/121
+[#112]: https://github.com/elio-fm/filesquirrel/issues/112
+[#111]: https://github.com/elio-fm/filesquirrel/issues/111
+[#109]: https://github.com/elio-fm/filesquirrel/issues/109
+[#103]: https://github.com/elio-fm/filesquirrel/issues/103
+[#90]: https://github.com/elio-fm/filesquirrel/issues/90
+[#86]: https://github.com/elio-fm/filesquirrel/issues/86
+[#85]: https://github.com/elio-fm/filesquirrel/issues/85
+[#84]: https://github.com/elio-fm/filesquirrel/issues/84
+[#79]: https://github.com/elio-fm/filesquirrel/issues/79
+[#77]: https://github.com/elio-fm/filesquirrel/pull/77
+[#75]: https://github.com/elio-fm/filesquirrel/issues/75
+[#74]: https://github.com/elio-fm/filesquirrel/pull/74
+[#70]: https://github.com/elio-fm/filesquirrel/issues/70
+[#69]: https://github.com/elio-fm/filesquirrel/issues/69
+[#67]: https://github.com/elio-fm/filesquirrel/issues/67
+[#66]: https://github.com/elio-fm/filesquirrel/pull/66

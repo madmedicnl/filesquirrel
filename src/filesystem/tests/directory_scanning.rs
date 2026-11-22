@@ -6,7 +6,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-{label}-{unique}"))
 }
 
 fn test_entry(name: &str, kind: EntryKind) -> Entry {

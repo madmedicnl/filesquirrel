@@ -6,7 +6,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-create-archive-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-create-archive-{label}-{unique}"))
 }
 
 #[test]

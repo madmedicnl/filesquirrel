@@ -1,4 +1,4 @@
-# Copy to ~/.config/elio/config.toml to customize elio's behavior.
+# Copy to ~/.config/filesquirrel/config.toml to customize filesquirrel's behavior.
 
 # [ui]
 # show_top_bar = false
@@ -11,8 +11,8 @@
 # [preview]
 # tab_width = 4  # tab-stop width in columns for text/code previews (1–16, clamped)
 
-# Terminal used by elio's file chooser portal.
-# `elio portal enable` detects and sets this automatically when possible.
+# Terminal used by filesquirrel's file chooser portal.
+# `fsq portal enable` detects and sets this automatically when possible.
 # Supported values: kitty, ghostty, foot, footclient, wezterm, alacritty, rio,
 # konsole, gnome-terminal, xterm.
 #
@@ -74,15 +74,15 @@
 #   { title = "repo root", command = "git rev-parse --show-toplevel", key = "r" },
 # ]
 #
-# Override elio's open action without changing system defaults. Rules are
+# Override filesquirrel's open action without changing system defaults. Rules are
 # checked top-to-bottom; put specific extension rules before broad type rules.
-# If none match, elio uses the system opener. Omit platform to match every OS.
+# If none match, filesquirrel uses the system opener. Omit platform to match every OS.
 #
-# Match by elio file type and/or extension. Supported types: folder, text, code,
+# Match by filesquirrel file type and/or extension. Supported types: folder, text, code,
 # config, document, image, audio, video, archive, font, data, file.
-# Without {path}, elio appends opened paths. Use {path} only when the app needs
+# Without {path}, filesquirrel appends opened paths. Use {path} only when the app needs
 # the path inside an argument; then bulk opens run once per path.
-# Use terminal = true for terminal apps so elio suspends, waits, and restores.
+# Use terminal = true for terminal apps so filesquirrel suspends, waits, and restores.
 # For Windows paths with backslashes, prefer TOML literal strings.
 #
 # [open]
@@ -100,7 +100,7 @@
 # below Files they control the Files / Preview vertical split.
 # Set a pane to 0 to hide it.
 #
-# If this table is omitted, elio keeps the built-in responsive layout:
+# If this table is omitted, filesquirrel keeps the built-in responsive layout:
 # - horizontal layout: Places prefers 20 cols, Files / Preview use a 54 / 46
 #   split of the remaining width
 # - tighter windows: Places can shrink to 18 cols before Preview stacks

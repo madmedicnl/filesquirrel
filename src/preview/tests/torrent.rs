@@ -15,7 +15,7 @@ fn torrent_preview_shows_single_file_metadata_and_trackers() {
             ])]),
         ),
         ("comment", bencode_str("test torrent")),
-        ("created by", bencode_str("elio")),
+        ("created by", bencode_str("filesquirrel")),
         (
             "info",
             bencode_dict(vec![
@@ -78,7 +78,7 @@ fn torrent_preview_shows_multifile_contents_tree() {
                 bencode_list(vec![bencode_str("https://backup.tld/announce")]),
             ]),
         ),
-        ("created by", bencode_str("elio")),
+        ("created by", bencode_str("filesquirrel")),
         (
             "info",
             bencode_dict(vec![

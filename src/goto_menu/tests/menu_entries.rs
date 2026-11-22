@@ -10,7 +10,7 @@ fn temp_dir(label: &str) -> PathBuf {
         .duration_since(SystemTime::UNIX_EPOCH)
         .expect("system time should be after the Unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-goto-menu-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-goto-menu-{label}-{unique}"))
 }
 
 #[test]

@@ -163,7 +163,7 @@ where
 fn archive_command_output_path(program: &str) -> PathBuf {
     let counter = ARCHIVE_OUTPUT_COUNTER.fetch_add(1, Ordering::Relaxed);
     std::env::temp_dir().join(format!(
-        "elio-archive-{program}-{}-{counter}.out",
+        "filesquirrel-archive-{program}-{}-{counter}.out",
         std::process::id()
     ))
 }

@@ -28,7 +28,7 @@ fn temp_root(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-preview-visual-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-preview-visual-{label}-{unique}"))
 }
 
 fn configure_terminal_image_support(app: &mut App) {

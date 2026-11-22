@@ -8,9 +8,9 @@ use crate::shell_integration::{SUPPORTED_SHELLS, Shell};
 use anyhow::{Error, Result};
 use std::path::PathBuf;
 
-const RUN_USAGE: &str = "Usage: elio [OPTIONS] [PATH]";
-const SHELL_USAGE: &str = "Usage: elio shell init <SHELL>\n       elio shell install [SHELL]\n       elio shell uninstall [SHELL]";
-const PORTAL_USAGE: &str = "Usage: elio portal <COMMAND>";
+const RUN_USAGE: &str = "Usage: fsq [OPTIONS] [PATH]";
+const SHELL_USAGE: &str = "Usage: fsq shell init <SHELL>\n       fsq shell install [SHELL]\n       fsq shell uninstall [SHELL]";
+const PORTAL_USAGE: &str = "Usage: fsq portal <COMMAND>";
 
 #[derive(Debug)]
 pub(super) enum Action {
@@ -84,7 +84,7 @@ fn parse_portal(args: &[String]) -> Result<Option<Action>> {
         }
         _ => {
             return Err(anyhow::anyhow!(
-                "error: expected subcommand 'enable', 'disable', or 'status' after 'elio portal'\n\n{PORTAL_USAGE}"
+                "error: expected subcommand 'enable', 'disable', or 'status' after 'fsq portal'\n\n{PORTAL_USAGE}"
             ));
         }
     };
@@ -133,29 +133,29 @@ fn parse_shell(args: &[String]) -> Result<Option<Action>> {
         [subcommand, _shell, unexpected, ..] if subcommand == "install" => {
             return Err(unexpected_argument_with_usage(
                 unexpected,
-                "Usage: elio shell install [SHELL]",
+                "Usage: fsq shell install [SHELL]",
             ));
         }
         [subcommand, _shell, unexpected, ..] if subcommand == "uninstall" => {
             return Err(unexpected_argument_with_usage(
                 unexpected,
-                "Usage: elio shell uninstall [SHELL]",
+                "Usage: fsq shell uninstall [SHELL]",
             ));
         }
         [subcommand, _shell, unexpected, ..] if subcommand == "init" => {
             return Err(unexpected_argument_with_usage(
                 unexpected,
-                "Usage: elio shell init <SHELL>",
+                "Usage: fsq shell init <SHELL>",
             ));
         }
         [subcommand] if subcommand == "init" => {
             return Err(anyhow::anyhow!(
-                "error: expected a shell after 'elio shell init'\n\nsupported shells: {SUPPORTED_SHELLS}"
+                "error: expected a shell after 'fsq shell init'\n\nsupported shells: {SUPPORTED_SHELLS}"
             ));
         }
         _ => {
             return Err(anyhow::anyhow!(
-                "error: expected subcommand 'init', 'install', or 'uninstall' after 'elio shell'\n\n{SHELL_USAGE}"
+                "error: expected subcommand 'init', 'install', or 'uninstall' after 'fsq shell'\n\n{SHELL_USAGE}"
             ));
         }
     };

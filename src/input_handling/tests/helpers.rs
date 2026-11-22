@@ -14,7 +14,7 @@ pub(super) fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    let path = env::temp_dir().join(format!("elio-events-{label}-{unique}"));
+    let path = env::temp_dir().join(format!("filesquirrel-events-{label}-{unique}"));
     // Pre-canonicalize so that both sides of assert_eq!(app.file_browser.cwd, root) use the
     // same path form. On Windows env::temp_dir() returns 8.3 short names while
     // navigate_to() resolves to \\?\ paths; on macOS /var is a symlink to

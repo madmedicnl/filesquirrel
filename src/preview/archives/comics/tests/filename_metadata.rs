@@ -9,11 +9,11 @@ fn comic_zip_preview_derives_metadata_from_structured_names() {
         &path,
         &[
             (
-                "Moon Ledger - c001 (v01) - p000 [Elio Press] [Digital] [Fixture Group].jpg",
+                "Moon Ledger - c001 (v01) - p000 [Filesquirrel Press] [Digital] [Fixture Group].jpg",
                 b"chapter-one",
             ),
             (
-                "Moon Ledger - c007 (v01) - p195 [Elio Press] [Digital] [Fixture Group].png",
+                "Moon Ledger - c007 (v01) - p195 [Filesquirrel Press] [Digital] [Fixture Group].png",
                 b"chapter-seven",
             ),
         ],
@@ -47,7 +47,7 @@ fn comic_zip_preview_derives_metadata_from_structured_names() {
     assert!(
         line_texts
             .iter()
-            .any(|text| text.contains("Publisher") && text.contains("Elio Press"))
+            .any(|text| text.contains("Publisher") && text.contains("Filesquirrel Press"))
     );
     assert!(
         line_texts

@@ -16,7 +16,7 @@ fn terminal_open_uses_browser_cwd_without_changing_parent_cwd() {
     let parent_cwd = std::env::current_dir().unwrap();
     let parent_pwd = std::env::var_os("PWD");
     let cwd = std::env::temp_dir().join(format!(
-        "elio terminal open {} {}",
+        "filesquirrel terminal open {} {}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -126,7 +126,7 @@ fn focus_and_resize_events_do_not_imply_terminal_focus() {
 #[test]
 fn runtime_focus_loss_and_resize_cancel_active_scrollbar_drag() {
     let cwd = std::env::temp_dir().join(format!(
-        "elio-runtime-scrollbar-cancel-{}-{}",
+        "filesquirrel-runtime-scrollbar-cancel-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -170,7 +170,7 @@ fn runtime_focus_loss_and_resize_cancel_active_scrollbar_drag() {
 #[test]
 fn editor_temp_cleanup_removes_document_on_drop() {
     let path = std::env::temp_dir().join(format!(
-        "elio-editor-cleanup-{}-{}",
+        "filesquirrel-editor-cleanup-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)

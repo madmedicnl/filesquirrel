@@ -11,7 +11,7 @@ fn temp_path(label: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system time should be after unix epoch")
         .as_nanos();
-    std::env::temp_dir().join(format!("elio-portal-config-{label}-{unique}"))
+    std::env::temp_dir().join(format!("filesquirrel-portal-config-{label}-{unique}"))
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn missing_portal_section_is_appended_without_reformatting_other_config() {
 #[test]
 fn missing_config_is_created_with_only_the_portal_terminal() {
     let root = temp_path("new");
-    let path = root.join("elio/config.toml");
+    let path = root.join("filesquirrel/config.toml");
 
     let result = ensure_portal_terminal(&path, || Some(TerminalAdapter::Rio))
         .expect("terminal should create config");

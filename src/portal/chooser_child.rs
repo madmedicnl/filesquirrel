@@ -1,7 +1,7 @@
 //! Hidden `--portal-chooser` child mode.
 //!
 //! This owns only the private socket handshake and maps its typed request to
-//! Elio's existing constrained chooser. The portal service itself is added in a
+//! Filesquirrel's existing constrained chooser. The portal service itself is added in a
 //! later roadmap step.
 
 #[cfg(all(unix, any(target_os = "linux", target_os = "freebsd")))]

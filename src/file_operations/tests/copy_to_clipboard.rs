@@ -68,7 +68,7 @@ fn item_shortcut_copies_uri_list_references_for_multiple_items() {
     let _env = ClipboardEnvGuard::isolate();
 
     unsafe {
-        env::set_var("ELIO_TEST_ITEM_CLIPBOARD_TOOL", &tool);
+        env::set_var("FSQ_TEST_ITEM_CLIPBOARD_TOOL", &tool);
         env::set_var("XDG_CURRENT_DESKTOP", "GNOME");
     }
 
@@ -135,7 +135,7 @@ fn item_shortcut_copies_uri_list_outside_gnome() {
     let _env = ClipboardEnvGuard::isolate();
 
     unsafe {
-        env::set_var("ELIO_TEST_ITEM_CLIPBOARD_TOOL", &tool);
+        env::set_var("FSQ_TEST_ITEM_CLIPBOARD_TOOL", &tool);
         env::set_var("XDG_CURRENT_DESKTOP", "KDE");
     }
 
@@ -216,7 +216,7 @@ fn copy_overlay_shortcut_writes_expected_text_to_system_clipboard() {
     let _env = ClipboardEnvGuard::isolate();
 
     unsafe {
-        env::set_var("ELIO_TEST_CLIPBOARD_TOOL", &tool);
+        env::set_var("FSQ_TEST_CLIPBOARD_TOOL", &tool);
     }
 
     let mut app = App::new_at(root.join("docs")).expect("failed to create app");
@@ -259,7 +259,7 @@ fn copy_overlay_shortcut_uses_osc52_when_no_clipboard_tool_is_installed() {
     fs::write(&file, "notes").expect("failed to write test file");
 
     unsafe {
-        env::set_var("ELIO_TEST_OSC52_CAPTURE", &capture);
+        env::set_var("FSQ_TEST_OSC52_CAPTURE", &capture);
         env::set_var("TERM", "xterm-kitty");
         env::set_var("KITTY_WINDOW_ID", "1");
     }
@@ -307,9 +307,9 @@ fn copy_overlay_shortcut_uses_osc52_in_alacritty_without_clipboard_tool() {
     fs::write(&file, "notes").expect("failed to write test file");
 
     unsafe {
-        env::set_var("ELIO_TEST_OSC52_CAPTURE", &capture);
+        env::set_var("FSQ_TEST_OSC52_CAPTURE", &capture);
         env::set_var("TERM", "alacritty");
-        env::set_var("ALACRITTY_SOCKET", "/tmp/elio-alacritty.sock");
+        env::set_var("ALACRITTY_SOCKET", "/tmp/filesquirrel-alacritty.sock");
     }
 
     let mut app = App::new_at(root.join("docs")).expect("failed to create app");
@@ -355,9 +355,9 @@ fn copy_overlay_shortcut_uses_osc52_override_for_unknown_terminals() {
     fs::write(&file, "notes").expect("failed to write test file");
 
     unsafe {
-        env::set_var("ELIO_TEST_OSC52_CAPTURE", &capture);
+        env::set_var("FSQ_TEST_OSC52_CAPTURE", &capture);
         env::set_var("TERM", "vt100-unknown");
-        env::set_var("ELIO_CLIPBOARD_OSC52", "1");
+        env::set_var("FSQ_CLIPBOARD_OSC52", "1");
     }
 
     let mut app = App::new_at(root.join("docs")).expect("failed to create app");
@@ -405,9 +405,9 @@ fn copy_overlay_skips_osc52_in_tmux_when_tmux_rejects_application_clipboard() {
     let _env = ClipboardEnvGuard::isolate();
 
     unsafe {
-        env::set_var("ELIO_TEST_CLIPBOARD_TOOL", &tool);
-        env::set_var("ELIO_TEST_OSC52_CAPTURE", &osc52_capture);
-        env::set_var("ELIO_TEST_TMUX_SET_CLIPBOARD", "external");
+        env::set_var("FSQ_TEST_CLIPBOARD_TOOL", &tool);
+        env::set_var("FSQ_TEST_OSC52_CAPTURE", &osc52_capture);
+        env::set_var("FSQ_TEST_TMUX_SET_CLIPBOARD", "external");
         env::set_var("TMUX", "/tmp/tmux-test,1,0");
         env::set_var("TERM", "xterm-kitty");
         env::set_var("KITTY_WINDOW_ID", "1");
@@ -489,7 +489,7 @@ fn copy_overlay_does_not_block_on_backgrounding_clipboard_helpers() {
     let _env = ClipboardEnvGuard::isolate();
 
     unsafe {
-        env::set_var("ELIO_TEST_CLIPBOARD_TOOL", &tool);
+        env::set_var("FSQ_TEST_CLIPBOARD_TOOL", &tool);
     }
 
     let mut app = App::new_at(root.clone()).expect("failed to create app");

@@ -7,7 +7,7 @@ fn yaml_preview_uses_structured_renderer() {
     let path = root.join("docker-compose.yaml");
     fs::write(
         &path,
-        "services:\n  app:\n    image: elio:latest\n    ports:\n      - \"3000:3000\"\n",
+        "services:\n  app:\n    image: filesquirrel:latest\n    ports:\n      - \"3000:3000\"\n",
     )
     .expect("failed to write yaml");
 
