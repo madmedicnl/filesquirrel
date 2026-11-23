@@ -248,3 +248,56 @@ fn cached_startup_video_without_ffmpeg_is_not_reused_after_image_support() {
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
 }
+
+/// **Leaving the gallery takes the wall's prints with it — by id.**
+///
+/// The reported fault was the opposite of nothing: prints stayed on screen
+/// after leaving the gallery, and the clean-up that did run was a "clear all",
+/// which took the preview pane's own picture with them. Now that a print's image
+/// id is derived from the print (its path, size and mtime), the wall can delete
+/// exactly what it placed and leave the pane alone — see `docs/gallery.md`.
+#[test]
+fn leaving_the_gallery_deletes_the_walls_prints_by_id_and_not_the_panes() {
+    use crate::app::preview::gallery_images::WallPrint;
+    use crate::file_browser::ViewMode;
+
+    let root = temp_path("wall-withdraw");
+    fs::create_dir_all(&root).expect("failed to create temp root");
+    // The placement reads the file it is told to show; the bytes are not
+    // inspected here, so any non-empty file stands in for a composed print.
+    let print_path = root.join("print.png");
+    fs::write(&print_path, b"not really a png").expect("failed to write the print");
+
+    let mut app = App::new_at(root.clone()).expect("failed to create app");
+    app.set_terminal_image_protocol_for_tests(
+        ImageProtocol::KittyGraphics,
+        TerminalIdentity::Kitty,
+    );
+    app.file_browser.view_mode = ViewMode::Grid;
+
+    let meta = fs::metadata(&print_path).expect("the print exists");
+    let print = WallPrint::new(
+        print_path.clone(),
+        meta.len(),
+        meta.modified().ok(),
+        ratatui::layout::Rect { x: 0, y: 0, width: 10, height: 5 },
+    );
+    let placed = app.gallery_wall.reconcile(ImageProtocol::KittyGraphics, &[print.clone()], &[]);
+    assert!(!placed.is_empty(), "the print was not placed at all");
+    assert!(!app.gallery_wall.is_empty(), "the wall did not remember what it placed");
+
+    app.file_browser.view_mode = ViewMode::List;
+    let out = app.present_preview_overlay().expect("the overlay presents");
+    let text = String::from_utf8_lossy(&out).into_owned();
+    assert!(
+        text.contains(&format!("d=I,i={}", print.id)),
+        "the wall's print was not deleted by id: {text:?}"
+    );
+    assert!(
+        !text.contains("d=A"),
+        "the whole image store was cleared, which takes the pane's picture too: {text:?}"
+    );
+    assert!(app.gallery_wall.is_empty(), "the wall still thinks it has a print on screen");
+
+    fs::remove_dir_all(root).expect("failed to remove temp root");
+}

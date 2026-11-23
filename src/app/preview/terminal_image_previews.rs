@@ -510,67 +510,59 @@ impl App {
         &mut self,
         allow_iterm_modal_repaint: bool,
     ) -> Result<Vec<u8>> {
+        let protocol = self.preview.terminal_images.protocol;
+        let grid = self.file_browser.view_mode == crate::file_browser::ViewMode::Grid;
+
+        // **The gallery's wall, and only the wall.** It has a presenter of its
+        // own — one owner of which prints are on screen, reconciled this frame
+        // against what the tiles want — and the pane below never touches it, nor
+        // it the pane. See `docs/gallery.md` for why the three conditional
+        // clears this replaces could not converge.
         if self.browser_wheel_burst_active() || self.preview.state.deferred_refresh_at.is_some() {
-            // A burst is exactly when the tiles move under the prints: forget
-            // them rather than leave last frame's pictures over this frame's
-            // names. The gallery re-places when the burst ends.
-            if self.wall_drawn {
-                self.wall_drawn = false;
-                return Ok(terminal_images::clear_all_images(
-                    self.preview.terminal_images.protocol,
-                )
-                .unwrap_or_default());
+            // A burst is exactly when the tiles move under the prints. The
+            // terminal is cleared as a whole and the wall's bookkeeping dropped
+            // without emitting anything: the reconcile after the burst puts it
+            // back, so no print is ever shown against a name it does not belong
+            // to.
+            if !self.gallery_wall.is_empty() {
+                self.gallery_wall.forget();
+                return Ok(terminal_images::clear_all_images(protocol).unwrap_or_default());
             }
             return Ok(Vec::new());
         }
 
-        let protocol = self.preview.terminal_images.protocol;
         if protocol == ImageProtocol::None {
             terminal_images::preview_log("present_preview_overlay: no protocol -> clear");
+            self.gallery_wall.forget();
             return self.clear_preview_overlay();
         }
 
-        // **The gallery's wall.** Every visible tile that holds a picture gets
-        // its print, placed straight into that tile's rectangle. The prints are
-        // composed and cached elsewhere (`gallery_print_requests`), so this is
-        // only the placing: the protocol's own encoder per tile, in one buffer.
-        if self.file_browser.view_mode != crate::file_browser::ViewMode::Grid
-            && std::mem::take(&mut self.wall_drawn)
-        {
-            // Leaving the wall: a terminal keeps every image it was shown until
-            // it is told to forget them, and the next frame paints cells over
-            // cells — the prints would sit on top of the list until then.
-            return Ok(terminal_images::clear_all_images(protocol).unwrap_or_default());
-        }
-        // The sheet wins over the wall: it is one picture the operator asked to
-        // see, and it belongs in the pane even when the tiles are on screen.
-        if self.contact_sheet.is_none()
-            && self.file_browser.view_mode == crate::file_browser::ViewMode::Grid
-        {
-            let prints = self.gallery_print_requests();
-            let mut out = Vec::new();
-            if !self.wall_drawn {
-                // A wall from another folder (or another visit) is still in the
-                // terminal's store: forget it, or its cells keep drawing pictures
-                // of files that are not here any more. This runs whether or not
-                // there is anything to place now — the folder being opened may
-                // hold no pictures at all, and the old ones are still on screen.
-                out.extend(terminal_images::clear_all_images(protocol).unwrap_or_default());
-            }
-            for print in &prints {
-                if let Ok(bytes) =
-                    terminal_images::place_wall_image(protocol, &print.path, print.area, &[])
-                {
-                    out.extend(bytes);
-                }
-            }
-            if !prints.is_empty() {
-                self.wall_drawn = true;
-            }
-            // The wall and the pane are two places on one screen: the tiles draw
-            // their prints, and the pane still shows the file under the cursor.
-            self.present_static_image_overlay(protocol, &[], false, &mut out)?;
-            return Ok(out);
+        // Prints are placed, moved and deleted **by id**, so a print that leaves
+        // the folder takes its own picture with it and the pane's picture — a
+        // different id — is never touched. The wall is withdrawn whenever it is
+        // not the thing on screen: out of the grid, or with the sheet up, which
+        // is one picture the operator asked to see and belongs in the pane.
+        let mut wall = if grid && self.contact_sheet.is_none() {
+            let prints: Vec<crate::app::preview::gallery_images::WallPrint> = self
+                .gallery_print_requests()
+                .into_iter()
+                .map(|r| {
+                    crate::app::preview::gallery_images::WallPrint::new(
+                        r.path, r.size, r.modified, r.area,
+                    )
+                })
+                .collect();
+            self.gallery_wall.reconcile(protocol, &prints, &[])
+        } else {
+            self.gallery_wall.withdraw(protocol)
+        };
+
+        if grid && self.contact_sheet.is_none() {
+            // The pane still shows the file under the cursor: the tiles draw
+            // their prints and the pane shows one file, in two places on one
+            // screen.
+            self.present_static_image_overlay(protocol, &[], false, &mut wall)?;
+            return Ok(wall);
         }
 
         let popup_open = self.any_modal_overlay_open();
@@ -613,7 +605,9 @@ impl App {
 
         let keep_stale_page_preview_overlay =
             self.keep_displayed_static_image_overlay_while_pending();
-        let mut out = Vec::new();
+        // The wall's bytes, if any, ride out with the pane's: one write per
+        // frame, in the order the screen is drawn.
+        let mut out = wall;
         if (self.static_image_overlay_displayed()
             && !self.displayed_static_image_matches_active()
             && !keep_stale_page_preview_overlay)

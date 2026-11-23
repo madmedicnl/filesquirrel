@@ -55,3 +55,32 @@ One owner of "which images are on screen", for the gallery only:
 - the gallery branch inside `present_preview_overlay_inner`, once the wall has
   its own presenter and its own call site next to it;
 - `keyboard.rs`'s special cases for the gallery, if any remain.
+
+## What landed
+
+`src/app/preview/gallery_images.rs` is the one owner. It holds
+`(image id → cell rectangle)`; `plan` is the pure difference against the frame's
+wanted prints (delete first, then place or move); `reconcile` emits it;
+`withdraw` deletes every id it placed, and only those.
+
+The image id now comes from the **print** — path, size and modification time,
+hashed (`terminal_images::wall_image_id`) — not from the slot, and not from the
+process. That is what makes the three reported faults go away rather than move:
+
+- a folder change is a set of new ids, so the old prints are deleted because
+  their ids are no longer wanted;
+- a print that is re-composed (same path, new bytes) is a new id, so the terminal
+  does not keep showing the old one;
+- leaving the gallery deletes by id (`d=I`), where the old clean-up was `d=A`,
+  which took the preview pane's own picture with it.
+
+A tile that only **moved** (a scroll) emits the placeholder and not the upload,
+so a wheel step costs a positioning sequence per tile instead of a PNG per tile.
+
+The burst is still the one place that clears the whole store: during a burst the
+tiles move under the prints, so the wall's bookkeeping is dropped without
+emitting anything and the reconcile places the wall again when it settles.
+
+Deleted, as planned: the `wall_drawn` flag and its three conditional clears, the
+gallery branch inside `present_preview_overlay_inner`, and `set_dir`'s "the
+prints belong to the folder being left" reset — the ids say that now.

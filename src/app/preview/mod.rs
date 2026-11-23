@@ -1,6 +1,7 @@
 pub(super) mod comic;
 pub(super) mod epub;
 pub(crate) mod pdf;
+pub(crate) mod gallery_images;
 mod prefetch;
 mod preview_pane;
 mod refresh;

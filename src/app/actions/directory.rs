@@ -264,8 +264,10 @@ impl App {
     }
 
     pub(crate) fn set_dir(&mut self, path: PathBuf) -> Result<()> {
-        // Whatever prints are on screen belong to the folder being left.
-        self.wall_drawn = false;
+        // Nothing to do about the prints of the folder being left: the wall
+        // deletes by image id, and the ids of the pictures that are gone are
+        // gone because the prints carry their own (`docs/gallery.md`). The old
+        // flag here was the slot-addressed ids' problem.
         self.set_dir_transition(
             path,
             DirectoryHistoryMode::PushCurrent,

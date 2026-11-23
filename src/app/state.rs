@@ -170,8 +170,10 @@ pub struct App {
     /// Which entry the sheet was made beside, so moving the selection closes it
     /// rather than pinning the pane to a picture of the old folder.
     pub(crate) contact_sheet_at: Option<usize>,
-    /// Whether the gallery's wall is on screen, so leaving it can say so.
-    pub(crate) wall_drawn: bool,
+    /// What the gallery's wall has put on screen — its own bookkeeping, so the
+    /// preview pane's picture and the wall's prints never clear each other.
+    /// See [`crate::app::preview::gallery_images`].
+    pub(crate) gallery_wall: crate::app::preview::gallery_images::GalleryImages,
     pub(crate) duplicate_finder: DuplicateFinderState,
     pub(crate) overlays: OverlayState,
     pub(crate) job_scheduler: JobScheduler,
@@ -216,7 +218,7 @@ impl App {
             fuzzy_finder: FuzzyFinderState::default(),
             contact_sheet: None,
             contact_sheet_at: None,
-            wall_drawn: false,
+            gallery_wall: Default::default(),
             duplicate_finder: DuplicateFinderState::default(),
             overlays: OverlayState::default(),
             job_scheduler: scheduler,

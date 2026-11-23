@@ -115,12 +115,45 @@ pub(crate) fn place_wall_image(
     path: &Path,
     area: Rect,
     excluded: &[Rect],
+    id: u32,
 ) -> Result<Vec<u8>> {
     match protocol {
         ImageProtocol::KittyGraphics => {
-            kitty::place_wall_image_with_kitty_protocol(path, area, excluded)
+            kitty::place_wall_image_with_kitty_protocol(path, area, excluded, id)
         }
         _ => place_terminal_image(protocol, path, area, excluded, None, None),
+    }
+}
+
+/// The image id a print carries, for the protocols that address an image by one.
+/// Zero for the others: their placement *is* the rectangle, and the wall falls
+/// back to redrawing all of it when anything moves.
+pub(crate) fn wall_image_id(path: &Path, len: u64, modified: Option<std::time::SystemTime>) -> u32 {
+    kitty::wall_image_id(path, len, modified)
+}
+
+/// Move a print the terminal already holds. Kitty only: the other protocols have
+/// no separate "position" to change, so the caller re-places instead.
+pub(crate) fn place_wall_placeholder(
+    protocol: ImageProtocol,
+    id: u32,
+    area: Rect,
+    excluded: &[Rect],
+) -> Vec<u8> {
+    match protocol {
+        ImageProtocol::KittyGraphics => {
+            kitty::place_wall_placeholder_with_kitty_protocol(id, area, excluded)
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Forget one print and nothing else. Kitty can; the cell-drawing protocols
+/// cannot, so they answer empty and the caller clears the lot.
+pub(crate) fn clear_wall_image(protocol: ImageProtocol, id: u32) -> Vec<u8> {
+    match protocol {
+        ImageProtocol::KittyGraphics => kitty::clear_wall_image_with_kitty_protocol(id),
+        _ => Vec::new(),
     }
 }
 

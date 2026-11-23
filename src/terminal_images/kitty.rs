@@ -21,30 +21,73 @@ pub(super) fn place_terminal_image_with_kitty_protocol(
     Ok(maybe_wrap_kitty_apcs_for_tmux(out))
 }
 
-/// A print on the gallery's wall: **its own image id per screen slot**. One id
-/// for the whole process is right for a preview pane, where there is one
+/// A print on the gallery's wall: **its own image id, derived from the print
+/// itself** — its path, its size and its modification time.
+///
+/// One id for the whole process is right for a preview pane, where there is one
 /// picture; on a wall it makes every placement name the same stored image, and
-/// ten thumbnails come out as ten copies of the first. Tying the id to the slot
-/// rather than to the call means the same tile overwrites its own image every
-/// frame instead of piling a new one up, and a tile that scrolls away leaves
-/// nothing behind once its cells are painted over.
+/// ten thumbnails come out as ten copies of the first. Deriving it from the
+/// *slot* was the first cut and it was wrong in the other direction: two
+/// different prints taking one tile turn into one image the terminal keeps, so a
+/// tile that scrolls away leaves a picture behind and a burst shows the previous
+/// folder's prints over this one's names. Path plus mtime makes the same print
+/// re-placed a no-op and a new print at an old slot a new id — which is what
+/// lets the reconcile delete exactly the ids that are gone.
 pub(super) fn place_wall_image_with_kitty_protocol(
     path: &Path,
     area: Rect,
     excluded: &[Rect],
+    id: u32,
 ) -> Result<Vec<u8>> {
-    let id = wall_image_id(area);
     let mut out = build_kitty_upload_sequence(path, id, area)?;
     out.extend(build_kitty_placeholder_sequence(id, area, excluded));
     Ok(maybe_wrap_kitty_apcs_for_tmux(out))
 }
 
-fn wall_image_id(area: Rect) -> u32 {
-    let slot = (u32::from(area.x) << 12)
-        ^ (u32::from(area.y) << 4)
-        ^ u32::from(area.width)
-        ^ (u32::from(area.height) << 8);
-    let id = slot & 0x00ff_ffff;
+/// Move a print the terminal already holds, without sending its bytes again.
+///
+/// Scrolling the wall changes the cell a print sits in, not the print: the
+/// upload is the expensive half — a whole PNG per tile — and the placeholder is
+/// what positions it.
+pub(super) fn place_wall_placeholder_with_kitty_protocol(
+    id: u32,
+    area: Rect,
+    excluded: &[Rect],
+) -> Vec<u8> {
+    maybe_wrap_kitty_apcs_for_tmux(build_kitty_placeholder_sequence(id, area, excluded))
+}
+
+/// Forget one print, by id — never "all of them", which would take the preview
+/// pane's own picture with it.
+pub(super) fn clear_wall_image_with_kitty_protocol(id: u32) -> Vec<u8> {
+    maybe_wrap_kitty_apcs_for_tmux(format!("\u{1b}_Ga=d,d=I,i={id},q=2\u{1b}\\").into_bytes())
+}
+
+/// The id a print carries: a hash of its path, its size and its modification
+/// time, folded into the protocol's 24-bit space.
+///
+/// Size and mtime are in it because a thumbnail is cached under a path that can
+/// be reused: a picture that is edited, or a second file landing on the same
+/// cache path, must not be mistaken for the one the terminal already holds.
+pub(super) fn wall_image_id(path: &Path, len: u64, modified: Option<std::time::SystemTime>) -> u32 {
+    // FNV-1a over the path and the two numbers: small, stable across runs, and
+    // no dependency for a value that only has to be consistent with itself.
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut feed = |bytes: &[u8]| {
+        for b in bytes {
+            hash ^= u64::from(*b);
+            hash = hash.wrapping_mul(0x100_0000_01b3);
+        }
+    };
+    feed(path.as_os_str().to_string_lossy().as_bytes());
+    feed(&len.to_le_bytes());
+    let stamp = modified
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(0);
+    feed(&stamp.to_le_bytes());
+
+    let id = (hash ^ (hash >> 24) ^ (hash >> 48)) as u32 & 0x00ff_ffff;
     // Never zero (the protocol's "no id"), and never the process-wide id the
     // single-image paths use.
     match id {
