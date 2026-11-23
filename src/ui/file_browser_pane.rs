@@ -787,9 +787,15 @@ fn render_tile(
         clip_op,
     } = tile_state;
     let appearance = theme::resolve_browser_entry(entry);
-    // A picture's tile is the print and nothing else: the compositor bakes the
-    // name into its chin, and cells of text on top of a placed image are the
-    // same words twice, in two faces. Everything else keeps its icon and name.
+    // **Two kinds of tile, and they must not look alike.** A picture's tile is a
+    // print: paper, the picture, and the name baked into the chin by the
+    // compositor, so no cells of text go on top of it (the same words twice, in
+    // two faces). Everything else — a folder, a document, an archive — is not a
+    // print, and drawing it as an empty polaroid with one tiny glyph in the
+    // middle was neither: the operator read it as a half-drawn picture. It gets
+    // the list view's own look instead — the panel's background, the entry's
+    // icon in its own colour, the name under it — so a tile is either a
+    // photograph or an icon, and never a broken photograph.
     let printed = !entry.is_dir()
         && crate::app::preview::static_images::static_image_detail_label(entry).is_some();
     // The print is paper, not the terminal's surface: peepin's contact sheet is
@@ -798,11 +804,6 @@ fn render_tile(
     let paper = Color::Indexed(7);
     let pencil = Color::Indexed(0);
     let indicator_color = active_indicator_color(clip_op, multi_selected, selected, palette);
-
-    frame.render_widget(
-        Block::default().style(Style::default().bg(paper).fg(pencil)),
-        rect,
-    );
 
     // The picture area keeps one column of paper either side and the top row,
     // and the chin takes the bottom two rows — a print with a name, not a card
@@ -814,44 +815,65 @@ fn render_tile(
         width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
         height: rect.height.saturating_sub(chin).saturating_sub(1),
     };
-    if !printed && picture.height > 0 && picture.width > 0 {
-        let icon = Span::styled(
-            appearance.icon,
-            Style::default()
-                .fg(appearance.color)
-                .add_modifier(Modifier::BOLD),
-        );
-        frame.render_widget(
-            Paragraph::new(icon).alignment(Alignment::Center),
-            Rect {
-                x: picture.x,
-                y: picture.y + picture.height / 2,
-                width: picture.width,
-                height: 1,
-            },
-        );
-    }
-
     let chin_rect = Rect {
         x: rect.x.saturating_add(spec.padding_x),
         y: rect.bottom().saturating_sub(chin),
         width: rect.width.saturating_sub(spec.padding_x.saturating_mul(2)),
         height: chin,
     };
-    if !printed && chin_rect.height > 0 && chin_rect.width > 0 {
-        let name = helpers::clamp_label(&entry.name, usize::from(chin_rect.width));
-        let style = Style::default().bg(paper).fg(pencil);
-        let style = if selected {
-            theme::focused_entry_reverse_style(true, paper, style)
-        } else {
-            style
-        };
-        frame.render_widget(
-            Paragraph::new(Line::from(Span::styled(name, style)))
-                .style(style)
-                .wrap(egui_wrap()),
-            chin_rect,
+
+    if printed {
+        frame.render_widget(Block::default().style(Style::default().bg(paper).fg(pencil)), rect);
+    } else {
+        let name_color = theme::entry_name_color(&appearance, palette);
+        let background = theme::focused_entry_reverse_background(
+            selected,
+            name_color,
+            if selected { palette.selected_bg } else { palette.panel_alt },
         );
+        frame.render_widget(
+            Block::default().style(Style::default().bg(background)),
+            rect,
+        );
+
+        let icon_style = theme::focused_entry_reverse_style(
+            selected,
+            background,
+            Style::default()
+                .fg(appearance.color)
+                .add_modifier(Modifier::BOLD),
+        );
+        if picture.height > 0 && picture.width > 0 {
+            frame.render_widget(
+                Paragraph::new(Span::styled(appearance.icon, icon_style))
+                    .alignment(Alignment::Center),
+                Rect {
+                    x: picture.x,
+                    y: picture.y + picture.height / 2,
+                    width: picture.width,
+                    height: 1,
+                },
+            );
+        }
+
+        let name_style = theme::focused_entry_reverse_style(
+            selected,
+            background,
+            Style::default().fg(name_color).add_modifier(if selected {
+                theme::focused_entry_style().modifiers()
+            } else {
+                Modifier::empty()
+            }),
+        );
+        if chin_rect.height > 0 && chin_rect.width > 0 {
+            let name = helpers::clamp_label(&entry.name, usize::from(chin_rect.width));
+            frame.render_widget(
+                Paragraph::new(Line::from(Span::styled(name, name_style)))
+                    .style(Style::default().bg(background))
+                    .wrap(egui_wrap()),
+                chin_rect,
+            );
+        }
     }
 
     if let Some(indicator_color) = indicator_color {

@@ -1088,10 +1088,15 @@ fn grid_view_uses_focus_background_for_the_entire_tile() {
     let rect = state.entry_hits[focused_index].rect;
     let buffer = terminal.backend().buffer();
 
-    // A print is paper, focused or not; focus is the reverse-video chin and the
-    // indicator down its side, never a fill of its own.
-    assert_eq!(buffer[(rect.x, rect.y)].bg, Color::Indexed(7));
+    // An icon tile is filled edge to edge with one background — the focus
+    // background while it is the cursor — instead of paper with a lone glyph in
+    // it. The indicator is on its own column and says nothing about the fill.
+    let tile_bg = buffer[(rect.x + 1, rect.y)].bg;
+    assert_ne!(tile_bg, Color::Indexed(7), "an icon tile is not a print");
     for y in rect.y..rect.y.saturating_add(rect.height) {
+        for x in (rect.x + 1)..rect.x.saturating_add(rect.width) {
+            assert_eq!(buffer[(x, y)].bg, tile_bg, "the tile's fill changes at {x},{y}");
+        }
         assert_eq!(buffer[(rect.x, y)].symbol(), "▌");
         assert_eq!(buffer[(rect.x, y)].fg, theme::palette().selected_border);
     }
@@ -1116,7 +1121,9 @@ fn grid_view_marks_space_selected_entry_with_a_full_height_indicator() {
     let rect = state.entry_hits[focused_index].rect;
     let buffer = terminal.backend().buffer();
 
-    assert_eq!(buffer[(rect.x, rect.y)].bg, Color::Indexed(7));
+    // A `.txt` is not a print: its tile is an icon on the panel's own
+    // background, so what is asked here is the indicator, not the paper.
+    assert_ne!(buffer[(rect.x + 1, rect.y)].bg, Color::Indexed(7));
     for y in rect.y..rect.y.saturating_add(rect.height) {
         assert_eq!(buffer[(rect.x, y)].symbol(), "▌");
         assert_eq!(buffer[(rect.x, y)].fg, theme::palette().selection_bar);
@@ -2025,4 +2032,55 @@ fn compact_list_rows_align_file_size_units_for_small_and_large_sizes() {
     );
 
     fs::remove_dir_all(root).expect("failed to remove temp root");
+}
+
+/// **A tile is a photograph or an icon, never a half-drawn photograph.**
+///
+/// The gallery used to draw *every* tile as paper — a polaroid with the picture
+/// area empty and one small font glyph centred in it — so a folder looked like a
+/// print that had failed to arrive (operator, screenshot of `~/Afbeeldingen`).
+/// Only an actual picture's tile is paper now; everything else is an icon on the
+/// panel's background, as in the list.
+#[test]
+fn a_folder_tile_is_an_icon_and_not_empty_paper() {
+    use ratatui::style::Color;
+
+    let root = temp_path("grid-icon-tile");
+    fs::create_dir_all(root.join("a_folder")).expect("failed to create the folder");
+    fs::write(root.join("report.txt"), "hello\n").expect("failed to write the file");
+
+    let mut app = App::new_at(root.clone()).expect("app should load the temp folder");
+    app.file_browser.view_mode = crate::file_browser::ViewMode::Grid;
+    let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("terminal should init");
+    let state = draw_ui(&mut terminal, &mut app);
+    let grid_area = state.entries_panel.expect("the browser should be rendered");
+
+    let buffer = terminal.backend().buffer();
+    let paper = Color::Indexed(7);
+    let mut paper_cells = 0;
+    for y in grid_area.y..grid_area.bottom() {
+        for x in grid_area.x..grid_area.right() {
+            if buffer[(x, y)].style().bg == Some(paper) {
+                paper_cells += 1;
+            }
+        }
+    }
+    assert_eq!(
+        paper_cells, 0,
+        "a tile with no picture on it was drawn as paper: {paper_cells} cells"
+    );
+
+    // The icons and the names are still there, on the panel's own background.
+    let text: String = (grid_area.y..grid_area.bottom())
+        .map(|y| {
+            (grid_area.x..grid_area.right())
+                .map(|x| buffer[(x, y)].symbol().to_string())
+                .collect::<String>()
+                + "\n"
+        })
+        .collect();
+    assert!(text.contains("a_folder"), "the folder's name is missing:\n{text}");
+    assert!(text.contains("report.txt"), "the file's name is missing:\n{text}");
+
+    fs::remove_dir_all(root).expect("failed to remove the temp root");
 }
