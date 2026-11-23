@@ -88,6 +88,55 @@ pub(crate) fn entry_name_color(appearance: &ResolvedAppearance<'_>, palette: Pal
     })
 }
 
+/// The RGB a colour paints, for the parts of this program that draw outside the
+/// cell grid — a rasterised tile icon is a picture, and a picture cannot say
+/// "indexed 7".
+///
+/// The sixteen ANSI colours are the ones every terminal agrees on; a `Reset` is
+/// the terminal's own text colour, which has no RGB to read, so it answers a
+/// neutral grey rather than pretending to be black.
+pub(crate) fn color_rgb(color: Color) -> [u8; 3] {
+    const ANSI: [[u8; 3]; 16] = [
+        [0, 0, 0],
+        [170, 0, 0],
+        [0, 170, 0],
+        [170, 85, 0],
+        [0, 0, 170],
+        [170, 0, 170],
+        [0, 170, 170],
+        [170, 170, 170],
+        [85, 85, 85],
+        [255, 85, 85],
+        [85, 255, 85],
+        [255, 255, 85],
+        [85, 85, 255],
+        [255, 85, 255],
+        [85, 255, 255],
+        [255, 255, 255],
+    ];
+    match color {
+        Color::Rgb(r, g, b) => [r, g, b],
+        Color::Indexed(i) => ANSI.get(usize::from(i)).copied().unwrap_or([200, 200, 200]),
+        Color::Black => ANSI[0],
+        Color::Red => ANSI[1],
+        Color::Green => ANSI[2],
+        Color::Yellow => ANSI[3],
+        Color::Blue => ANSI[4],
+        Color::Magenta => ANSI[5],
+        Color::Cyan => ANSI[6],
+        Color::Gray => ANSI[7],
+        Color::DarkGray => ANSI[8],
+        Color::LightRed => ANSI[9],
+        Color::LightGreen => ANSI[10],
+        Color::LightYellow => ANSI[11],
+        Color::LightBlue => ANSI[12],
+        Color::LightMagenta => ANSI[13],
+        Color::LightCyan => ANSI[14],
+        Color::White => ANSI[15],
+        Color::Reset => [200, 200, 200],
+    }
+}
+
 pub(crate) fn entry_symbol(entry: &Entry) -> &'static str {
     resolve_entry(entry).icon
 }

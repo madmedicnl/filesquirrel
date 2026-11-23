@@ -95,6 +95,16 @@ Deleted, as planned: the `wall_drawn` flag and its three conditional clears, the
 gallery branch inside `present_preview_overlay_inner`, and `set_dir`'s "the
 prints belong to the folder being left" reset — the ids say that now.
 
+**An icon is a picture too.** A tile that is not a print draws the theme's own
+icon glyph rasterised from a Nerd Font at the size of its picture area
+(`thumbnails::icons`), cached by glyph, colour and size, and placed by the same
+wall — so a folder's icon scales with the zoom instead of being one cell tall in
+a five-row area. The cell glyph the tile used to draw is the fallback: no image
+protocol, or no Nerd Font on the machine, and the tile looks exactly as it did
+before. The area is shared (`grid_picture_area`), because the renderer draws the
+fallback in it and the request asks for the icon at its pixel size — two answers
+would stretch the icon.
+
 Still rough, and worth the next pass:
 
 - **the burst** clears the whole image store (`d=A`), the pane's picture

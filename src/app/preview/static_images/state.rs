@@ -160,18 +160,56 @@ impl App {
             let Some(entry) = self.file_browser.entries.get(hit.index) else {
                 continue;
             };
-            if crate::app::preview::static_images::static_image_detail_label(entry).is_none() {
-                continue;
-            }
             let tile = hit.rect;
             if tile.width < 6 || tile.height < 4 {
                 continue;
             }
-            let px = image_target_width_px(tile, window).max(64);
-            if crate::thumbnails::cached(&cache, &entry.path, px, &entry.name).is_none() {
+            let iterm = self.preview.terminal_images.protocol == ImageProtocol::ItermInline;
+
+            if crate::app::preview::static_images::static_image_detail_label(entry).is_some() {
+                let px = image_target_width_px(tile, window).max(64);
+                if crate::thumbnails::cached(&cache, &entry.path, px, &entry.name).is_none() {
+                    continue;
+                }
+                let path = crate::thumbnails::cache_path(&cache, &entry.path, px);
+                let Ok(meta) = std::fs::metadata(&path) else {
+                    continue;
+                };
+                prints.push(StaticImageOverlayRequest {
+                    path,
+                    size: meta.len(),
+                    modified: meta.modified().ok(),
+                    area: tile,
+                    target_width_px: image_target_width_px(tile, window),
+                    target_height_px: image_target_height_px(tile, window),
+                    mode: StaticImageOverlayMode::FullPane,
+                    force_render_to_cache: false,
+                    prepare_inline_payload: iterm,
+                });
                 continue;
             }
-            let path = crate::thumbnails::cache_path(&cache, &entry.path, px);
+
+            // **Not a picture: an icon, at the size of the picture area.** The
+            // theme's own glyph, rasterised from a Nerd Font and cached — the
+            // tile still draws its cell glyph underneath as the fallback for a
+            // machine (or a terminal) with no images at all.
+            let area = crate::app::preview::static_images::grid_picture_area(tile);
+            if area.width < 2 || area.height < 1 {
+                continue;
+            }
+            let width = image_target_width_px(area, window).max(8);
+            let height = image_target_height_px(area, window).max(8);
+            let appearance = crate::theme::resolve_browser_entry(entry);
+            let rgb = crate::theme::color_rgb(appearance.color);
+            let Some(path) = crate::thumbnails::icons::cached_icon(
+                &cache.join("icons"),
+                appearance.icon,
+                rgb,
+                width,
+                height,
+            ) else {
+                continue;
+            };
             let Ok(meta) = std::fs::metadata(&path) else {
                 continue;
             };
@@ -179,13 +217,12 @@ impl App {
                 path,
                 size: meta.len(),
                 modified: meta.modified().ok(),
-                area: tile,
-                target_width_px: image_target_width_px(tile, window),
-                target_height_px: image_target_height_px(tile, window),
+                area,
+                target_width_px: width,
+                target_height_px: height,
                 mode: StaticImageOverlayMode::FullPane,
                 force_render_to_cache: false,
-                prepare_inline_payload: self.preview.terminal_images.protocol
-                    == ImageProtocol::ItermInline,
+                prepare_inline_payload: iterm,
             });
         }
         prints

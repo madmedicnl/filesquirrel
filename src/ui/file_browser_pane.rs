@@ -775,7 +775,7 @@ pub(super) fn active_indicator_color(
 fn render_tile(
     frame: &mut Frame<'_>,
     rect: Rect,
-    _app: &App,
+    app: &App,
     entry: &Entry,
     tile_state: TileState,
     palette: Palette,
@@ -843,7 +843,14 @@ fn render_tile(
                 .fg(appearance.color)
                 .add_modifier(Modifier::BOLD),
         );
-        if picture.height > 0 && picture.width > 0 {
+        // With a Nerd Font and images on, the picture area is filled by the
+        // icon composed for it (see `thumbnails::icons`), and the one-cell glyph
+        // would show through that image's transparency as a smudge in the
+        // middle of it. It stays as the fallback for everything else: no image
+        // protocol, no font, or a terminal that cannot place a picture at all.
+        let icon_as_image = app.terminal_image_overlay_available()
+            && crate::thumbnails::icons::available();
+        if !icon_as_image && picture.height > 0 && picture.width > 0 {
             frame.render_widget(
                 Paragraph::new(Span::styled(appearance.icon, icon_style))
                     .alignment(Alignment::Center),

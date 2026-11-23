@@ -2084,3 +2084,52 @@ fn a_folder_tile_is_an_icon_and_not_empty_paper() {
 
     fs::remove_dir_all(root).expect("failed to remove the temp root");
 }
+
+/// **A folder's tile asks for an icon image at its picture area**, not for the
+/// one-cell glyph the cells would draw — that is what makes it big enough to
+/// read. The glyph stays as the fallback: with no image protocol the request
+/// list is empty (see `a_folder_tile_is_an_icon_and_not_empty_paper`).
+#[test]
+fn a_folder_tile_asks_for_an_icon_image_at_its_picture_area() {
+    use crate::terminal_images::{ImageProtocol, TerminalIdentity};
+
+    if !crate::thumbnails::icons::available() {
+        // No Nerd Font here: the cell glyph is the icon, and this test has
+        // nothing to ask about.
+        return;
+    }
+
+    let root = temp_path("grid-icon-image");
+    fs::create_dir_all(root.join("a_folder")).expect("failed to create the folder");
+    fs::write(root.join("report.txt"), "hello\n").expect("failed to write the file");
+
+    let mut app = App::new_at(root.clone()).expect("app should load the temp folder");
+    app.file_browser.view_mode = crate::file_browser::ViewMode::Grid;
+    app.set_terminal_image_protocol_for_tests(
+        ImageProtocol::KittyGraphics,
+        TerminalIdentity::Kitty,
+    );
+    let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("terminal should init");
+    let state = draw_ui(&mut terminal, &mut app);
+
+    let prints = app.gallery_print_requests();
+    assert!(!prints.is_empty(), "an icon tile asked for nothing to place");
+    let folder_hit = state
+        .entry_hits
+        .iter()
+        .find(|hit| app.file_browser.entries[hit.index].name == "a_folder")
+        .expect("the folder is on screen");
+    let icon = prints
+        .iter()
+        .find(|p| p.path.to_string_lossy().contains("icons"))
+        .expect("no icon print was composed");
+    assert_eq!(
+        icon.area,
+        crate::app::preview::static_images::grid_picture_area(folder_hit.rect),
+        "the icon is not composed for the tile's picture area"
+    );
+    assert!(icon.path.is_file(), "the composed icon is not on disk");
+    assert!(icon.target_width_px >= 8 && icon.target_height_px >= 8);
+
+    fs::remove_dir_all(root).expect("failed to remove the temp root");
+}

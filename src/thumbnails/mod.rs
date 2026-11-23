@@ -9,6 +9,8 @@
 //! asks for, and keeps the result on disk: a gallery of twenty tiles should
 //! decode twenty small pictures once, not on every redraw.
 
+pub(crate) mod icons;
+
 use std::path::{Path, PathBuf};
 
 use image::{Rgba, RgbaImage, imageops};

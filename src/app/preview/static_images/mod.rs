@@ -2,6 +2,8 @@ mod preload;
 mod present;
 mod state;
 
+use ratatui::layout::Rect;
+
 use crate::app::App;
 use crate::{preview::images::read_raster_dimensions, terminal_images::read_png_dimensions};
 
@@ -16,6 +18,25 @@ pub(crate) use crate::preview::{
     PreparedStaticImage, StaticImageOverlayMode, StaticImageOverlayPreparation,
     StaticImageOverlayRequest,
 };
+
+/// The rectangle inside a grid tile that a picture — or an icon standing in for
+/// one — occupies: one column of padding either side, the top row, and the
+/// two-row chin beneath that carries the name.
+///
+/// Here rather than in the tile renderer because two places need the same
+/// answer: the renderer draws the fallback glyph in it, and the preview asks for
+/// the icon at its pixel size. A tile whose icon were composed for a different
+/// rectangle would be stretched by the terminal.
+pub(crate) fn grid_picture_area(tile: Rect) -> Rect {
+    const PADDING_X: u16 = 1;
+    let chin = tile.height.min(2);
+    Rect {
+        x: tile.x.saturating_add(PADDING_X),
+        y: tile.y.saturating_add(1),
+        width: tile.width.saturating_sub(PADDING_X.saturating_mul(2)),
+        height: tile.height.saturating_sub(chin).saturating_sub(1),
+    }
+}
 
 const STATIC_IMAGE_PRELOAD_LIMIT: usize = 12;
 const STATIC_IMAGE_PRELOAD_LIMIT_SLOW_SIXEL: usize = 2;
