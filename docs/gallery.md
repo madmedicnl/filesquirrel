@@ -81,6 +81,25 @@ The burst is still the one place that clears the whole store: during a burst the
 tiles move under the prints, so the wall's bookkeeping is dropped without
 emitting anything and the reconcile places the wall again when it settles.
 
+**A print belongs to a folder.** The frame after a directory change can still
+answer with the folder that has gone — the reload lands a tick later — and a wall
+that only compares ids reads that as "nothing changed". So `reconcile` takes the
+current folder: a change of folder withdraws every id the wall placed, and a
+print the old folder had already put up is not placed again from a list that
+still names it. The tiles are empty paper for that one frame, which is the frame
+where the previous folder's pictures would otherwise sit over this folder's
+names. This is what the operator's "going back leaves the thumbs" turned out to
+be; going *in* hid it, because the tile layout changes immediately.
+
 Deleted, as planned: the `wall_drawn` flag and its three conditional clears, the
 gallery branch inside `present_preview_overlay_inner`, and `set_dir`'s "the
 prints belong to the folder being left" reset — the ids say that now.
+
+Still rough, and worth the next pass:
+
+- **the burst** clears the whole image store (`d=A`), the pane's picture
+  included, where the wall could delete its own ids and leave the pane's;
+- **sixel and iTerm inline** have no id to delete per print, so any change
+  redraws the whole wall — correct, but coarse;
+- nothing dumps a composed print to a PNG, so the tiles' proportions can only be
+  judged on a screen (`FSQ_DEBUG_PREVIEW=1` logs the wall's decisions).
