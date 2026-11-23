@@ -282,7 +282,10 @@ fn leaving_the_gallery_deletes_the_walls_prints_by_id_and_not_the_panes() {
         meta.modified().ok(),
         ratatui::layout::Rect { x: 0, y: 0, width: 10, height: 5 },
     );
-    let placed = app.gallery_wall.reconcile(ImageProtocol::KittyGraphics, &[print.clone()], &[]);
+    let cwd = app.file_browser.cwd.clone();
+    let placed =
+        app.gallery_wall
+            .reconcile(ImageProtocol::KittyGraphics, &cwd, &[print.clone()], &[]);
     assert!(!placed.is_empty(), "the print was not placed at all");
     assert!(!app.gallery_wall.is_empty(), "the wall did not remember what it placed");
 

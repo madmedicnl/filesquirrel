@@ -552,7 +552,8 @@ impl App {
                     )
                 })
                 .collect();
-            self.gallery_wall.reconcile(protocol, &prints, &[])
+            let cwd = self.file_browser.cwd.clone();
+            self.gallery_wall.reconcile(protocol, &cwd, &prints, &[])
         } else {
             self.gallery_wall.withdraw(protocol)
         };

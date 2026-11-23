@@ -32,7 +32,10 @@
 //! terminal to forget what we put there".
 
 use ratatui::layout::Rect;
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use crate::terminal_images::{self, ImageProtocol};
 
@@ -73,6 +76,13 @@ pub(crate) enum WallOp {
 pub(crate) struct GalleryImages {
     /// By image id, and the cell rectangle it was last placed at.
     placed: BTreeMap<u32, Rect>,
+    /// The folder the prints belong to. **A print placed for one folder is not
+    /// this folder's**, whatever the tile list says for a frame: leaving a
+    /// folder withdrew everything, because a directory change and the reload
+    /// that follows it are not the same tick, and the frame in between still
+    /// answers with the folder that has gone. This is the invariant the reported
+    /// "the prints stay when going back" was missing.
+    cwd: PathBuf,
 }
 
 impl GalleryImages {
@@ -114,19 +124,39 @@ impl GalleryImages {
     }
 
     /// Emit this frame's bytes and take the new placement map.
+    ///
+    /// `cwd` is the folder these prints belong to. **A print placed for one
+    /// folder is not the next folder's**, and the frame right after a directory
+    /// change can still answer with the folder that has gone (the reload lands a
+    /// tick later). So a change of folder withdraws everything — by id — and
+    /// anything still wanted that the old folder had already put on screen is
+    /// dropped for this frame: the tiles are painted as empty paper until the
+    /// real list arrives, which is the one frame the operator should see rather
+    /// than the previous folder's pictures over this folder's names.
     pub(crate) fn reconcile(
         &mut self,
         protocol: ImageProtocol,
+        cwd: &Path,
         wanted: &[WallPrint],
         excluded: &[Rect],
     ) -> Vec<u8> {
-        let ops = self.plan(wanted);
         let mut out = Vec::new();
+        let mut wanted: Vec<WallPrint> = wanted.to_vec();
+        if cwd != self.cwd {
+            let from_the_old_folder: Vec<u32> = self.placed.keys().copied().collect();
+            out.extend(self.withdraw(protocol));
+            self.cwd = cwd.to_path_buf();
+            wanted.retain(|w| !from_the_old_folder.contains(&w.id));
+        }
+
+        let ops = self.plan(&wanted);
         if !ops.is_empty() {
             if protocol == ImageProtocol::KittyGraphics {
                 for op in &ops {
                     match op {
-                        WallOp::Delete(id) => out.extend(terminal_images::clear_wall_image(protocol, *id)),
+                        WallOp::Delete(id) => {
+                            out.extend(terminal_images::clear_wall_image(protocol, *id));
+                        }
                         WallOp::Place(p) => {
                             if let Ok(bytes) = terminal_images::place_wall_image(
                                 protocol, &p.path, p.area, excluded, p.id,
@@ -146,7 +176,7 @@ impl GalleryImages {
                 // *is* its rectangle, and the next frame's cells paint over the
                 // last. Redrawing the wall is therefore the whole of "change",
                 // and it costs the same whether one tile moved or twenty.
-                for print in wanted {
+                for print in &wanted {
                     if let Ok(bytes) = terminal_images::place_wall_image(
                         protocol,
                         &print.path,
@@ -198,6 +228,14 @@ mod tests {
         WallPrint::new(PathBuf::from(name), 100, None, area)
     }
 
+    /// A wall already showing `placed` for the folder `cwd`.
+    fn wall_at(cwd: &str, placed: &[WallPrint]) -> GalleryImages {
+        GalleryImages {
+            placed: placed.iter().map(|p| (p.id, p.area)).collect(),
+            cwd: PathBuf::from(cwd),
+        }
+    }
+
     #[test]
     fn a_new_wall_is_placed() {
         let wall = GalleryImages::default();
@@ -209,36 +247,32 @@ mod tests {
 
     #[test]
     fn the_same_wall_costs_nothing() {
-        let mut wall = GalleryImages::default();
         let wanted = vec![print("a.png", area(0, 0))];
-        wall.placed = wanted.iter().map(|w| (w.id, w.area)).collect();
+        let wall = wall_at("/here", &wanted);
         assert!(wall.plan(&wanted).is_empty(), "a settled wall must not re-send a byte");
     }
 
     #[test]
     fn a_tile_that_moved_is_moved_not_resent() {
-        let mut wall = GalleryImages::default();
         let first = print("a.png", area(0, 0));
-        wall.placed = [(first.id, area(0, 0))].into_iter().collect();
+        let wall = wall_at("/here", std::slice::from_ref(&first));
         let ops = wall.plan(&[print("a.png", area(0, 6))]);
         assert!(matches!(&ops[..], [WallOp::Move { id, .. }] if *id == first.id));
     }
 
     #[test]
     fn a_picture_that_left_takes_its_id_with_it() {
-        let mut wall = GalleryImages::default();
         let a = print("a.png", area(0, 0));
         let b = print("b.png", area(10, 0));
-        wall.placed = [(a.id, a.area), (b.id, b.area)].into_iter().collect();
+        let wall = wall_at("/here", &[a.clone(), b.clone()]);
         let ops = wall.plan(&[print("a.png", area(0, 0))]);
         assert_eq!(ops, vec![WallOp::Delete(b.id)]);
     }
 
     #[test]
     fn a_different_picture_at_one_tile_is_a_new_id_and_the_old_is_deleted() {
-        let mut wall = GalleryImages::default();
         let a = print("a.png", area(0, 0));
-        wall.placed = [(a.id, a.area)].into_iter().collect();
+        let wall = wall_at("/here", std::slice::from_ref(&a));
         let ops = wall.plan(&[print("b.png", area(0, 0))]);
         // Delete first, so the tile never holds two images at once.
         assert_eq!(ops, vec![WallOp::Delete(a.id), WallOp::Place(print("b.png", area(0, 0)))]);
@@ -267,6 +301,42 @@ mod tests {
             assert_ne!(id, 0, "{name} got the protocol's no-id");
             assert_ne!(id, std::process::id() % (0xff_ffff + 1), "{name} collides with the pane");
         }
+    }
+
+    /// **The frame after a directory change can still answer with the folder
+    /// that has gone.** The report: going *back* left the thumbs on screen,
+    /// while going in was fine — the reload lands a tick later, so the wall is
+    /// asked for the old tiles and reads that as "nothing changed". A change of
+    /// folder withdraws what was placed there, and a print it had already put up
+    /// is not placed again from that stale list.
+    #[test]
+    fn a_folder_change_withdraws_what_the_old_folder_had_on_screen() {
+        let mut wall = GalleryImages::default();
+        let old = print("old.png", area(0, 0));
+        wall.reconcile(
+            ImageProtocol::KittyGraphics,
+            Path::new("/old"),
+            std::slice::from_ref(&old),
+            &[],
+        );
+        assert_eq!(wall.placed.len(), 1);
+
+        // The stale frame: same list, already the new folder.
+        let out = wall.reconcile(
+            ImageProtocol::KittyGraphics,
+            Path::new("/new"),
+            std::slice::from_ref(&old),
+            &[],
+        );
+        let text = String::from_utf8_lossy(&out).into_owned();
+        assert!(text.contains(&format!("d=I,i={}", old.id)), "the old print was not deleted");
+        assert!(wall.placed.is_empty(), "a print from the folder we left was placed again");
+
+        // The real list arrives: the new folder's own print is placed at once.
+        let new = print("new.png", area(0, 0));
+        wall.reconcile(ImageProtocol::KittyGraphics, Path::new("/new"), std::slice::from_ref(&new), &[]);
+        assert_eq!(wall.placed.len(), 1);
+        assert!(wall.placed.contains_key(&new.id));
     }
 
     #[test]
