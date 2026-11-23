@@ -588,6 +588,10 @@ pub(super) fn inspect_extension(ext: &str) -> FileFacts {
         "jpg" | "jpeg" => plain(FileClass::Image, Some("JPEG image")),
         "gif" => plain(FileClass::Image, Some("GIF image")),
         "webp" => plain(FileClass::Image, Some("WebP image")),
+        // Game textures: DXT1/3/5 and plain RGBA, which is what `image`'s DDS
+        // decoder reads. A BC7/DX10-header texture is recognised but will not
+        // decode, and the preview says so.
+        "dds" => plain(FileClass::Image, Some("DDS texture")),
         "avif" => plain(FileClass::Image, Some("AVIF image")),
         "heic" | "heif" => plain(FileClass::Image, Some("HEIF image")),
         "mp3" => plain(FileClass::Audio, Some("MP3 audio")),

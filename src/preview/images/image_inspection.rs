@@ -12,6 +12,9 @@ pub(crate) enum StaticImageFormat {
     Webp,
     Heif,
     Svg,
+    /// DirectDraw Surface — game textures, which the `image` crate reads for
+    /// DXT1/3/5 and plain RGBA.
+    Dds,
 }
 
 impl StaticImageFormat {
@@ -24,6 +27,7 @@ impl StaticImageFormat {
             Self::Webp => "WebP image",
             Self::Heif => "HEIF image",
             Self::Svg => "SVG image",
+            Self::Dds => "DDS texture",
         }
     }
 
@@ -36,6 +40,7 @@ impl StaticImageFormat {
             "WebP image" => Some(Self::Webp),
             "HEIF image" => Some(Self::Heif),
             "SVG image" => Some(Self::Svg),
+            "DDS texture" => Some(Self::Dds),
             _ => None,
         }
     }

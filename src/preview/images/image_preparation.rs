@@ -502,6 +502,9 @@ pub(crate) fn static_image_can_prepare_inline(
             ffmpeg_available && size <= STATIC_IMAGE_INLINE_EXTERNAL_PREPARE_MAX_BYTES
         }
         StaticImageFormat::Svg => false,
+        // Rendered here rather than handed to the terminal: no terminal takes a
+        // DDS, so it always goes through the decode-and-cache path.
+        StaticImageFormat::Dds => false,
     }
 }
 
@@ -536,7 +539,8 @@ fn static_image_supports_iterm_source_format(path: &Path, format: StaticImageFor
         StaticImageFormat::Gif
         | StaticImageFormat::Webp
         | StaticImageFormat::Heif
-        | StaticImageFormat::Svg => false,
+        | StaticImageFormat::Svg
+        | StaticImageFormat::Dds => false,
     }
 }
 
