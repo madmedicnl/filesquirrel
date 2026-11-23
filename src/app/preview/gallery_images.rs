@@ -151,6 +151,20 @@ impl GalleryImages {
 
         let ops = self.plan(&wanted);
         if !ops.is_empty() {
+            // Only under `FSQ_DEBUG_PREVIEW`, and only when something moves:
+            // the wall is the one thing about the gallery that cannot be seen
+            // from a test, so when it misbehaves this is the trail to read.
+            terminal_images::preview_log(format_args!(
+                "wall: cwd={} wanted={} ops={} ({} place, {} move, {} delete)",
+                cwd.display(),
+                wanted.len(),
+                ops.len(),
+                ops.iter().filter(|o| matches!(o, WallOp::Place(_))).count(),
+                ops.iter().filter(|o| matches!(o, WallOp::Move { .. })).count(),
+                ops.iter().filter(|o| matches!(o, WallOp::Delete(_))).count(),
+            ));
+        }
+        if !ops.is_empty() {
             if protocol == ImageProtocol::KittyGraphics {
                 for op in &ops {
                     match op {
