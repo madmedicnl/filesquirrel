@@ -45,7 +45,7 @@ impl Polaroid {
 /// Compose `source` as a polaroid whose picture area is at most `picture_px`
 /// wide, with `name` written on the chin.
 pub(crate) fn compose(source: &Path, picture_px: u32, name: &str) -> Option<Polaroid> {
-    let decoded = image::open(source).ok()?;
+    let decoded = crate::preview::images::decode_static_image(source)?;
     let scale = f64::from(picture_px.max(32)) / f64::from(PICTURE_W);
     let margin = ((f64::from(MARGIN) * scale).round() as u32).max(2);
     let chin = ((f64::from(CHIN) * scale).round() as u32).max(6);

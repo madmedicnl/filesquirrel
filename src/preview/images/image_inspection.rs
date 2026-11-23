@@ -102,12 +102,7 @@ fn sniff_static_image_format(path: &Path) -> Option<StaticImageFormat> {
 }
 
 pub(crate) fn read_raster_dimensions(path: &Path) -> Option<RenderedImageDimensions> {
-    let (mut width_px, mut height_px) = image::ImageReader::open(path)
-        .ok()?
-        .with_guessed_format()
-        .ok()?
-        .into_dimensions()
-        .ok()?;
+    let (mut width_px, mut height_px) = super::raster_dimensions(path)?;
     if exif_orientation_swaps_dimensions(read_exif_orientation(path).unwrap_or(1)) {
         std::mem::swap(&mut width_px, &mut height_px);
     }

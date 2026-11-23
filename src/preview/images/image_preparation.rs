@@ -12,7 +12,7 @@ use crate::terminal_images::{
     RenderedImageDimensions, TerminalWindowSize, area_pixel_size, encode_iterm_inline_payload,
     encode_sixel_dcs, fit_image_area,
 };
-use image::{ImageFormat, ImageReader};
+use image::ImageFormat;
 use ratatui::layout::Rect;
 use std::{
     collections::hash_map::DefaultHasher,
@@ -345,12 +345,7 @@ where
         });
     }
 
-    let image = ImageReader::open(&request.path)
-        .ok()?
-        .with_guessed_format()
-        .ok()?
-        .decode()
-        .ok()?;
+    let image = crate::preview::images::decode_static_image(&request.path)?;
     if canceled() {
         return None;
     }

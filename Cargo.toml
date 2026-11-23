@@ -27,6 +27,12 @@ crossterm = "0.29"
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
 fontdue = "0.9"
 image = { version = "0.25", default-features = false, features = ["dds", "gif", "ico", "jpeg", "png", "webp"] }
+# DDS headers (DX10 included) and the BC block decoder behind them: `image`
+# reads DXT1/3/5 and nothing else, and game textures are mostly BC5 normal maps
+# and BC7. Both are pure Rust and small; the release binary grew by about 40 KB
+# for the pair.
+ddsfile = { version = "0.6", default-features = false }
+bcdec_rs = { version = "0.2", default-features = false }
 notify = "8.2"
 json5 = "1.3"
 lofty = "0.25"

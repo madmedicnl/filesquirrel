@@ -1,3 +1,4 @@
+mod dds;
 mod heif;
 mod image_cache;
 mod image_inspection;
@@ -17,4 +18,26 @@ pub(crate) use self::image_preparation::{
 pub(super) use self::image_preview::build_image_preview;
 #[cfg(test)]
 pub(crate) use self::image_rendering::ffmpeg_raster_render_args;
+
+/// Decode a still picture: a DDS through its own reader, everything else the
+/// way it always was.
+///
+/// The one place the two decoders meet, so the preview pane, the thumbnails and
+/// the gallery's prints cannot disagree about which files they can draw.
+pub(crate) fn decode_static_image(path: &std::path::Path) -> Option<image::DynamicImage> {
+    if dds::looks_like_dds(path)
+        && let Some(image) = dds::decode(path)
+    {
+        return Some(image);
+    }
+    image::open(path).ok()
+}
+
+/// A still picture's size in pixels, without decoding its pixels.
+pub(crate) fn raster_dimensions(path: &std::path::Path) -> Option<(u32, u32)> {
+    if dds::looks_like_dds(path) {
+        return dds::dimensions(path);
+    }
+    image::ImageReader::open(path).ok()?.with_guessed_format().ok()?.into_dimensions().ok()
+}
 pub(crate) use self::image_rendering::{image_target_height_px, image_target_width_px};

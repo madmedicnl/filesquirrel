@@ -1,6 +1,5 @@
 use super::super::{PreviewContent, PreviewKind, appearance as theme};
 use crate::filesystem::Entry;
-use image::ImageReader;
 use ratatui::{
     style::Style,
     text::{Line, Span},
@@ -16,13 +15,7 @@ pub(in crate::preview) fn build_image_preview(
         .map(|metadata| metadata.len())
         .unwrap_or(entry.size);
     let mut fields = vec![("File Size", crate::filesystem::format_size(byte_size))];
-    if let Ok((width_px, height_px)) = (|| {
-        let reader = ImageReader::open(&entry.path)?;
-        let reader = reader
-            .with_guessed_format()
-            .map_err(std::io::Error::other)?;
-        reader.into_dimensions().map_err(std::io::Error::other)
-    })() {
+    if let Some((width_px, height_px)) = crate::preview::images::raster_dimensions(&entry.path) {
         fields.insert(0, ("Dimensions", format!("{width_px}x{height_px}")));
     }
     let label_width = fields
