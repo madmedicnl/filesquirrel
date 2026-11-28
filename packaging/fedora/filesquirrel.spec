@@ -48,7 +48,7 @@ desktop-file-validate packaging/linux/%{name}.desktop
 
 %files
 %license LICENSE-MIT
-%doc README.md CHANGELOG.md
+%doc README.md CHANGELOG.md docs
 %{_bindir}/fsq
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png

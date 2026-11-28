@@ -1,6 +1,7 @@
 use std::{env, io, io::IsTerminal};
 
 const SHELL_INTEGRATION_DOCS: &str = "https://elio-fm.github.io/docs/shell-integration/";
+const SERVERS_GUIDE: &str = include_str!("../../docs/servers.md");
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum HelpTopic {
@@ -10,6 +11,7 @@ pub(super) enum HelpTopic {
     ShellInstall,
     ShellUninstall,
     Portal,
+    Servers,
 }
 
 pub(super) fn print_help(topic: HelpTopic) {
@@ -74,6 +76,7 @@ fn text(topic: HelpTopic, styled: bool) -> String {
             "Target shell (bash, zsh, fish, nu, or pwsh); detected when omitted",
         ),
         HelpTopic::Portal => portal_text(style),
+        HelpTopic::Servers => SERVERS_GUIDE.to_string(),
     }
 }
 
@@ -111,6 +114,9 @@ fn root_text(style: HelpStyle) -> String {
             "  {literal}fsq portal enable{reset}              Enable XDG FileChooser portal integration\n",
             "  {literal}fsq portal status{reset}              Show XDG FileChooser portal integration status\n",
             "  {literal}fsq portal disable{reset}             Disable XDG FileChooser portal integration\n",
+            "\n",
+            "{heading}Server documentation:{reset}\n",
+            "  {literal}fsq help servers{reset}  Print the SSH/SFTP server guide\n",
             "\n",
             "{heading}CLI documentation:{reset} {link}https://elio-fm.github.io/docs/cli/{reset}\n",
         ),

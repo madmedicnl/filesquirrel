@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added an English SSH/SFTP server guide at `docs/servers.md`, also available as `fsq help servers`.
 - Added saved SSH/SFTP servers with a `Shift+F2` picker. Servers come from `[[places.remote]]` and concrete `Host` aliases in `~/.ssh/config`, mount on demand through `sshfs`, and appear under a `Remote` heading in Places once connected. `Ctrl+F2` opens the mounted servers and unmounts the chosen one.
 
 ### Changed

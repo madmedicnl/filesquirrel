@@ -91,6 +91,22 @@ fn config_and_theme_accept_separate_and_inline_paths() {
 }
 
 #[test]
+fn server_help_is_recognized() {
+    assert!(matches!(
+        parse(strings(&["help", "servers"])).unwrap(),
+        Action::Help(HelpTopic::Servers)
+    ));
+    assert!(matches!(
+        parse(strings(&["help", "server"])).unwrap(),
+        Action::Help(HelpTopic::Servers)
+    ));
+    assert!(matches!(
+        parse(strings(&["help"])).unwrap(),
+        Action::Help(HelpTopic::Root)
+    ));
+}
+
+#[test]
 fn shell_help_topics_are_recognized() {
     assert!(matches!(
         parse(strings(&["shell", "--help"])).unwrap(),

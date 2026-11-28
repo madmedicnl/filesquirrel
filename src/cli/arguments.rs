@@ -43,7 +43,24 @@ pub(super) fn parse(args: impl IntoIterator<Item = String>) -> Result<Action> {
             ));
         }
         [arg] if arg == "--version" || arg == "-V" => return Ok(Action::Version),
+        [command] if command == "help" => return Ok(Action::Help(HelpTopic::Root)),
+        [command, topic] if command == "help" => {
+            let topic = match topic.as_str() {
+                "servers" | "server" => HelpTopic::Servers,
+                "shell" => HelpTopic::Shell,
+                "portal" => HelpTopic::Portal,
+                _ => {
+                    return Err(anyhow::anyhow!(
+                        "error: unknown help topic '{topic}'\n\nUsage: fsq help [servers|shell|portal]"
+                    ));
+                }
+            };
+            return Ok(Action::Help(topic));
+        }
         [arg] if is_help(arg) => return Ok(Action::Help(HelpTopic::Root)),
+        [arg, topic] if is_help(arg) && (topic == "servers" || topic == "server") => {
+            return Ok(Action::Help(HelpTopic::Servers));
+        }
         [arg, unexpected, ..] if arg == "--version" || arg == "-V" => {
             return Err(unexpected_argument(unexpected));
         }

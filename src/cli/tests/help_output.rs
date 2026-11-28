@@ -20,6 +20,15 @@ fn styled_help_applies_semantic_terminal_styles() {
 }
 
 #[test]
+fn server_help_contains_the_english_guide() {
+    let help = text(HelpTopic::Servers, false);
+    assert!(help.contains("Remote servers"));
+    assert!(help.contains("Shift+F2"));
+    assert!(help.contains("Ctrl+F2"));
+    assert!(help.contains("fusermount3"));
+}
+
+#[test]
 fn portal_help_lists_the_placeholder_commands() {
     let help = text(HelpTopic::Portal, false);
     assert!(help.contains("Usage: fsq portal <COMMAND>"));

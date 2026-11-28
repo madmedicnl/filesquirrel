@@ -167,9 +167,9 @@ pub(crate) fn is_mounted(path: &Path) -> bool {
 fn slug(title: &str) -> String {
     let mut out = String::new();
     for ch in title.chars() {
-        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
+        if ch.is_ascii_alphanumeric() {
             out.push(ch.to_ascii_lowercase());
-        } else if ch.is_whitespace() && !out.ends_with('-') {
+        } else if !out.ends_with('-') {
             out.push('-');
         }
     }
@@ -201,6 +201,7 @@ mod tests {
     #[test]
     fn a_slug_is_safe_for_a_directory() {
         assert_eq!(slug("My Server / dev"), "my-server-dev");
+        assert_eq!(slug("aur.archlinux.org"), "aur-archlinux-org");
         assert_eq!(slug("  "), "server");
     }
 

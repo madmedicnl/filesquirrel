@@ -110,7 +110,7 @@ port = 22
 icon = "󰣀"
 ```
 
-`title` and `host` are required; `path` defaults to `/`, and `port` is optional. Authentication uses your SSH agent and keys, never a password prompt: make sure `ssh dev` works once (including accepting a new host key) before connecting. Requires `sshfs` and `mountpoint`.
+`title` and `host` are required; `path` defaults to `/`, and `port` is optional. Authentication uses your SSH agent and keys, never a password prompt: make sure `ssh dev` works once (including accepting a new host key) before connecting. Requires `sshfs`, `fuse3` and `mountpoint`. See the full guide: [docs/servers.md](docs/servers.md), also available in the program as `fsq help servers`.
 
 ## Shell Integration
 

@@ -67,7 +67,7 @@ impl App {
         let remotes = crate::places::remote::servers(&crate::config::places().remotes);
         if remotes.is_empty() {
             self.overlays.goto = None;
-            self.status = "Geen servers in [[places.remote]]".to_string();
+            self.status = "No servers in [[places.remote]]".to_string();
             return;
         }
         let entries = remotes
@@ -84,7 +84,7 @@ impl App {
                         title: remote.title.clone(),
                         command: crate::places::remote::mount_command(remote),
                         long_running: true,
-                        progress: "verbinden…".to_string(),
+                        progress: "connecting…".to_string(),
                     },
                 )
             })
@@ -96,7 +96,7 @@ impl App {
             .status()
             .is_err();
         let title = if sshfs_missing {
-            "Servers — sshfs ontbreekt"
+            "Servers — sshfs not found"
         } else {
             "Servers"
         };
@@ -118,7 +118,7 @@ impl App {
             .collect::<Vec<_>>();
         if mounted.is_empty() {
             self.overlays.goto = None;
-            self.status = "Geen gekoppelde servers".to_string();
+            self.status = "No connected servers".to_string();
             return;
         }
         let entries = mounted
@@ -132,12 +132,12 @@ impl App {
                         title: remote.title.clone(),
                         command: crate::places::remote::unmount_command(remote),
                         long_running: true,
-                        progress: "ontkoppelen…".to_string(),
+                        progress: "disconnecting…".to_string(),
                     },
                 )
             })
             .collect();
-        self.overlays.goto = Some(GotoMenu::with_title("Servers — ontkoppelen", entries));
+        self.overlays.goto = Some(GotoMenu::with_title("Servers — disconnect", entries));
         self.status.clear();
     }
 

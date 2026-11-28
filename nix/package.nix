@@ -29,6 +29,7 @@ rustPlatform.buildRustPackage {
       ../src
       ../tests
       ../assets
+      ../docs
       ../examples
       ../packaging/linux
     ];
@@ -73,7 +74,9 @@ rustPlatform.buildRustPackage {
     "--skip=input_handling::tests::navigation::ctrl_c_keeps_selection_after_directory_change"
   ];
 
-  postInstall = lib.optionalString stdenv.hostPlatform.isLinux ''
+  postInstall = ''
+    install -Dm644 docs/servers.md "$out/share/doc/filesquirrel/servers.md"
+  '' + lib.optionalString stdenv.hostPlatform.isLinux ''
     install -Dm644 packaging/linux/filesquirrel.desktop "$out/share/applications/filesquirrel.desktop"
     mkdir -p "$out/share/icons"
     cp -r packaging/linux/icons/hicolor "$out/share/icons/"
