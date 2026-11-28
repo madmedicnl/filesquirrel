@@ -119,6 +119,7 @@ pub(crate) struct GotoCommandRequest {
     pub(crate) title: String,
     pub(crate) command: String,
     pub(crate) cwd: PathBuf,
+    pub(crate) long_running: bool,
 }
 
 #[derive(Clone, Debug)]

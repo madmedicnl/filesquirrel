@@ -63,6 +63,8 @@ fn command_entries_stay_unresolved_until_selected() {
         Some(GotoDestination::Command {
             title: "Project root".to_string(),
             command: "git rev-parse --show-toplevel".to_string(),
+            long_running: false,
+            progress: "bezig…".to_string(),
         })
     );
 }

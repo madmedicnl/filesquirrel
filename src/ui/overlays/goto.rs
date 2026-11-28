@@ -18,7 +18,11 @@ pub(in crate::ui) fn render_goto_overlay(
     palette: Palette,
 ) {
     let row_count = app.goto_row_count();
-    let columns = goto_column_count(row_count);
+    let columns = if app.goto_title().starts_with("Servers") {
+        1
+    } else {
+        goto_column_count(row_count)
+    };
     let visual_rows = row_count.div_ceil(columns).max(1);
     let popup_width = area.width.saturating_sub(8).clamp(70, 112);
     let row_gap_count = visual_rows.saturating_sub(1) as u16;
@@ -76,9 +80,17 @@ pub(in crate::ui) fn render_goto_overlay(
             ..inner
         });
 
+    // The one-column server list can be longer than the popup, so scroll it to
+    // keep the selected server visible. Normal Go to grids are short enough.
+    let first_visible_row = if columns == 1 && visual_rows > rendered_rows {
+        app.goto_selected_index()
+            .saturating_sub(rendered_rows.saturating_sub(1))
+    } else {
+        0
+    };
     let column_constraints = std::iter::repeat_n(Constraint::Fill(1), columns).collect::<Vec<_>>();
     for visual_row in 0..rendered_rows {
-        let first_index = visual_row * columns;
+        let first_index = (first_visible_row + visual_row) * columns;
         let row_items = columns.min(row_count.saturating_sub(first_index));
         let column_rects = Layout::default()
             .direction(Direction::Horizontal)
@@ -86,7 +98,15 @@ pub(in crate::ui) fn render_goto_overlay(
             .split(row_rects[visual_row * 2]);
         for column in 0..row_items {
             let index = first_index + column;
-            render_goto_entry(frame, app, state, palette, column_rects[column], index);
+            render_goto_entry(
+                frame,
+                app,
+                state,
+                palette,
+                column_rects[column],
+                index,
+                index == app.goto_selected_index(),
+            );
         }
     }
 }
@@ -98,6 +118,7 @@ fn render_goto_entry(
     palette: Palette,
     rect: Rect,
     index: usize,
+    selected: bool,
 ) {
     let shortcut = app.goto_row_shortcut(index).unwrap_or('?');
     let label = helpers::clamp_label(
@@ -105,14 +126,28 @@ fn render_goto_entry(
         rect.width.saturating_sub(5) as usize,
     );
 
+    let background = if selected {
+        palette.sidebar_active
+    } else {
+        palette.chrome_alt
+    };
     frame.render_widget(
         Paragraph::new(Line::from(vec![
-            Span::styled(shortcut.to_string(), Style::default().fg(palette.accent)),
+            Span::styled(
+                shortcut.to_string(),
+                Style::default()
+                    .fg(palette.accent)
+                    .add_modifier(if selected {
+                        ratatui::style::Modifier::BOLD
+                    } else {
+                        ratatui::style::Modifier::empty()
+                    }),
+            ),
             Span::styled(" -> ", Style::default().fg(palette.muted)),
             Span::styled(label, Style::default().fg(palette.text)),
         ]))
         .alignment(Alignment::Center)
-        .style(Style::default().bg(palette.chrome_alt).fg(palette.text)),
+        .style(Style::default().bg(background).fg(palette.text)),
         rect,
     );
 

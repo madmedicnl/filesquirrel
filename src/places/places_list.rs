@@ -51,6 +51,7 @@ pub enum PlaceKind {
     Root,
     Trash,
     Custom,
+    Remote,
     Device { removable: bool },
 }
 
@@ -133,14 +134,24 @@ pub(super) fn build_place_rows_with_context(
     context: &PlaceResolutionContext,
 ) -> Vec<PlaceRow> {
     let pinned_items = build_pinned_sidebar_items(places, context);
-    let pinned_paths = pinned_items
+    let mut pinned_paths = pinned_items
         .iter()
         .map(|item| item.identity_path.clone())
         .collect::<HashSet<_>>();
+    // An sshfs mount is a Remote item, not a second entry under Devices.
+    let servers = super::remote::servers(&places.remotes);
+    let remote_items = super::remote::mounted_items(&servers);
+    for item in &remote_items {
+        pinned_paths.insert(item.identity_path.clone());
+    }
     let mut rows = pinned_items
         .into_iter()
         .map(PlaceRow::Item)
         .collect::<Vec<_>>();
+    if !remote_items.is_empty() {
+        rows.push(PlaceRow::Section { title: "Remote" });
+        rows.extend(remote_items.into_iter().map(PlaceRow::Item));
+    }
     let device_items = if places.show_devices {
         mounted_device_items(&context.home, &pinned_paths)
     } else {

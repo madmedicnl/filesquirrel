@@ -7,6 +7,7 @@ use std::{
 };
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
+const LONG_COMMAND_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_COMMAND_OUTPUT_BYTES: u64 = 8 * 1024;
 const COMMAND_FAILED: &str = "command failed";
 const COMMAND_COULD_NOT_START: &str = "command could not start";
@@ -16,6 +17,21 @@ const INVALID_DIRECTORY: &str = "command did not return a valid directory";
 pub(crate) fn resolve_command_destination(
     command: &str,
     cwd: &Path,
+) -> Result<PathBuf, &'static str> {
+    resolve_command_destination_with_timeout(command, cwd, COMMAND_TIMEOUT)
+}
+
+pub(crate) fn resolve_long_command_destination(
+    command: &str,
+    cwd: &Path,
+) -> Result<PathBuf, &'static str> {
+    resolve_command_destination_with_timeout(command, cwd, LONG_COMMAND_TIMEOUT)
+}
+
+fn resolve_command_destination_with_timeout(
+    command: &str,
+    cwd: &Path,
+    timeout: Duration,
 ) -> Result<PathBuf, &'static str> {
     let tokens = crate::opening::tokenize_command(command);
     let Some((program, args)) = tokens.split_first() else {
@@ -47,7 +63,7 @@ pub(crate) fn resolve_command_destination(
         if let Some(status) = child.try_wait().map_err(|_| COMMAND_FAILED)? {
             break status;
         }
-        if started_at.elapsed() >= COMMAND_TIMEOUT {
+        if started_at.elapsed() >= timeout {
             let _ = child.kill();
             let _ = child.wait();
             let _ = reader.join();

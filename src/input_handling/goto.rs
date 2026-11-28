@@ -9,6 +9,22 @@ impl App {
             return Ok(());
         }
 
+        match key.code {
+            crossterm::event::KeyCode::Up => {
+                self.goto_select_previous();
+                return Ok(());
+            }
+            crossterm::event::KeyCode::Down => {
+                self.goto_select_next();
+                return Ok(());
+            }
+            crossterm::event::KeyCode::Enter => {
+                self.confirm_selected_goto_entry()?;
+                return Ok(());
+            }
+            _ => {}
+        }
+
         if let Some(index) = crate::config::normalized_plain_key_char(key)
             .and_then(|ch| self.goto_row_index_for_shortcut(ch))
         {

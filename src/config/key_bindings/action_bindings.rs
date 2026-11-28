@@ -37,6 +37,8 @@ pub(crate) enum Action {
     OpenWith,
     OpenOrEnter,
     GoTo,
+    RemoteServers,
+    DisconnectServers,
     ToggleSelection,
     CyclePlacesNext,
     CyclePlacesPrevious,
@@ -306,6 +308,16 @@ impl KeySpec {
         }
     }
 
+    pub(super) fn ctrl_named(named: NamedKey) -> Self {
+        Self {
+            code: KeyCodeSpec::Named(named),
+            modifiers: KeyModifierSpec {
+                ctrl: true,
+                ..KeyModifierSpec::NONE
+            },
+        }
+    }
+
     pub(super) fn alt_named(named: NamedKey) -> Self {
         Self {
             code: KeyCodeSpec::Named(named),
@@ -551,6 +563,11 @@ pub(crate) struct KeyBindings {
     pub open_with: KeyList,
     pub open_or_enter: KeyList,
     pub go_to: KeyList,
+    /// Open the saved SSH/SFTP servers; nothing is mounted until one is chosen.
+    pub remote_servers: KeyList,
+    /// Open the mounted servers and unmount the chosen one; the mirror of
+    /// `remote_servers`.
+    pub disconnect_servers: KeyList,
     pub toggle_selection: KeyList,
     pub cycle_places_next: KeyList,
     pub cycle_places_previous: KeyList,
@@ -646,7 +663,7 @@ impl KeyBindings {
             .collect()
     }
 
-    fn bindings(&self) -> [(&KeyList, Action); 58] {
+    fn bindings(&self) -> [(&KeyList, Action); 60] {
         [
             (&self.clear_selection, Action::ClearSelection),
             (&self.cancel, Action::Cancel),
@@ -680,6 +697,8 @@ impl KeyBindings {
             (&self.open_with, Action::OpenWith),
             (&self.open_or_enter, Action::OpenOrEnter),
             (&self.go_to, Action::GoTo),
+            (&self.remote_servers, Action::RemoteServers),
+            (&self.disconnect_servers, Action::DisconnectServers),
             (&self.toggle_selection, Action::ToggleSelection),
             (&self.cycle_places_next, Action::CyclePlacesNext),
             (&self.cycle_places_previous, Action::CyclePlacesPrevious),

@@ -28,7 +28,7 @@ impl Default for KeyBindings {
             ]),
             rename_in_editor: KeyList(vec![
                 KeySpec::char('R'),
-                KeySpec::shift_named(NamedKey::Function(2)),
+                KeySpec::alt_named(NamedKey::Function(2)),
             ]),
             restore_from_trash: KeyList::one('r'),
             copy_to_clipboard: KeyList::one('c'),
@@ -49,6 +49,8 @@ impl Default for KeyBindings {
             open_with: KeyList::one('O'),
             open_or_enter: KeyList(vec![KeySpec::named(NamedKey::Enter)]),
             go_to: KeyList::one('g'),
+            remote_servers: KeyList(vec![KeySpec::shift_named(NamedKey::Function(2))]),
+            disconnect_servers: KeyList(vec![KeySpec::ctrl_named(NamedKey::Function(2))]),
             toggle_selection: KeyList(vec![KeySpec::named(NamedKey::Space)]),
             cycle_places_next: KeyList(vec![KeySpec::named(NamedKey::Tab)]),
             cycle_places_previous: KeyList(vec![KeySpec::named(NamedKey::BackTab)]),

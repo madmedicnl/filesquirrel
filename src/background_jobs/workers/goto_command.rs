@@ -21,8 +21,14 @@ impl GotoCommandPool {
         let worker_pending = Arc::clone(&pending);
         let worker = thread::spawn(move || {
             while let Ok(request) = request_rx.recv() {
-                let result =
-                    crate::goto_menu::resolve_command_destination(&request.command, &request.cwd);
+                let result = if request.long_running {
+                    crate::goto_menu::resolve_long_command_destination(
+                        &request.command,
+                        &request.cwd,
+                    )
+                } else {
+                    crate::goto_menu::resolve_command_destination(&request.command, &request.cwd)
+                };
                 worker_pending.fetch_sub(1, Ordering::Relaxed);
                 if result_tx
                     .send(JobResult::GotoCommand(GotoCommandBuild {

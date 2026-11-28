@@ -61,6 +61,8 @@ fn command_goto_entries_resolve_in_the_background() {
         GotoDestination::Command {
             title: "Repo root".to_string(),
             command: "pwd".to_string(),
+            long_running: false,
+            progress: "bezig…".to_string(),
         },
     )]));
 

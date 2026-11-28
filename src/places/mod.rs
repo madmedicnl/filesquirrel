@@ -2,6 +2,7 @@ mod devices;
 #[cfg(target_os = "linux")]
 mod linux_devices;
 mod places_list;
+pub(crate) mod remote;
 #[cfg(test)]
 mod tests;
 

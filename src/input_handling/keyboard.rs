@@ -748,6 +748,8 @@ impl App {
             Action::OpenWith => self.open_open_with_overlay(),
             Action::OpenOrEnter => self.open_selected()?,
             Action::GoTo => self.open_goto_overlay(),
+            Action::RemoteServers => self.open_remote_servers(),
+            Action::DisconnectServers => self.open_disconnect_servers(),
             Action::ToggleSelection => self.toggle_selection(),
             Action::CyclePlacesNext => self.step_sidebar_place(1)?,
             Action::CyclePlacesPrevious => self.step_sidebar_place(-1)?,
@@ -1095,6 +1097,8 @@ pub(super) fn fullscreen_preview_exits_then_dispatches(action: crate::config::Ac
             | Action::FindDuplicates
             | Action::ToggleItemDetails
             | Action::GoTo
+            | Action::RemoteServers
+            | Action::DisconnectServers
             | Action::OpenWith
             | Action::Open
             | Action::Zoxide

@@ -20,6 +20,7 @@ BuildRequires:  pkgconf-pkg-config
 BuildRequires:  zstd
 BuildRequires:  desktop-file-utils
 Requires:       hicolor-icon-theme
+Recommends:     sshfs
 
 %description
 filesquirrel is a snappy, batteries-included terminal file manager with rich previews,

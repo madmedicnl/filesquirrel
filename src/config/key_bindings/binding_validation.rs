@@ -407,6 +407,18 @@ pub(super) fn resolve_key_overrides(
             override_value: overrides.save_contact_sheet,
             default: defaults.save_contact_sheet.clone(),
         },
+        RawBinding {
+            name: "remote_servers",
+            action: Action::RemoteServers,
+            override_value: overrides.remote_servers,
+            default: defaults.remote_servers.clone(),
+        },
+        RawBinding {
+            name: "disconnect_servers",
+            action: Action::DisconnectServers,
+            override_value: overrides.disconnect_servers,
+            default: defaults.disconnect_servers.clone(),
+        },
     ];
 
     // Step 1: parse each override independently, falling back to default on
@@ -510,6 +522,8 @@ pub(super) fn resolve_key_overrides(
         open_with: resolved(23),
         open_or_enter: resolved(24),
         go_to: resolved(25),
+        remote_servers: resolved(58),
+        disconnect_servers: resolved(59),
         toggle_selection: resolved(26),
         cycle_places_next: resolved(27),
         cycle_places_previous: resolved(28),

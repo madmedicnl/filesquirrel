@@ -83,13 +83,13 @@ pub(in crate::ui) fn render_help_overlay(
         "quit without cd"
     };
     let view_entries = entries([
+        keys.action(&kb.quit, quit_action),
+        keys.action(&kb.quit_without_cd, quit_without_cd_action),
         keys.action(&kb.toggle_view, "toggle grid / list"),
         keys.action(&kb.item_details, "item details"),
         e("Ctrl++ / Ctrl+-", "grid zoom in / out"),
         keys.action(&kb.toggle_hidden, "toggle dotfiles"),
         keys.action(&kb.sort, "cycle sort"),
-        keys.action(&kb.quit, quit_action),
-        keys.action(&kb.quit_without_cd, quit_without_cd_action),
     ]);
     let preview_entries = entries([
         keys.action(&kb.scroll_preview_up, "scroll up"),
@@ -440,6 +440,11 @@ fn navigation_entries(keys: &HelpKeys<'_>) -> Vec<HelpEntry> {
     items.extend([
         keys.action(&kb.open_or_enter, "enter folder / open"),
         keys.action(&kb.go_to, "go-to menu"),
+        keys.pair_action(
+            &kb.remote_servers,
+            &kb.disconnect_servers,
+            "connect / disconnect servers",
+        ),
         keys.action(&kb.filter_directory, "filter current dir"),
         keys.action(&kb.jump_first, "first item"),
         keys.action(&kb.jump_last, "last item"),

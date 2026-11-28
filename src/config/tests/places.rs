@@ -245,3 +245,43 @@ fn custom_places_accept_absolute_paths() {
         path
     );
 }
+
+#[test]
+fn config_places_parses_remote_servers_without_mounting_them() {
+    let config = Config::from_str(
+        r#"
+[places]
+[[places.remote]]
+title = "dev"
+host = "druid@example.com"
+path = "/srv/app"
+port = 2222
+icon = "D"
+
+[[places.remote]]
+title = "home"
+host = "druid@example.com"
+"#,
+    )
+    .expect("config should parse");
+
+    assert_eq!(
+        config.places.remotes,
+        vec![
+            RemoteSpec {
+                title: "dev".to_string(),
+                host: "druid@example.com".to_string(),
+                path: "/srv/app".to_string(),
+                port: Some(2222),
+                icon: Some("D".to_string()),
+            },
+            RemoteSpec {
+                title: "home".to_string(),
+                host: "druid@example.com".to_string(),
+                path: "/".to_string(),
+                port: None,
+                icon: None,
+            },
+        ]
+    );
+}

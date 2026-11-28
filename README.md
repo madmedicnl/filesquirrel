@@ -97,6 +97,21 @@ filesquirrel works over SSH. For the best experience, use a supported terminal a
 
 Opening files with terminal apps works normally inside SSH sessions. Desktop apps may open files on the remote host or do nothing useful.
 
+### Saved remote servers
+
+filesquirrel can keep SSH/SFTP servers in the sidebar without mounting them at startup. Add them to the config, press `Shift+F2`, pick a server, and filesquirrel mounts it on demand with `sshfs` and opens it. Connected servers appear under a **Remote** heading in Places. Press `Ctrl+F2`, pick a connected server, and filesquirrel unmounts it; if you were inside that mount it returns to your home directory. You can also unmount it yourself with `fusermount3 -u`.
+
+```toml
+[[places.remote]]
+title = "dev"
+host = "druid@example.com"
+path = "/srv/app"
+port = 22
+icon = "󰣀"
+```
+
+`title` and `host` are required; `path` defaults to `/`, and `port` is optional. Authentication uses your SSH agent and keys, never a password prompt: make sure `ssh dev` works once (including accepting a new host key) before connecting. Requires `sshfs` and `mountpoint`.
+
 ## Shell Integration
 
 filesquirrel can leave your shell in the directory you were browsing when you quit:
@@ -242,7 +257,9 @@ in.
 | `d` / `Del` `*` | Trash; permanently delete if already in trash |
 | `D` / `Shift+Del` `*` | Delete permanently |
 | `r` / `F2` `*` | Rename / bulk rename |
-| `R` / `Shift+F2` `*` | Rename in editor |
+| `R` / `Alt+F2` `*` | Rename in editor |
+| `Shift+F2` `*` | Servers / SSH-SFTP picker (mount on demand) |
+| `Ctrl+F2` `*` | Disconnect picker (unmount a connected server) |
 | `r` `*` (in Trash) | Restore from trash |
 
 ### View

@@ -8,7 +8,12 @@ use std::path::PathBuf;
 pub(crate) enum GotoDestination {
     Top,
     Path(PathBuf),
-    Command { title: String, command: String },
+    Command {
+        title: String,
+        command: String,
+        long_running: bool,
+        progress: String,
+    },
     Missing(String),
 }
 
@@ -23,6 +28,7 @@ pub(crate) struct GotoMenuEntry {
 pub(crate) struct GotoMenu {
     title: String,
     entries: Vec<GotoMenuEntry>,
+    selected: usize,
 }
 
 impl GotoMenuEntry {
@@ -49,10 +55,29 @@ impl GotoMenuEntry {
 
 impl GotoMenu {
     pub(crate) fn new(entries: Vec<GotoMenuEntry>) -> Self {
+        Self::with_title("Go to", entries)
+    }
+
+    pub(crate) fn with_title(title: impl Into<String>, entries: Vec<GotoMenuEntry>) -> Self {
         Self {
-            title: "Go to".to_string(),
+            title: title.into(),
             entries,
+            selected: 0,
         }
+    }
+
+    pub(crate) fn selected_index(&self) -> usize {
+        self.selected
+    }
+
+    pub(crate) fn select_next(&mut self) {
+        if !self.entries.is_empty() {
+            self.selected = (self.selected + 1).min(self.entries.len() - 1);
+        }
+    }
+
+    pub(crate) fn select_previous(&mut self) {
+        self.selected = self.selected.saturating_sub(1);
     }
 
     pub(crate) fn title(&self) -> &str {
@@ -115,6 +140,8 @@ fn build_configured_entry(entry: &GotoEntrySpec, place_rows: &[PlaceRow]) -> Got
             GotoDestination::Command {
                 title: title.clone(),
                 command: command.clone(),
+                long_running: false,
+                progress: "bezig…".to_string(),
             },
         ),
     }

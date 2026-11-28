@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added saved SSH/SFTP servers with a `Shift+F2` picker. Servers come from `[[places.remote]]` and concrete `Host` aliases in `~/.ssh/config`, mount on demand through `sshfs`, and appear under a `Remote` heading in Places once connected. `Ctrl+F2` opens the mounted servers and unmounts the chosen one.
+
+### Changed
+
+- Moved Rename in editor from `Shift+F2` to `Alt+F2` so `Shift+F2` can open the new servers picker.
+
 ## [1.15.0] - 2026-11-02
 
 ### Added

@@ -5,6 +5,18 @@ use std::path::{Path, PathBuf};
 pub(crate) struct PlacesConfig {
     pub show_devices: bool,
     pub entries: Vec<PlaceEntrySpec>,
+    pub remotes: Vec<RemoteSpec>,
+}
+
+/// One saved SSH/SFTP server. Nothing is mounted until the operator picks it
+/// in the Servers list; the fields are only what sshfs needs.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct RemoteSpec {
+    pub title: String,
+    pub host: String,
+    pub path: String,
+    pub port: Option<u16>,
+    pub icon: Option<String>,
 }
 
 impl Default for PlacesConfig {
@@ -22,6 +34,7 @@ impl Default for PlacesConfig {
                 PlaceEntrySpec::builtin(BuiltinPlace::Root),
                 PlaceEntrySpec::builtin(BuiltinPlace::Trash),
             ],
+            remotes: Vec::new(),
         }
     }
 }
@@ -56,6 +69,17 @@ pub(crate) enum PlaceEntrySpec {
 pub(super) struct PlacesConfigOverride {
     show_devices: Option<bool>,
     entries: Option<Vec<toml::Value>>,
+    #[serde(default, rename = "remote")]
+    remotes: Vec<RemoteSpecOverride>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct RemoteSpecOverride {
+    title: Option<String>,
+    host: Option<String>,
+    path: Option<String>,
+    port: Option<u16>,
+    icon: Option<String>,
 }
 
 impl PlacesConfig {
@@ -73,7 +97,39 @@ impl PlacesConfig {
                 })
                 .collect();
         }
+        resolved.remotes = overrides
+            .remotes
+            .into_iter()
+            .enumerate()
+            .filter_map(|(index, remote)| remote.into_spec(&format!("places.remote[{index}]")))
+            .collect();
         resolved
+    }
+}
+
+impl RemoteSpecOverride {
+    fn into_spec(self, field_name: &str) -> Option<RemoteSpec> {
+        let title = self.title?.trim().to_string();
+        let host = self.host?.trim().to_string();
+        if title.is_empty() || host.is_empty() {
+            eprintln!("filesquirrel: {field_name}: title and host are required; skipping entry");
+            return None;
+        }
+        let path = self
+            .path
+            .map(|path| path.trim().to_string())
+            .filter(|path| !path.is_empty())
+            .unwrap_or_else(|| "/".to_string());
+        Some(RemoteSpec {
+            title,
+            host,
+            path,
+            port: self.port,
+            icon: self
+                .icon
+                .map(|icon| icon.trim().to_string())
+                .filter(|icon| !icon.is_empty()),
+        })
     }
 }
 

@@ -48,6 +48,18 @@
 #   "trash",
 # ]
 #
+# Saved SSH/SFTP servers. They are shown in the Servers picker (Shift+F2) and
+# mounted with sshfs only when you choose one; they are never mounted at startup.
+# Connected servers appear under a "Remote" heading in Places.
+# Requires sshfs and mountpoint, plus SSH keys/agent (no password prompt).
+#
+# [[places.remote]]
+# title = "dev"
+# host = "druid@example.com"
+# path = "/srv/app"
+# port = 22
+# icon = "󰣀"
+#
 # Customize the Go To menu. `entries` controls the items in order.
 # Omit [goto] entirely to keep the default Go To menu.
 #
@@ -164,7 +176,7 @@
 # delete_permanently   = ["D", "shift+del"]
 # create               = "a"
 # rename               = ["r", "F2"]
-# rename_in_editor     = ["R", "shift+F2"]
+# rename_in_editor     = ["R", "alt+F2"]
 # restore_from_trash   = "r"
 # search_folders       = "f"
 # search_files         = "ctrl+f"
@@ -176,6 +188,8 @@
 # open_or_enter        = "enter"
 # choose               = "enter"  # confirm chooser selection
 # go_to                = "g"
+# remote_servers       = "shift+F2"  # Saved SSH/SFTP servers; mounts only after you pick one.
+# disconnect_servers   = "ctrl+F2"   # Mounted servers; unmounts the one you pick.
 # filter_directory     = "/"
 # toggle_selection     = "space"
 # select_all           = "ctrl+a"
