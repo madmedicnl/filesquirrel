@@ -1,3 +1,6 @@
+> **Status:** feature-complete. The project is in maintenance mode; CI runs on
+> demand instead of on every push.
+
 <h1 align="left"><img src="assets/logo.png" width="64" alt="filesquirrel logo" align="absmiddle" />&nbsp;filesquirrel</h1>
 
 A terminal file manager with **a folder search that reaches the whole tree under
