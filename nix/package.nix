@@ -86,7 +86,7 @@ rustPlatform.buildRustPackage {
     inherit (manifest) description;
     homepage = "https://elio-fm.github.io/";
     license = lib.licenses.mit;
-    mainProgram = "filesquirrel";
+    mainProgram = "fsq";
     platforms = [
       "x86_64-linux"
       "aarch64-linux"
