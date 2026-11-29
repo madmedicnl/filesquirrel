@@ -1,25 +1,8 @@
 name: Nix checks
 
+# Manual-only: Nix is an optional packaging path and this project is
+# feature-complete. Run this on demand when changing the flake.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/nix-check.yml'
-      - 'flake.nix'
-      - 'flake.lock'
-      - 'nix/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'build.rs'
-  pull_request:
-    paths:
-      - '.github/workflows/nix-check.yml'
-      - 'flake.nix'
-      - 'flake.lock'
-      - 'nix/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'build.rs'
   workflow_dispatch:
 
 permissions:
