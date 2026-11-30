@@ -643,6 +643,19 @@ impl App {
             return Ok(());
         }
 
+        // MC-style function keys are fixed navigation: F1 is the commander
+        // toggle and the rest are the operations named on the bar. F2 stays
+        // rename, which is already a configurable binding.
+        if let Some(action) = function_key_action(key) {
+            self.dispatch_action(action)?;
+            return Ok(());
+        }
+
+        if is_tree_shortcut(key) {
+            self.toggle_tree_view();
+            return Ok(());
+        }
+
         if should_use_grid_zoom_for_symlink_key(self, key, configured_action) {
             self.adjust_zoom(-1);
             return Ok(());
@@ -691,6 +704,11 @@ impl App {
                 self.should_change_directory_on_quit = false;
                 self.should_quit = true;
             }
+            Action::ToggleCommander => self.toggle_commander(),
+            Action::CommanderCopy => self.commander_copy()?,
+            Action::CommanderMove => self.commander_move()?,
+            Action::Edit => self.edit_selected_in_text_editor()?,
+            Action::Menu => self.show_help_menu(),
             Action::Cancel => self.cancel_browser_state(),
             Action::ClearSelection => self.clear_selection(),
             Action::Yank => self.yank(),
@@ -746,13 +764,31 @@ impl App {
             }
             Action::Open => self.open_in_system()?,
             Action::OpenWith => self.open_open_with_overlay(),
-            Action::OpenOrEnter => self.open_selected()?,
+            Action::OpenOrEnter => {
+                if self.file_browser.tree_view
+                    && self.selected_entry().is_some_and(|entry| entry.is_dir())
+                {
+                    self.activate_tree_entry();
+                } else {
+                    self.open_selected()?;
+                }
+            }
             Action::GoTo => self.open_goto_overlay(),
             Action::RemoteServers => self.open_remote_servers(),
             Action::DisconnectServers => self.open_disconnect_servers(),
             Action::ToggleSelection => self.toggle_selection(),
-            Action::CyclePlacesNext => self.step_sidebar_place(1)?,
-            Action::CyclePlacesPrevious => self.step_sidebar_place(-1)?,
+            Action::CyclePlacesNext => {
+                if self.commander_enabled() {
+                    return self.switch_commander_pane();
+                }
+                self.step_sidebar_place(1)?
+            }
+            Action::CyclePlacesPrevious => {
+                if self.commander_enabled() {
+                    return self.switch_commander_pane();
+                }
+                self.step_sidebar_place(-1)?
+            }
             Action::GoParent => self.go_parent()?,
             Action::PageUp => self.page(-1),
             Action::PageDown => self.page(1),
@@ -777,11 +813,21 @@ impl App {
             // Left and right keep their meaning in every view: up a level, and
             // into the folder under the cursor. A gallery where they shuffled
             // the selection sideways was two ways of saying "up and down".
-            Action::NavLeft => self.go_parent()?,
+            Action::NavLeft => {
+                if self.file_browser.tree_view {
+                    self.collapse_tree_entry();
+                } else {
+                    self.go_parent()?;
+                }
+            }
             Action::NavDown => self.move_vertical_keyboard(1),
             Action::NavUp => self.move_vertical_keyboard(-1),
             Action::NavRight => {
-                if let Some(entry) = self.selected_entry().filter(|entry| entry.is_dir()) {
+                if self.file_browser.tree_view {
+                    self.expand_tree_entry();
+                } else if let Some(entry) =
+                    self.selected_entry().filter(|entry| entry.is_dir())
+                {
                     self.set_dir(entry.path.clone())?;
                 }
             }
@@ -1136,6 +1182,42 @@ fn should_use_grid_zoom_for_symlink_key(
             Some(crate::config::Action::SymlinkAbsolute | crate::config::Action::SymlinkRelative)
         )
         && !app.file_operations.clipboard_has_yanked_paths()
+}
+
+fn is_tree_shortcut(key: KeyEvent) -> bool {
+    if key
+        .modifiers
+        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+    {
+        return false;
+    }
+    match key.code {
+        // Legacy terminals report the shifted letter as an uppercase character
+        // and do not always include SHIFT in the modifiers; kitty-protocol
+        // terminals report the lowercase character with SHIFT set.
+        KeyCode::Char('T') => true,
+        KeyCode::Char('t') => key.modifiers.contains(KeyModifiers::SHIFT),
+        _ => false,
+    }
+}
+
+fn function_key_action(key: KeyEvent) -> Option<crate::config::Action> {
+    use crate::config::Action;
+    if !key.modifiers.is_empty() {
+        return None;
+    }
+    match key.code {
+        KeyCode::F(1) => Some(Action::ToggleCommander),
+        KeyCode::F(3) => Some(Action::FullscreenPreview),
+        KeyCode::F(4) => Some(Action::Edit),
+        KeyCode::F(5) => Some(Action::CommanderCopy),
+        KeyCode::F(6) => Some(Action::CommanderMove),
+        KeyCode::F(7) => Some(Action::Create),
+        KeyCode::F(8) => Some(Action::Trash),
+        KeyCode::F(9) => Some(Action::Menu),
+        KeyCode::F(10) => Some(Action::Quit),
+        _ => None,
+    }
 }
 
 fn is_help_shortcut(key: KeyEvent) -> bool {

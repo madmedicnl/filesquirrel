@@ -3,6 +3,7 @@ use super::scrollbars::{
     ScrollbarContext, ScrollbarSpec, render_browser_scrollbar, split_scrollbar_area,
 };
 use crate::app::{App, EntryHit, ScreenRegions, ScrollbarTarget, ViewMetrics};
+use crate::file_browser::FileBrowserState;
 use crate::file_browser::ViewMode;
 use crate::file_operations::ClipOp;
 use crate::filesystem::{
@@ -25,16 +26,32 @@ pub(super) fn render_file_browser_pane(
     state: &mut ScreenRegions,
     palette: Palette,
 ) {
+    render_file_browser_pane_for(frame, area, app, &app.file_browser, state, palette, true);
+}
+
+pub(super) fn render_file_browser_pane_for(
+    frame: &mut Frame<'_>,
+    area: Rect,
+    app: &App,
+    browser: &FileBrowserState,
+    state: &mut ScreenRegions,
+    palette: Palette,
+    active: bool,
+) {
     state.entries_panel = Some(area);
     let path_text = helpers::stable_path_label(
-        &app.file_browser.cwd,
+        &browser.cwd,
         area.width.saturating_sub(10) as usize,
     );
     let block = Block::default()
         .borders(Borders::ALL)
         .border_type(BorderType::Rounded)
         .style(Style::default().bg(palette.panel_alt).fg(palette.text))
-        .border_style(Style::default().fg(palette.border));
+        .border_style(Style::default().fg(if active {
+            palette.accent
+        } else {
+            palette.border
+        }));
     frame.render_widget(&block, area);
     helpers::render_panel_title(
         frame,
@@ -58,10 +75,10 @@ pub(super) fn render_file_browser_pane(
     let inner = block.inner(area);
     helpers::fill_area(frame, inner, palette.panel_alt, palette.text);
 
-    if app.file_browser.view_mode == ViewMode::Grid {
-        render_grid_view(frame, inner, app, state, palette);
+    if browser.view_mode == ViewMode::Grid && !browser.tree_view {
+        render_grid_view(frame, inner, app, browser, state, palette);
     } else {
-        render_list_view(frame, inner, app, state, palette);
+        render_list_view(frame, inner, app, browser, state, palette);
     }
 }
 
@@ -117,6 +134,7 @@ fn render_list_view(
     frame: &mut Frame<'_>,
     area: Rect,
     app: &App,
+    browser: &FileBrowserState,
     state: &mut ScreenRegions,
     palette: Palette,
 ) {
@@ -134,8 +152,8 @@ fn render_list_view(
         rows_visible: (content_area.height / row_height.max(1)).max(1) as usize,
     };
 
-    if app.file_browser.entries.is_empty() {
-        let message = if app.local_filter_has_query() {
+    if browser.entries.is_empty() {
+        let message = if browser.local_filter.has_query() {
             "No matches"
         } else {
             "This folder is empty"
@@ -144,20 +162,20 @@ fn render_list_view(
         return;
     }
 
-    for (visible_index, entry_index) in (app.file_browser.scroll_row
-        ..app.file_browser.entries.len())
+    for (visible_index, entry_index) in (browser.scroll_row
+        ..browser.entries.len())
         .take(state.metrics.rows_visible)
         .enumerate()
     {
-        let entry = &app.file_browser.entries[entry_index];
+        let entry = &browser.entries[entry_index];
         let row = Rect {
             x: content_area.x,
             y: content_area.y + visible_index as u16 * row_height,
             width: content_area.width,
             height: row_height,
         };
-        let selected = entry_index == app.file_browser.selected;
-        let multi_selected = app.is_selected(&entry.path);
+        let selected = entry_index == browser.selected;
+        let multi_selected = browser.is_selected(&entry.path);
         let clip_op = app.file_operations.clipboard_op_for(&entry.path);
         let appearance = theme::resolve_browser_entry(entry);
         let icon_color = appearance.color;
@@ -172,11 +190,38 @@ fn render_list_view(
             },
         );
         if row_height == 1 {
+            let tree_prefix = if browser.tree_view {
+                let depth = browser.tree_depths.get(entry_index).copied().unwrap_or(0);
+                let marker = if entry.is_dir() {
+                    if browser.tree_expanded.contains(&entry.path) {
+                        "▾ "
+                    } else {
+                        "▸ "
+                    }
+                } else {
+                    "  "
+                };
+                format!("{}{}", "  ".repeat(depth), marker)
+            } else {
+                String::new()
+            };
+            let prefix_width = helpers::display_width(&tree_prefix) as u16;
+            let content_width = row.width.saturating_sub(prefix_width);
+            let mut line = render_compact_list_row_marked(
+                app,
+                entry,
+                selected,
+                multi_selected,
+                content_width,
+                palette,
+            );
+            if !tree_prefix.is_empty() {
+                let mut spans = vec![Span::raw(tree_prefix)];
+                spans.extend(line.spans);
+                line = Line::from(spans);
+            }
             frame.render_widget(
-                Paragraph::new(render_compact_list_row(
-                    app, entry, selected, row.width, palette,
-                ))
-                .style(theme::focused_entry_reverse_style(
+                Paragraph::new(line).style(theme::focused_entry_reverse_style(
                     selected,
                     bg,
                     Style::default().bg(bg).fg(palette.text),
@@ -267,9 +312,9 @@ fn render_list_view(
             frame,
             sb,
             ScrollbarSpec::new(
-                app.file_browser.entries.len(),
+                browser.entries.len(),
                 state.metrics.rows_visible,
-                app.file_browser.scroll_row,
+                browser.scroll_row,
             ),
             palette,
             ScrollbarContext::new(state, ScrollbarTarget::Browser),
@@ -277,10 +322,23 @@ fn render_list_view(
     }
 }
 
+#[allow(dead_code)]
 pub(super) fn render_compact_list_row(
     app: &App,
     entry: &Entry,
     selected: bool,
+    row_width: u16,
+    palette: Palette,
+) -> Line<'static> {
+    let multi_selected = app.is_selected(&entry.path);
+    render_compact_list_row_marked(app, entry, selected, multi_selected, row_width, palette)
+}
+
+fn render_compact_list_row_marked(
+    app: &App,
+    entry: &Entry,
+    selected: bool,
+    multi_selected: bool,
     row_width: u16,
     palette: Palette,
 ) -> Line<'static> {
@@ -294,7 +352,6 @@ pub(super) fn render_compact_list_row(
     const COMPACT_MAX_TRAILING_GAP: usize = 1;
     const COMPACT_SYMLINK_INLINE_MIN_WIDTH: usize = 12;
 
-    let multi_selected = app.is_selected(&entry.path);
     let clip_op = app.file_operations.clipboard_op_for(&entry.path);
     // All mark states take priority over the cursor colour for the bar — the
     // cursor position is already communicated by the row background.
@@ -666,6 +723,7 @@ fn render_grid_view(
     frame: &mut Frame<'_>,
     area: Rect,
     app: &App,
+    browser: &FileBrowserState,
     state: &mut ScreenRegions,
     palette: Palette,
 ) {
@@ -676,7 +734,7 @@ fn render_grid_view(
         helpers::fill_area(frame, sb, palette.panel_alt, palette.border);
     }
 
-    let spec = grid_zoom_spec(app.file_browser.zoom_level);
+    let spec = grid_zoom_spec(browser.zoom_level);
     let gap_x = spec.gap_x;
     let gap_y = spec.gap_y;
     let cols = ((content_area.width + gap_x) / (spec.tile_width_hint + gap_x)).max(1) as usize;
@@ -686,8 +744,8 @@ fn render_grid_view(
     let rows_visible = ((content_area.height + gap_y) / (spec.tile_height + gap_y)).max(1) as usize;
     state.metrics = ViewMetrics { cols, rows_visible };
 
-    if app.file_browser.entries.is_empty() {
-        let message = if app.local_filter_has_query() {
+    if browser.entries.is_empty() {
+        let message = if browser.local_filter.has_query() {
             "No matches"
         } else {
             "This folder is empty"
@@ -696,10 +754,10 @@ fn render_grid_view(
         return;
     }
 
-    let start = app.file_browser.scroll_row * cols;
+    let start = browser.scroll_row * cols;
     let limit = rows_visible * cols;
 
-    for (visible_index, entry_index) in (start..app.file_browser.entries.len())
+    for (visible_index, entry_index) in (start..browser.entries.len())
         .take(limit)
         .enumerate()
     {
@@ -720,10 +778,10 @@ fn render_grid_view(
             width: actual_tile_width,
             height: spec.tile_height,
         };
-        let entry = &app.file_browser.entries[entry_index];
+        let entry = &browser.entries[entry_index];
         let tile_state = TileState {
-            selected: entry_index == app.file_browser.selected,
-            multi_selected: app.is_selected(&entry.path),
+            selected: entry_index == browser.selected,
+            multi_selected: browser.is_selected(&entry.path),
             clip_op: app.file_operations.clipboard_op_for(&entry.path),
         };
         render_tile(frame, rect, app, entry, tile_state, palette, spec);
@@ -734,11 +792,11 @@ fn render_grid_view(
     }
 
     if let Some(sb) = scrollbar_area {
-        let total_rows = app.file_browser.entries.len().div_ceil(cols);
+        let total_rows = browser.entries.len().div_ceil(cols);
         render_browser_scrollbar(
             frame,
             sb,
-            ScrollbarSpec::new(total_rows, rows_visible, app.file_browser.scroll_row),
+            ScrollbarSpec::new(total_rows, rows_visible, browser.scroll_row),
             palette,
             ScrollbarContext::new(state, ScrollbarTarget::Browser),
         );

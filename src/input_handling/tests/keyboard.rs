@@ -6,6 +6,7 @@ use super::helpers::{
     wait_for_directory_load, write_epub_fixture,
 };
 use crate::config::Action;
+use crate::app::CommanderSide;
 use crate::file_operations::ClipOp;
 use crate::goto_menu::{GotoDestination, GotoMenu, GotoMenuEntry};
 use crate::input_handling::keyboard::{
@@ -29,6 +30,112 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+#[test]
+fn shift_t_switches_the_file_column_to_a_tree_and_back() {
+    let root = temp_path("tree-view");
+    let folder = root.join("folder");
+    fs::create_dir_all(&folder).expect("create folder");
+    fs::write(folder.join("child.txt"), "child").expect("write child");
+    fs::write(root.join("root.txt"), "root").expect("write root");
+
+    let mut app = App::new_at(root.clone()).expect("app should open");
+    wait_for_directory_load(&mut app);
+
+    app.handle_event(Event::Key(KeyEvent::new(
+        KeyCode::Char('T'),
+        KeyModifiers::SHIFT,
+    )))
+    .expect("Shift+T should enable tree view");
+    assert!(app.file_browser.tree_view);
+    assert_eq!(app.file_browser.tree_depths.len(), app.file_browser.entries.len());
+
+    let folder_index = app
+        .file_browser
+        .entries
+        .iter()
+        .position(|entry| entry.path == folder)
+        .expect("folder row");
+    app.set_selected(folder_index);
+    app.dispatch_action(Action::OpenOrEnter)
+        .expect("Enter should expand the folder");
+    assert!(
+        app.file_browser
+            .entries
+            .iter()
+            .any(|entry| entry.path == folder.join("child.txt")),
+        "expanded directory children appear as tree rows"
+    );
+    assert!(
+        app.file_browser
+            .tree_depths
+            .iter()
+            .any(|depth| *depth == 1),
+        "the child row is indented"
+    );
+
+    app.dispatch_action(Action::NavLeft)
+        .expect("Left should collapse the folder");
+    assert!(
+        !app.file_browser
+            .entries
+            .iter()
+            .any(|entry| entry.path == folder.join("child.txt")),
+        "collapsed directory children are no longer visible"
+    );
+
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Char('T'))))
+        .expect("Shift+T should return to the flat listing");
+    assert!(!app.file_browser.tree_view);
+    assert!(app.file_browser.entries.iter().any(|entry| entry.path == folder));
+
+    cleanup_app_temp_root(app, root);
+}
+
+#[test]
+fn commander_mode_switches_panes_and_copies_to_the_other_pane() {
+    let root = temp_path("commander-mode");
+    let left = root.join("left");
+    let right = root.join("right");
+    fs::create_dir_all(&left).expect("create left");
+    fs::create_dir_all(&right).expect("create right");
+    fs::write(left.join("source.txt"), "hello").expect("write source");
+
+    let mut app = App::new_at(left.clone()).expect("app should open");
+    wait_for_directory_load(&mut app);
+
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::F(1))))
+        .expect("F1 should enable commander mode");
+    assert!(app.commander_enabled(), "F1 enables commander mode");
+    assert_eq!(app.commander.as_ref().unwrap().side, CommanderSide::Left);
+
+    app.commander.as_mut().unwrap().inactive.cwd = right.clone();
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Tab)))
+        .expect("Tab should switch panes");
+    assert_eq!(app.commander.as_ref().unwrap().side, CommanderSide::Right);
+    assert_eq!(app.file_browser.cwd, right);
+    wait_for_directory_load(&mut app);
+
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::Tab)))
+        .expect("Tab should switch back");
+    assert_eq!(app.commander.as_ref().unwrap().side, CommanderSide::Left);
+    assert_eq!(app.file_browser.cwd, left);
+    wait_for_directory_load(&mut app);
+
+    app.handle_event(Event::Key(KeyEvent::from(KeyCode::F(5))))
+        .expect("F5 should copy to the other pane");
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !right.join("source.txt").exists() && Instant::now() < deadline {
+        let _ = app.process_background_jobs();
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        right.join("source.txt").exists(),
+        "F5 copies the selected file to the inactive pane's cwd"
+    );
+
+    cleanup_app_temp_root(app, root);
+}
 
 #[test]
 fn high_frequency_horizontal_emulation_only_uses_default_history_actions() {

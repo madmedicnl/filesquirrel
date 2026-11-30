@@ -5,7 +5,7 @@ use super::{
 };
 use crate::filesystem::{Entry, SortMode};
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::{HashMap, HashSet, VecDeque},
     path::PathBuf,
     time::Instant,
 };
@@ -35,6 +35,11 @@ pub(crate) struct FileBrowserState {
     pub(crate) directory_runtime: DirectoryRuntime,
     pub(super) git_status: GitStatusState,
     pub(super) item_drag: ItemDragState,
+    /// Tree mode: `entries` is the flattened tree and these give indentation.
+    pub(crate) tree_view: bool,
+    pub(crate) tree_expanded: HashSet<PathBuf>,
+    pub(crate) tree_depths: Vec<usize>,
+    pub(crate) tree_root_entries: Vec<Entry>,
 }
 
 impl FileBrowserState {
@@ -67,7 +72,37 @@ impl FileBrowserState {
             directory_runtime: DirectoryRuntime::new(),
             git_status: GitStatusState::new(),
             item_drag: ItemDragState::default(),
+            tree_view: false,
+            tree_expanded: HashSet::new(),
+            tree_depths: Vec::new(),
+            tree_root_entries: Vec::new(),
         }
+    }
+
+    /// A second pane starts as a copy of the current listing: both panes show
+    /// the directory the operator was in, and either can navigate independently
+    /// afterwards. Runtime state (watcher, pending loads, counters) belongs to
+    /// the active pane and is deliberately not copied.
+    pub(crate) fn fork_for_commander(&self) -> Self {
+        let mut fork = Self::new(
+            self.cwd.clone(),
+            self.view_mode == ViewMode::Grid,
+            self.zoom_level,
+            self.show_hidden,
+        );
+        fork.entries = self.entries.clone();
+        fork.unfiltered_entries = self.unfiltered_entries.clone();
+        fork.local_filter = self.local_filter.clone();
+        fork.selected = self.selected;
+        fork.scroll_row = self.scroll_row;
+        fork.sort_mode = self.sort_mode;
+        fork.in_trash = self.in_trash;
+        fork.selected_paths = self.selected_paths.clone();
+        fork.tree_view = self.tree_view;
+        fork.tree_expanded = self.tree_expanded.clone();
+        fork.tree_depths = self.tree_depths.clone();
+        fork.tree_root_entries = self.tree_root_entries.clone();
+        fork
     }
 
     pub(crate) fn selected_entry(&self) -> Option<&Entry> {

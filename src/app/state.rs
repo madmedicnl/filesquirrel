@@ -7,6 +7,7 @@ use std::{
 use anyhow::{Context, Result};
 use ratatui::layout::Rect;
 
+use super::CommanderState;
 use super::screen_regions::{ScreenRegions, ScrollbarDrag};
 use crate::background_jobs::JobScheduler;
 use crate::chooser::ChooserState;
@@ -160,6 +161,7 @@ pub(crate) enum PendingTerminalTask {
 
 pub struct App {
     pub(crate) file_browser: FileBrowserState,
+    pub(crate) commander: Option<CommanderState>,
     pub(crate) places: PlacesState,
     pub(crate) preview: PreviewRuntime,
     pub(crate) file_operations: FileOperationsState,
@@ -212,6 +214,7 @@ impl App {
                 crate::config::ui().grid_zoom,
                 crate::config::ui().show_hidden || reveal_hidden_start_focus,
             ),
+            commander: None,
             places: PlacesState::new(),
             preview: PreviewRuntime::new(),
             file_operations: FileOperationsState::default(),

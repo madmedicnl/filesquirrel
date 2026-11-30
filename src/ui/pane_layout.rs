@@ -56,6 +56,11 @@ pub(in crate::ui) fn render_panes(
     state: &mut ScreenRegions,
     palette: Palette,
 ) {
+    if app.commander_enabled() {
+        render_commander_panes(frame, area, app, state, palette);
+        return;
+    }
+
     let layout = resolve_pane_layout(
         area,
         config::layout().panes,
@@ -71,6 +76,70 @@ pub(in crate::ui) fn render_panes(
     }
     if let Some(preview) = layout.preview {
         render_preview_pane(frame, preview, app, state, palette);
+    }
+}
+
+fn render_commander_panes(
+    frame: &mut Frame<'_>,
+    area: Rect,
+    app: &App,
+    state: &mut ScreenRegions,
+    palette: Palette,
+) {
+    let halves = ratatui::layout::Layout::default()
+        .direction(ratatui::layout::Direction::Horizontal)
+        .constraints([
+            ratatui::layout::Constraint::Percentage(50),
+            ratatui::layout::Constraint::Percentage(50),
+        ])
+        .split(area);
+    let [left, right] = [halves[0], halves[1]];
+
+    let Some(commander) = app.commander.as_ref() else {
+        return;
+    };
+    let mut inactive_state = ScreenRegions::default();
+    match commander.side {
+        crate::app::CommanderSide::Left => {
+            super::file_browser_pane::render_file_browser_pane_for(
+                frame,
+                left,
+                app,
+                &app.file_browser,
+                state,
+                palette,
+                true,
+            );
+            super::file_browser_pane::render_file_browser_pane_for(
+                frame,
+                right,
+                app,
+                &commander.inactive,
+                &mut inactive_state,
+                palette,
+                false,
+            );
+        }
+        crate::app::CommanderSide::Right => {
+            super::file_browser_pane::render_file_browser_pane_for(
+                frame,
+                left,
+                app,
+                &commander.inactive,
+                &mut inactive_state,
+                palette,
+                false,
+            );
+            super::file_browser_pane::render_file_browser_pane_for(
+                frame,
+                right,
+                app,
+                &app.file_browser,
+                state,
+                palette,
+                true,
+            );
+        }
     }
 }
 

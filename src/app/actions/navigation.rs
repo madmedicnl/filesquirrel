@@ -76,6 +76,36 @@ impl App {
         self.status = format!("Switched to {} view", view_mode.label());
     }
 
+    pub(crate) fn toggle_tree_view(&mut self) {
+        self.clear_wheel_scroll();
+        self.file_browser.toggle_tree_view();
+        self.sync_scroll();
+        self.refresh_preview();
+        self.status = if self.file_browser.tree_view {
+            "Tree view".to_string()
+        } else {
+            "Flat view".to_string()
+        };
+    }
+
+    pub(crate) fn activate_tree_entry(&mut self) {
+        if self.file_browser.activate_tree_entry() {
+            self.status = "Directory toggled".to_string();
+        }
+    }
+
+    pub(crate) fn expand_tree_entry(&mut self) {
+        if self.file_browser.expand_tree_entry() {
+            self.status = "Directory expanded".to_string();
+        }
+    }
+
+    pub(crate) fn collapse_tree_entry(&mut self) {
+        if self.file_browser.collapse_or_parent_tree_entry() {
+            self.status = "Directory collapsed".to_string();
+        }
+    }
+
     pub(crate) fn cycle_sort_mode(&mut self) -> Result<()> {
         let sort_mode = self.file_browser.cycle_sort_mode();
         self.reload()?;

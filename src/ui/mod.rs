@@ -1,4 +1,5 @@
 mod file_browser_pane;
+mod function_keys;
 mod helpers;
 mod navigation_bar;
 mod overlays;
@@ -82,23 +83,27 @@ pub fn render(frame: &mut Frame<'_>, app: &App, state: &mut ScreenRegions) {
                 ratatui::layout::Constraint::Length(3),
                 ratatui::layout::Constraint::Min(10),
                 ratatui::layout::Constraint::Length(1),
+                ratatui::layout::Constraint::Length(1),
             ])
             .split(area);
 
         navigation_bar::render_navigation_bar(frame, rows[0], app, state, palette);
         pane_layout::render_panes(frame, rows[1], app, state, palette);
         status_bar::render_status_bar(frame, rows[2], app, palette);
+        function_keys::render_function_key_bar(frame, rows[3], app, palette);
     } else {
         let rows = ratatui::layout::Layout::default()
             .direction(ratatui::layout::Direction::Vertical)
             .constraints([
                 ratatui::layout::Constraint::Min(10),
                 ratatui::layout::Constraint::Length(1),
+                ratatui::layout::Constraint::Length(1),
             ])
             .split(area);
 
         pane_layout::render_panes(frame, rows[0], app, state, palette);
         status_bar::render_status_bar(frame, rows[1], app, palette);
+        function_keys::render_function_key_bar(frame, rows[2], app, palette);
     }
 
     if app.duplicates_is_open() {

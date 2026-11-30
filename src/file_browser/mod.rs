@@ -7,6 +7,7 @@ mod git_status;
 mod item_dragging;
 mod selection;
 mod selection_navigation;
+mod tree;
 
 pub(crate) use self::directory_counts::{DirectoryCountViewport, DirectoryItemCountKey};
 #[cfg(test)]

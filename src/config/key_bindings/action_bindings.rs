@@ -6,6 +6,11 @@ use crossterm::event::{KeyCode, KeyEvent, KeyEventState, KeyModifiers};
 pub(crate) enum Action {
     Quit,
     QuitWithoutCd,
+    ToggleCommander,
+    CommanderCopy,
+    CommanderMove,
+    Edit,
+    Menu,
     Yank,
     Cut,
     Paste,

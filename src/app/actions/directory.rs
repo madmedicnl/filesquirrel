@@ -182,6 +182,11 @@ impl App {
         self.file_browser.unfiltered_entries = snapshot.entries;
         self.start_folder_sizes();
         self.apply_local_filter();
+        if self.file_browser.tree_view {
+            self.file_browser.tree_root_entries = self.file_browser.unfiltered_entries.clone();
+            self.file_browser.tree_expanded.clear();
+            self.file_browser.rebuild_tree_rows();
+        }
         self.places.refresh();
         self.file_browser.directory_runtime.fingerprint = snapshot.fingerprint;
         self.file_browser.directory_runtime.last_auto_reload_at = Instant::now();

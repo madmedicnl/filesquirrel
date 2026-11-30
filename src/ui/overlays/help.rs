@@ -86,6 +86,7 @@ pub(in crate::ui) fn render_help_overlay(
         keys.action(&kb.quit, quit_action),
         keys.action(&kb.quit_without_cd, quit_without_cd_action),
         keys.action(&kb.toggle_view, "toggle grid / list"),
+        e("Shift+T", "toggle file tree"),
         keys.action(&kb.item_details, "item details"),
         e("Ctrl++ / Ctrl+-", "grid zoom in / out"),
         keys.action(&kb.toggle_hidden, "toggle dotfiles"),
@@ -569,7 +570,7 @@ fn help_entry_lines(
     let mut lines = Vec::with_capacity(wrapped_action.len());
 
     let key_style = Style::default()
-        .fg(palette.accent_text)
+        .fg(palette.accent)
         .add_modifier(Modifier::BOLD);
     let separator_style = Style::default().fg(palette.muted);
     let key_len = key.chars().count();
